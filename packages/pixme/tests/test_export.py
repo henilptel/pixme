@@ -1,11 +1,13 @@
+import io
 import json
 import math
+import random
 
 import pytest
 from PIL import Image, ImageSequence
 
 from pixme.cli import main
-from pixme.export import _opaque_colours, cut_colours, export, gif_bytes, merge_near
+from pixme.export import _opaque_colours, cut_colours, export, fit_gif, gif_bytes, merge_near
 from pixme.render import render
 
 TARGETS = ("gif", "slack", "discord", "sheet", "apng")
@@ -82,6 +84,51 @@ def test_budget_shrinks_when_over(root, capsys):
 def test_budget_fails_when_nothing_fits(root, capsys):
     assert main(["export", "discord", "--dir", str(root), "--max-kb", "1"]) == 1
     assert "after every step, over the 1 KiB budget" in capsys.readouterr().err
+
+
+def _noisy(n_frames=6, colours=200):
+    """Near-identical frames (one pixel apart) of noise in ``colours`` colours: costly, and easy to merge."""
+    rnd = random.Random(0)
+    pal = [(rnd.randrange(256), rnd.randrange(256), rnd.randrange(256), 255) for _ in range(colours)]
+    base = Image.new("RGBA", (32, 32))
+    base.putdata([rnd.choice(pal) for _ in range(32 * 32)])
+    frames = []
+    for i in range(n_frames):
+        im = base.copy()
+        im.putpixel((i, 0), (0, 0, 0, 255))
+        frames.append((im, 100))
+    return frames
+
+
+def _kb(data):
+    return math.ceil(len(data) / 1024)
+
+
+def test_budget_merge_alone_keeps_the_scale():
+    frames = _noisy()
+    budget = _kb(gif_bytes(merge_near(frames), 4))
+    assert len(gif_bytes(frames, 4)) > budget * 1024  # over before the merge, so the merge is needed
+    data, steps = fit_gif(frames, 4, None, None, budget)
+    assert steps == [f"over {budget} KiB, merged near-identical frames to 1: {len(data) / 1024:.1f} KiB"]
+    assert Image.open(io.BytesIO(data)).size == (128, 128)  # still 4x
+
+
+def test_budget_order_merge_colours_then_scale():
+    frames = _noisy()
+    budget = _kb(gif_bytes(cut_colours(merge_near(frames), 16), 1))
+    data, steps = fit_gif(frames, 4, None, None, budget)
+    kinds = [s.split(", ")[1].split(":")[0] for s in steps]
+    assert kinds == ["merged near-identical frames to 1", "64 colours", "32 colours", "16 colours", "scale 3x", "scale 2x", "scale 1x"]
+    assert len(data) <= budget * 1024
+    assert Image.open(io.BytesIO(data)).size == (32, 32)
+
+
+def test_budget_colours_before_scale():
+    frames = _noisy(n_frames=1)  # nothing to merge
+    budget = _kb(gif_bytes(cut_colours(frames, 32), 4))
+    data, steps = fit_gif(frames, 4, None, None, budget)
+    assert [s.split(", ")[1].split(":")[0] for s in steps] == ["64 colours", "32 colours"]
+    assert Image.open(io.BytesIO(data)).size == (128, 128)
 
 
 def test_merge_and_colour_cut():

@@ -89,7 +89,7 @@ Only render sprite folders you trust. See [docs/security.md](docs/security.md).
 | `sheet` | `sheet.png` + Aseprite-style `sheet.json` | Game engines and tools |
 | `apng` | `<action>.png`, animated, full alpha | The web |
 
-Over a budget, it lowers the scale, then merges near-identical frames, then cuts colours, and says so.
+Over a budget, it merges near-identical frames, then cuts colours, then lowers the scale, and says so.
 Details: [docs/export.md](docs/export.md). In an agent, the `pixel-export` skill does it for you.
 
 ## On the web

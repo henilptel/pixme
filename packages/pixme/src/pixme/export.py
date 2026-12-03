@@ -139,7 +139,8 @@ def gif_bytes(frames, scale: int, canvas: int | None = None, bg=None) -> bytes:
 
 
 def fit_gif(frames, scale: int, canvas: int | None, bg, budget_kb: int | None) -> tuple[bytes, list[str]]:
-    """Encode; when over the budget lower the scale, then merge near-identical frames, then cut colours.
+    """Encode; when over the budget merge near-identical frames, then cut colours, then lower the scale.
+    The scale goes last because it is the step that makes a file blurrier to look at.
     Returns the bytes and one line per step taken. Raises ValueError when nothing fits."""
     data = gif_bytes(frames, scale, canvas, bg)
     budget = budget_kb * 1024 if budget_kb else None
@@ -151,10 +152,6 @@ def fit_gif(frames, scale: int, canvas: int | None, bg, budget_kb: int | None) -
     def note(what):
         steps.append(f"over {budget_kb} KiB, {what}: {len(data) / 1024:.1f} KiB")
 
-    while over() and scale > 1:
-        scale -= 1
-        data = gif_bytes(frames, scale, canvas, bg)
-        note(f"scale {scale}x")
     if over():
         merged = merge_near(frames)
         if len(merged) < len(frames):
@@ -168,6 +165,10 @@ def fit_gif(frames, scale: int, canvas: int | None, bg, budget_kb: int | None) -
             frames = cut_colours(frames, n)
             data = gif_bytes(frames, scale, canvas, bg)
             note(f"{n} colours")
+    while over() and scale > 1:
+        scale -= 1
+        data = gif_bytes(frames, scale, canvas, bg)
+        note(f"scale {scale}x")
     if over():
         raise ValueError(f"still {len(data) / 1024:.1f} KiB after every step, over the {budget_kb} KiB budget; try a shorter action")
     return data, steps

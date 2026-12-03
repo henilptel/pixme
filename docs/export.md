@@ -51,12 +51,14 @@ default).
 
 ## When a file is over its budget
 
-pixme makes it smaller in this order, and prints a line for each step (`idle: over 128 KiB, scale 1x: 40.2 KiB`):
+pixme makes it smaller in this order, and prints a line for each step (`idle: over 128 KiB, 32 colours: 120.4 KiB`).
+The order keeps the file sharp: the scale goes last, because a smaller picture is the change you see most.
 
-1. **A lower scale**, one whole number at a time, down to 1x. Pixels stay square.
-2. **Near-identical frames merged**: a frame 4 pixels or fewer away from the one before is folded into it
+1. **Near-identical frames merged**: a frame 4 pixels or fewer away from the one before is folded into it
    (the later picture, both times), so a one-shot still ends on its exact last frame.
-3. **Fewer colours**: 64, then 32, then 16, by median cut with no dithering.
+2. **Fewer colours**: 64, then 32, then 16, by median cut with no dithering. A sprite with fewer colours
+   than a step skips it.
+3. **A lower scale**, one whole number at a time, down to 1x. Pixels stay square.
 
 If it still does not fit, the command fails (exit 1) and names the size. Then choose a shorter action, a
 smaller `hints.visible` box, or a bigger `--max-kb` if the place allows it.

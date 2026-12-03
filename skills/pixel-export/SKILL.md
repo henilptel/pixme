@@ -46,8 +46,9 @@ Use `pixme` if it is on PATH. Otherwise:
 
 ## When a file is over its budget
 
-pixme reduces it in this order and prints each step: a lower whole-number scale, then near-identical frames
-merged (4 pixels or fewer apart), then fewer colours (64, 32, 16). If it still does not fit, it fails and says
+pixme reduces it in this order and prints each step: near-identical frames merged (4 pixels or fewer apart),
+then fewer colours (64, 32, 16), then a lower whole-number scale, one step at a time. The scale goes last to
+keep the file sharp. If it still does not fit, it fails and says
 so. Then tell the user the choices: a shorter action, a smaller `hints.visible` box, or another action.
 Do not edit the frames to make a file fit.
 
