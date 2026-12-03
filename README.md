@@ -34,7 +34,7 @@ export PATH="$HOME/pixme/.venv/bin:$PATH"   # also add to your shell profile
 /plugin install pixme --marketplace henilptel/pixme
 ```
 
-**3.** Ask: *make avatar.png a sprite and teach it to blink* (your picture, in the folder where you started Claude Code).
+**3.** Put your picture in the folder, then ask: *make avatar.png a sprite and teach it to blink.*
 
 <sub>Allow `Bash(pixme:*)` so pixme commands do not ask each time. No pixel avatar yet? [Make one](docs/pixel-avatar.md). Codex, other agents, CLI only: [Install](docs/install.md).</sub>
 
