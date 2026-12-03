@@ -1,7 +1,8 @@
 # No pixel avatar yet?
 
-pixme starts from pixel art. It keeps every pixel of your picture exactly, so it does not turn a photo into
-pixel art itself. Make the pixel avatar first with one of the options below, then run `pixme init`.
+pixme starts from pixel art. It keeps every pixel of a native-size picture exactly (an upscaled one loses only its
+scaling noise), so it does not turn a photo into pixel art itself. Make the pixel avatar first with one of the
+options below, then run `pixme init`.
 
 ## What `pixme init` needs
 

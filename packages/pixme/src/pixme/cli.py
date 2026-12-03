@@ -25,17 +25,20 @@ def cmd_init(args) -> int:
     if (out / "sprite.json").exists() and not args.force:
         print(f"{out / 'sprite.json'} exists; use --force to replace it", file=sys.stderr)
         return 1
-    base, (cell, ox, oy) = picture_to_base(args.picture, args.cell, args.offset, args.merge, args.bg_tolerance, args.raise_by)
+    base, (cell, ox, oy, merge) = picture_to_base(args.picture, args.cell, args.offset, args.merge, args.bg_tolerance, args.raise_by)
     out.mkdir(parents=True, exist_ok=True)
     (out / "actions").mkdir(exist_ok=True)
     (out / "base.png").write_bytes(base.png())
     mf.save(out / "sprite.json", mf.new(base.width, base.height))
     how = "given" if args.cell else "detected"
     colours = base.colors()
-    print(f"grid {how}: cell {cell} px, offset {ox},{oy} -> {base.width}x{base.height}, {len(colours)} colours")
-    near = near_pairs(colours, args.merge)
-    if near > len(colours) / 2:
-        print(f"hint: {near} colour pairs are still closer than --merge {args.merge}: if noisy, try --merge {args.merge + 10}")
+    native = " (native size)" if cell == 1 and not args.cell else ""
+    print(
+        f"grid {how}: cell {cell:g} px{native}, offset {ox:g},{oy:g} -> {base.width}x{base.height}, {len(colours)} colours, merge {merge}"
+    )
+    near = near_pairs(colours, merge)
+    if merge and near > len(colours) / 2:
+        print(f"hint: {near} colour pairs are still closer than --merge {merge}: if noisy, try --merge {merge + 10}")
     top, bottom, left, right = base._span()
     if bottom >= 0:
         print(f"opaque pixels: x {left}..{right}, y {top}..{bottom} (box [{left}, {top}, {right - left + 1}, {bottom - top + 1}])")
@@ -109,10 +112,10 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("init", help="picture -> base.png + sprite.json")
     s.add_argument("picture")
-    s.add_argument("--cell", type=float, help="cell size in picture pixels (default: detect)")
+    s.add_argument("--cell", type=float, help="cell size in picture pixels (default: detect; 1 if the picture is already native size)")
     s.add_argument("--offset", type=_offset, help="where the grid starts: N or X,Y (default: detect, or 0 with --cell)")
     s.add_argument("--raise", dest="raise_by", type=int, default=0, metavar="N", help="move the sprite up N rows, repeating the bottom row")
-    s.add_argument("--merge", type=int, default=25, help="merge colours closer than this (sum of RGB differences, default 25)")
+    s.add_argument("--merge", type=int, help="merge colours closer than this, sum of RGB differences (default: 0 on a clean grid, else 25)")
     s.add_argument("--bg-tolerance", type=int, default=40, help="how far from the corner colour still counts as background (default 40)")
     s.add_argument("--out", default=".", help="sprite folder to write (default: here)")
     s.add_argument("--force", action="store_true", help="replace an existing sprite.json")

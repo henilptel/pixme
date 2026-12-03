@@ -175,3 +175,20 @@ def test_cli_init_hints_when_noise_is_left(tmp_path, capsys, noise, hint):
     _face(8, noise).save(tmp_path / "face.png")
     assert main(["init", str(tmp_path / "face.png"), "--out", str(tmp_path / "me")]) == 0
     assert ("hint:" in capsys.readouterr().out) == hint
+
+
+DEMO_BASE = Path(__file__).parents[3] / "examples" / "demo" / "base.png"
+
+
+def test_native_size_picture_keeps_every_pixel():
+    # 61 x 61 pixel art at one pixel per cell: no grid to find, nothing to merge, its own transparency kept.
+    f, (cell, ox, oy, merge) = picture_to_base(DEMO_BASE)
+    assert (cell, ox, oy, merge) == (1, 0, 0, 0)
+    ref = Frame.open(DEMO_BASE)
+    assert all(f[x, y] == ref[x, y] for y in range(61) for x in range(61))
+
+
+def test_native_size_picture_on_a_flat_background_loses_the_background():
+    f, (cell, *_rest) = picture_to_base(FIX / "me-native.png")  # opaque, plum background
+    assert cell == 1 and (f.width, f.height) == (61, 61)
+    assert f[0, 0][3] == 0 and f[30, 30][3] == 255

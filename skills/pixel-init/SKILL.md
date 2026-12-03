@@ -39,10 +39,12 @@ Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a c
    ```
    It prints what it found, for example
    ```
-   grid detected: cell 7.5 px, offset 2.2,0.29 -> 61x61, 25 colours
+   grid detected: cell 7.5 px, offset 2.2,0.29 -> 61x61, 25 colours, merge 25
    opaque pixels: x 4..59, y 4..60 (box [4, 4, 56, 57])
    wrote me/base.png and me/sprite.json
    ```
+   A picture that is already pixel art at its real size (40-80 px) prints `cell 1 px (native size)` and keeps
+   every pixel and colour as it is.
    The opaque box is where the sprite is on the canvas: a start for `hints.visible`, not the final box.
    Leave room beside the head for hands and props (a wave's hand is about 1/3 of the face wide), up to the
    canvas edge.
@@ -58,11 +60,11 @@ Write files with the Write or Edit tool; read the references with Read.
 
 | Option | Pass it when |
 | --- | --- |
-| `--cell N` | The detected cell is wrong: the base has an odd size, doubled or missing rows, or features look chopped. Also pass it when you know the scale (a 64 px sprite saved at 512 px is `--cell 8`). Decimals are fine (`7.5`). |
+| `--cell N` | The detected cell is wrong: the base has an odd size, doubled or missing rows, or features look chopped. Also pass it when you know the scale (a 64 px sprite saved at 512 px is `--cell 8`). Decimals are fine (`7.5`). A native-size picture read as a tiny grid (9x9 instead of 61x61): `--cell 1`. |
 | `--offset X,Y` (or `N`) | The cell is right but the grid starts in the wrong place: every cell takes the colour of its neighbour's edge, so outlines look doubled or smeared. Without it init detects the offset; with `--cell` alone it is 0. Try half a cell. |
 | `--raise N` | The sprite sits too low: the target crops the top part (for example a square crop of the head) and the face is not in it, or there is empty space above the head. Moves the sprite up N rows and repeats the bottom row. |
-| `--merge N` | Too many colours (noise from JPEG or scaling), or init prints a `hint:` line: raise it (default 25). Two real colours got merged: lower it. |
-| `--bg-tolerance N` | Background is left around the sprite: raise it (default 40). Edge pixels of the sprite disappear: lower it. |
+| `--merge N` | Too many colours (noise from JPEG or scaling), or init prints a `hint:` line: raise it (default 25 for an upscaled picture, 0 for a native-size one). Two real colours got merged: lower it, or `--merge 0` to keep every colour. |
+| `--bg-tolerance N` | Background is left around the sprite: raise it (default 40). Edge pixels of the sprite disappear: lower it. A picture with transparent pixels keeps its own background and ignores this. |
 | `--force` | Replace an existing `sprite.json`. Without it init refuses. |
 
 ## Judge

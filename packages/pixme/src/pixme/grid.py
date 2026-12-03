@@ -76,14 +76,14 @@ def detect_grid(im: Image.Image, min_cell: float = 2.0) -> tuple[float, float, f
     return cell, round(_coherence(cols, cell)[1], 2) % cell, round(_coherence(rows, cell)[1], 2) % cell
 
 
-def to_grid(im: Image.Image, cell: float, offset_x: float, offset_y: float) -> list[list[RGB]]:
-    """One colour per cell: the per-channel median of the cell's middle half (edges blur, the middle does not)."""
+def _cells(im: Image.Image, cell: float, offset_x: float, offset_y: float) -> list[list[list[RGB]]]:
+    """The pixels of each cell's middle half (edges blur, the middle does not), row by row."""
     im = im.convert("RGB")
     w, h = im.size
     px = im.load()
     nx, ny = int((w - offset_x) / cell), int((h - offset_y) / cell)
     half = max(cell / 4, 0.5)
-    grid = []
+    rows = []
     for j in range(ny):
         row = []
         cy = offset_y + (j + 0.5) * cell
@@ -91,10 +91,20 @@ def to_grid(im: Image.Image, cell: float, offset_x: float, offset_y: float) -> l
             cx = offset_x + (i + 0.5) * cell
             xs = range(max(int(cx - half + 0.5), 0), min(int(cx + half + 0.5), w)) or [min(int(cx), w - 1)]
             ys = range(max(int(cy - half + 0.5), 0), min(int(cy + half + 0.5), h)) or [min(int(cy), h - 1)]
-            ps = [px[x, y] for y in ys for x in xs]
-            row.append(tuple(int(median(p[c] for p in ps)) for c in range(3)))
-        grid.append(row)
-    return grid
+            row.append([px[x, y] for y in ys for x in xs])
+        rows.append(row)
+    return rows
+
+
+def to_grid(im: Image.Image, cell: float, offset_x: float, offset_y: float) -> list[list[RGB]]:
+    """One colour per cell: the per-channel median of the cell's middle half."""
+    return [[tuple(int(median(p[c] for p in ps)) for c in range(3)) for ps in row] for row in _cells(im, cell, offset_x, offset_y)]
+
+
+def _flat(cells: list[list[list[RGB]]], limit: int) -> float:
+    """The share of cells whose middle is one colour, give or take ``limit`` (sum of RGB differences)."""
+    flat = [max(_dist(ps[0], p) for p in ps) <= limit for row in cells for ps in row]
+    return sum(flat) / len(flat)
 
 
 def _average(colours: list[RGB], counts: Counter) -> RGB:
@@ -162,25 +172,52 @@ def raise_rows(f: Frame, n: int) -> Frame:
     return out
 
 
+NATIVE = 0.8  # below this share of flat cells the "grid" is noise: the picture is already one pixel per cell
+
+
 def picture_to_base(
     path,
     cell: float | None = None,
     offset: tuple[float, float] | None = None,
-    merge: int = 25,
+    merge: int | None = None,
     bg_tolerance: int = 40,
     raise_by: int = 0,
-) -> tuple[Frame, tuple[float, float, float]]:
-    """The whole init pipeline. Returns (base frame, (cell, offset_x, offset_y) used)."""
+) -> tuple[Frame, tuple[float, float, float, int]]:
+    """The whole init pipeline. Returns (base frame, (cell, offset_x, offset_y, merge) used).
+
+    With no cell given, a detected grid whose cells are not flat colour means the picture is native size
+    (40-80 px pixel art): every pixel is a cell. With no merge given, a native picture keeps every colour
+    (merge 0); an upscaled one merges scaling and JPEG noise at 25. A picture with transparent pixels keeps
+    its own background; one without has the background found from the corner colour.
+    """
     with Image.open(path) as im:
+        alpha = im.convert("RGBA").getchannel("A")
+        alpha = alpha if alpha.getextrema()[0] < 128 else None  # no transparent pixel: find the background by colour
         im = im.convert("RGB")
         if cell is None:
             cell, ox, oy = detect_grid(im)
+            if _flat(_cells(im, cell, ox, oy), 24) < NATIVE:
+                cell, ox, oy = 1.0, 0.0, 0.0
             if offset is not None:
                 ox, oy = offset
         else:
             ox, oy = offset if offset is not None else (0.0, 0.0)
-        grid = to_grid(im, cell, ox, oy)
-    f = clear_background(merge_colors(grid, merge), bg_tolerance)
+        cells = _cells(im, cell, ox, oy)
+        # A picture with its own transparency already says where the background is: no colour guess needed.
+        seen = [[median(p[0] for p in ps) >= 128 for ps in row] for row in _cells(alpha, cell, ox, oy)] if alpha else None
+    if merge is None:
+        merge = 0 if cell == 1 else 25
+    grid = [[tuple(int(median(p[c] for p in ps)) for c in range(3)) for ps in row] for row in cells]
+    if merge:
+        grid = merge_colors(grid, merge)
+    if seen:
+        f = Frame(len(grid[0]), len(grid))
+        for j, row in enumerate(grid):
+            for i, c in enumerate(row):
+                if seen[j][i]:
+                    f[i, j] = (*c, 255)
+    else:
+        f = clear_background(grid, bg_tolerance)
     if raise_by:
         f = raise_rows(f, raise_by)
-    return f, (cell, ox, oy)
+    return f, (cell, ox, oy, merge)
