@@ -36,7 +36,7 @@ THEMES = {  # GitHub's colours: text, muted text, border, code background, dange
 }
 STEPS = [  # the loop from skills/pixel-animate: title, what, command, demo action and frame
     ("BRIEF", "what to animate", "library/*.md", "thinking", 7),
-    ("WRITE", "the source", "actions/blink.py", "typing", 8),
+    ("WRITE", "the source", "actions/celebrate.py", "typing", 8),
     ("RENDER", "frames", "pixme render", "nod", 5),
     ("CHECK", "7 machine checks", "pixme check", "approved", 6),
     ("LOOK", "by eye", "pixme sheet", "look", 3),
@@ -112,7 +112,7 @@ def diagram(m, theme):
 @font-face{{font-family:M;src:url(data:font/woff2;base64,{b64(MONO.read_bytes())})}}
 html,body{{margin:0;background:transparent}} svg{{display:block}} image{{image-rendering:pixelated}}
 .box{{fill:{c["fill"]};stroke:{c["ink"]};stroke-width:3}} .in{{fill:none;stroke:{c["line"]}}}
-.t{{font:22px J;fill:{c["ink"]};letter-spacing:.05em}} .m{{font:11.5px M;fill:{c["ink"]};white-space:pre}}
+.t{{font:22px J;fill:{c["ink"]};letter-spacing:.05em}} .m{{font:10.5px M;fill:{c["ink"]};white-space:pre}}
 .d{{font:11px M;fill:{c["muted"]};white-space:pre}} .d.bad{{fill:{c["bad"]}}}
 .ar{{stroke:{c["ink"]};stroke-width:2;fill:none}} .ar.bad{{stroke:{c["bad"]};stroke-dasharray:6 4}}
 </style><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">

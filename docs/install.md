@@ -28,7 +28,7 @@ On Claude Code 2.1.275 or later, one line does both: `/plugin install pixme --ma
 The skills show up as `/pixme:pixel-init` and so on.
 
 Allow `Bash(pixme:*)`. It covers every command the skills run, so only file edits (the animations in `actions/` and
-`sprite.json`) ask. Then ask: "make my avatar a sprite and make it blink".
+`sprite.json`) ask. Then ask: "make avatar.png a sprite and teach it to celebrate".
 
 ## Other agents
 

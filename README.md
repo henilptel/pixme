@@ -31,7 +31,7 @@ uv tool install pixme      # or: pipx install pixme
 /plugin install pixme --marketplace henilptel/pixme
 ```
 
-**3.** Put your picture in the folder, then ask: *make avatar.png a sprite and teach it to blink.*
+**3.** Put your picture in the folder, then ask: *make avatar.png a sprite and teach it to celebrate.*
 
 <sub>Allow `Bash(pixme:*)` so pixme commands do not ask each time. No pixel avatar yet? [Make one](docs/pixel-avatar.md). Codex, other agents, CLI only: [Install](docs/install.md).</sub>
 

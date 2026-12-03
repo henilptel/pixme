@@ -20,7 +20,7 @@ Then add the skills to your agent. In Claude Code:
 /plugin install pixme --marketplace henilptel/pixme
 ```
 
-Put your picture in the folder, then ask: *make avatar.png a sprite and teach it to blink.*
+Put your picture in the folder, then ask: *make avatar.png a sprite and teach it to celebrate.*
 
 | Command | What it does |
 | --- | --- |
