@@ -275,7 +275,7 @@ const scenes = [
       keys.forEach((k, i) => { const e = ease(Math.min(1, Math.max(0, p * n - i))); sprite(k, x0 + i * (size + gap), lerp(y + 40, y, e), size, e * alpha); });
     };
     await tween(1500, p => strip(p));
-    const json = ['{ "loop": true, "frames": [', '    { "file": "frame-00.png", "ms": 900 },', '    { "file": "frame-01.png", "ms": 50 },', '    ...', '] }'];
+    const json = ['"idle": { "loop": true, "frames": [', '    ["frames/idle/00.png", 900],', '    ["frames/idle/01.png", 50],', '    ...', '] }'];
     await tween(800, p => { strip(1); g.save(); g.globalAlpha = ease(p); json.forEach((l, i) => label(l, x0, y + size + 46 + i * 22, '#c8c8ce', 'left', 15)); g.restore(); });
     await wait(2600);
   } },
