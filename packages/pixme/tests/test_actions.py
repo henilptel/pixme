@@ -1,10 +1,12 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from pixme import manifest
-from pixme.check import check
+from pixme.check import check, check_imports
 from pixme.cli import main
-from pixme.render import render
+from pixme.render import ActionError, render
 
 SCHEMA = Path(__file__).parents[3] / "schema" / "sprite.schema.json"
 
@@ -153,3 +155,110 @@ def test_manifest_validation_and_schema(sprite, blink_src):
     errs = "\n".join(manifest.validate(bad))
     for word in ("version", "size", "palette", "extra", "Blink", "loop", "frames[0]"):
         assert word in errs
+
+
+FACE_HELPER = """
+from pixme.sdk import Frame
+def closed(s):
+    return s.base.copy().fill((20, 24, 8, 1), s.color(30, 33))
+"""
+USES_HELPER = """
+from _face import closed
+from pixme.sdk import Action
+def build(s):
+    return Action("shut").hold(s.base, 100).hold(closed(s), 100).hold(s.base, 100)
+"""
+
+
+def test_actions_share_a_helper(sprite):
+    root = sprite({"shut": USES_HELPER, "_face": FACE_HELPER})
+    assert render(root) == ["shut"]  # _face.py is a helper, not an action
+    results = check(root)
+    assert {r.action for r in results} == {"shut"}
+    assert [r for r in results if r.status == "fail"] == []
+
+
+def test_a_helper_gets_the_same_lint_and_never_runs_when_it_fails(sprite):
+    bad = "import os\nos.remove('x')\n"  # would delete a file if it ran
+    root = sprite({"shut": USES_HELPER, "_face": FACE_HELPER + "\nfrom _deep import x\n", "_deep": bad})
+    assert any("_deep.py line 1: imports os" in r.message for r in check(root) if r.check == "imports")
+    with pytest.raises(ActionError, match="_deep.py"):
+        render(root)
+    missing = USES_HELPER.replace("_face", "_gone")
+    assert "no actions/_gone.py" in " ".join(check_imports_of(sprite({"a": missing}), "a"))
+    # a private stdlib module looks like a helper name, but only actions/_name.py files ever load
+    assert "no actions/_thread.py" in " ".join(check_imports_of(sprite({"b": "import _thread\n"}), "b"))
+    assert check_imports_of(sprite({"c": "from __future__ import annotations\n"}), "c") == []
+
+
+def check_imports_of(root, name):
+    return check_imports(root / "actions" / f"{name}.py")
+
+
+def test_visible_box_counts_only_effect_pixels(sprite):
+    hop = """
+from pixme.sdk import Action, rgba
+def build(s):
+    up = s.base.shift(0, -1, fill="y")  # the whole sprite up 1 px: its own colours move below the visible box
+    return Action("hop").hold(s.base, 100).hold(up, 100).hold(s.base, 100)
+"""
+    prop = """
+from pixme.sdk import Action, rgba
+def build(s):
+    f = s.base.copy()
+    f[30, 55] = rgba("#3FB950")  # an accent over the hoodie, below the visible box
+    return Action("prop").hold(s.base, 100).hold(f, 100).hold(s.base, 100)
+"""
+    results = check(sprite({"hop": hop, "prop": prop}, accents=["#3FB950"], hints={"visible": [6, 0, 48, 48]}))
+    assert _status(results, "hop", "canvas") == ["pass"]
+    assert _status(results, "prop", "canvas") == ["fail"]
+
+
+AFTER = {
+    "nap": """
+from pixme.sdk import Action
+def build(s):
+    shut = s.base.copy().fill((20, 24, 8, 1), s.color(30, 33))
+    return Action("nap", loop=True).hold(s.base, 300).hold(shut, 300)
+""",
+    "rise": """
+from pixme.sdk import Action
+def build(s):
+    shut = s.base.copy().fill((20, 24, 8, 1), s.color(30, 33))
+    return Action("rise", after="nap").hold(shut, 100).hold(s.base, 100)
+""",
+    "jumpy": """
+from pixme.sdk import Action
+def build(s):
+    return Action("jumpy", after="nap").hold(s.base, 100)
+""",
+    "lost": """
+from pixme.sdk import Action
+def build(s):
+    return Action("lost", after="nothing").hold(s.base, 100)
+""",
+}
+
+
+def test_after_starts_from_another_actions_last_frame(sprite):
+    root = sprite(AFTER)
+    results = check(root)
+    assert _status(results, "rise", "ends") == ["pass"]
+    assert _status(results, "jumpy", "ends") == ["fail"]  # starts on the base, not on nap's last frame
+    assert _status(results, "lost", "ends") == ["fail"]
+    render(root, ["nap", "rise"])
+    assert manifest.load(root / "sprite.json")["actions"]["rise"]["after"] == "nap"
+
+
+def test_after_is_only_for_one_shots(sprite):
+    loop = 'from pixme.sdk import Action\ndef build(s):\n    return Action("spin", loop=True, after="nap").hold(s.base, 100)\n'
+    assert _status(check(sprite({"spin": loop, "nap": AFTER["nap"]})), "spin", "build") == ["fail"]
+    m = manifest.new(61, 61)
+    m["actions"] = {
+        "a": {"loop": True, "frames": [["a.png", 100]], "after": "b"},
+        "c": {"loop": False, "frames": [["c.png", 100]], "after": "B!"},
+    }
+    assert [e for e in manifest.validate(m) if "after" in e] == [
+        "actions.a.after must be the name of another action, on a one-shot",
+        "actions.c.after must be the name of another action, on a one-shot",
+    ]

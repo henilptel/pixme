@@ -164,15 +164,23 @@ class Frame:
             if e2 <= dx:
                 err, y0 = err + dx, y0 + sy
 
-    def stamp(self, x: int, y: int, art: list[str], colors: dict) -> Frame:
+    def stamp(self, x: int, y: int, art: list[str], colors: dict, mirror: float | None = None) -> Frame:
         """Draw ASCII art with its top-left at (x, y). Characters not in ``colors`` (e.g. '.') are skipped.
+
+        A ``colors`` value is a colour, or a function (x, y) -> colour of the pixel it lands on, for colours
+        that vary per pixel: ``{"L": lambda x, y: s.base[x, 24]}`` keeps each column's own lash colour.
+        ``mirror=30.5`` flips the art around that x (draw the left eye, mirror it for the right one).
 
         f.stamp(48, 4, ["###", "..#", "###"], {"#": s.color(20, 26)})
         """
         for j, row in enumerate(art):
             for i, ch in enumerate(row):
                 if ch in colors:
-                    self[x + i, y + j] = colors[ch]
+                    px, py = x + i, y + j
+                    if mirror is not None:
+                        px = round(2 * mirror) - px
+                    c = colors[ch]
+                    self[px, py] = c(px, py) if callable(c) else c
         return self
 
     def paste(self, src: Frame, box: Box | None = None, dx: int = 0, dy: int = 0) -> Frame:
@@ -209,23 +217,26 @@ class Frame:
                     outside[x, y] = CLEAR
         return inside, outside
 
-    def shift(self, dx: int = 0, dy: int = 0, fill: bool = False) -> Frame:
+    def shift(self, dx: int = 0, dy: int = 0, fill: bool | str = False) -> Frame:
         """A new frame with the content moved by (dx, dy); content moved past the canvas edge is cut.
 
-        fill=True: rows or columns that the move leaves empty inside the layer's own span repeat
-        the layer's edge row or column (the body moves up 1 and its bottom row repeats; a hair layer
-        moves up 1 and its last row stretches into the gap).
+        fill: rows or columns that the move leaves empty inside the layer's own span repeat the layer's
+        edge row or column (the body moves up 1 and its bottom row repeats; a hair layer moves up 1 and
+        its last row stretches into the gap). fill="y" fills rows only, fill="x" columns only, True both.
         """
+        if fill not in (False, True, "x", "y"):
+            raise ValueError(f'fill must be False, True, "x" or "y", got {fill!r}')
+        fill_x, fill_y = fill in (True, "x"), fill in (True, "y")
         out = Frame(self.width, self.height)
         if fill:
             top, bottom, left, right = self._span()
         for y in range(self.height):
             sy = y - dy
-            if fill and top <= y <= bottom:
+            if fill_y and top <= y <= bottom:
                 sy = min(max(sy, top), bottom)
             for x in range(self.width):
                 sx = x - dx
-                if fill and left <= x <= right:
+                if fill_x and left <= x <= right:
                     sx = min(max(sx, left), right)
                 if 0 <= sx < self.width and 0 <= sy < self.height:
                     i, j = (y * self.width + x) * 4, (sy * self.width + sx) * 4
@@ -283,6 +294,23 @@ class Sprite:
         """The box covering rows y0 .. y1-1, full width."""
         return (0, y0, self.width, y1 - y0)
 
+    def layers(self, frame: Frame | None = None, crown: int = 0) -> tuple[Frame, Frame, Frame]:
+        """(head, body, crown): ``frame`` (default the base) cut by ``hints.head`` (a box or a list of boxes).
+
+        The body has the neck backfilled (``hints.neck``, from the row below it), so a moved head leaves no
+        hole. ``crown=9`` takes rows 0..8 of the head out into the third layer, for hair that moves late;
+        with 0 the crown is empty. Stack them as ``Frame.stack(body, head, crown)``.
+        """
+        if "head" not in self.hints or "neck" not in self.hints:
+            raise ValueError("s.layers() needs hints.head and hints.neck in sprite.json")
+        boxes = self.hints["head"]
+        boxes = boxes if isinstance(boxes[0], list | tuple) else [boxes]
+        head, body = (frame or self.base).split(*boxes)
+        nx, ny, nw, nh = self.hints["neck"]
+        body.backfill((nx, ny, nw, nh), ny + nh)
+        top, head = head.split(self.rows(0, crown))
+        return head, body, top
+
     def random(self, seed: int = 0) -> _random.Random:
         """A seeded RNG: the same action and seed always give the same numbers."""
         return _random.Random(f"{self.action}:{seed}")
@@ -291,8 +319,10 @@ class Sprite:
 class Action:
     """An animation: frames in order, each held for some ms."""
 
-    def __init__(self, name: str, loop: bool = False, notes: str = ""):
-        self.name, self.loop, self.notes = name, loop, notes
+    def __init__(self, name: str, loop: bool = False, notes: str = "", after: str = ""):
+        """``after="sleep"``: a one-shot that starts from the sleep pose. Its first frame is that action's
+        last frame instead of the base; it still ends on the base."""
+        self.name, self.loop, self.notes, self.after = name, loop, notes, after
         self.frames: list[tuple[Frame, int]] = []
 
     def hold(self, frame: Frame, ms: int) -> Action:

@@ -64,6 +64,7 @@ pixme validates with the same rules in plain Python (`pixme.manifest.validate`) 
 | `actions.<n>.loop` | yes | `true` for a loop, `false` for a one-shot. |
 | `actions.<n>.frames` | yes | `[[file, ms], ...]` in play order. Identical frames share one file. |
 | `actions.<n>.notes` | no | One sentence: what happens. |
+| `actions.<n>.after` | no | One-shots only: the action this one follows (`"sleep"` for wake). Its first frame is that action's last frame, not the base. A player plays it from that pose. |
 | `$schema` | no | A schema URL for editors. |
 
 Any other top-level key is an error.
@@ -75,10 +76,10 @@ y from the top. `hints` is free-form, but these keys have a meaning:
 
 | Hint | Shape | Checked | Meaning |
 | --- | --- | --- | --- |
-| `visible` | box | shape + `pixme check` | The area the target shows. New pixels must stay inside. |
+| `visible` | box | shape + `pixme check` | The area the target shows. Effect pixels (colours the base does not have) must stay inside. |
 | `eyes` | list of boxes | shape | Each eye, from the lash line (top row) to the lower lid (bottom row). |
 | `mouth` | list of boxes | shape | The mouth. |
-| `head` | box | no | The head layer: hair, face, ears, jaw. The rest is the body. |
+| `head` | box or list of boxes | no | The head layer: hair, face, ears, jaw. The rest is the body. |
 | `neck` | box | no | Behind the chin; backfilled from the row below it when the head moves. |
 | `brows` | list of boxes | no | The brow line. |
 | `cheeks` | list of boxes | no | Where a blush goes. |

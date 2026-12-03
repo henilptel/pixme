@@ -8,12 +8,17 @@ Run pixme only on sprite folders you trust; a subprocess sandbox comes if that e
 
 from __future__ import annotations
 
+import builtins
+import re
 import shutil
 import types
 from pathlib import Path
 
 from . import manifest as mf
 from .sdk import Action, Frame, Sprite, rgba
+
+# A shared helper, actions/_name.py, imported as `from _name import ...`. Never a dunder like __future__.
+HELPER = re.compile(r"^_[a-z0-9][a-z0-9_]*$")
 
 
 class ActionError(Exception):
@@ -32,6 +37,29 @@ def sprite_for(root: Path, m: dict, name: str) -> Sprite:
     return Sprite(base, palette, [rgba(c) for c in m.get("accents", [])], m.get("hints", {}), action=name)
 
 
+def _load(path: Path, name: str, helpers: dict) -> types.ModuleType:
+    """Run one source file as a fresh module. Its imports of actions/_*.py helpers load those files the same way
+    (once per build, shared through ``helpers``); every other import goes to Python as usual.
+
+    Compiled from source every time: no __pycache__, nothing in sys.modules, and an edit is never hidden by a
+    stale .pyc. check_imports has already linted this file and every helper it reaches.
+    """
+
+    def importer(mod, globals=None, locals=None, fromlist=(), level=0):
+        if level == 0 and HELPER.match(mod):
+            if mod not in helpers:
+                _load(path.parent / f"{mod}.py", mod, helpers)
+            return helpers[mod]
+        return builtins.__import__(mod, globals, locals, fromlist, level)
+
+    module = types.ModuleType(name)
+    module.__file__ = str(path)
+    module.__builtins__ = {**builtins.__dict__, "__import__": importer}
+    helpers[name] = module  # before it runs, so two helpers that import each other do not loop
+    exec(compile(path.read_text(), str(path), "exec"), module.__dict__)
+    return module
+
+
 def build(root: Path, m: dict, name: str) -> Action:
     """Run actions/<name>.py fresh (no module cache) and call its build(s)."""
     from .check import check_imports  # the static check always runs before the code does
@@ -40,10 +68,7 @@ def build(root: Path, m: dict, name: str) -> Action:
     problems = check_imports(path)
     if problems:
         raise ActionError(f"{path.name}: " + "; ".join(problems))
-    # compiled from source every time: no __pycache__, and an edit is never hidden by a stale .pyc
-    mod = types.ModuleType(f"pixme_action_{name}")
-    mod.__file__ = str(path)
-    exec(compile(path.read_text(), str(path), "exec"), mod.__dict__)
+    mod = _load(path, f"pixme_action_{name}", {})
     if not callable(getattr(mod, "build", None)):
         raise ActionError(f"{path.name} has no build(s) function")
     a = mod.build(sprite_for(root, m, name))
@@ -53,6 +78,8 @@ def build(root: Path, m: dict, name: str) -> Action:
         raise ActionError(f"{path.name}: the Action is named {a.name!r}; it must match the file name {name!r}")
     if not a.frames:
         raise ActionError(f"{path.name}: the Action has no frames")
+    if a.after and (a.loop or a.after == name):
+        raise ActionError(f"{path.name}: after= names another action, and only a one-shot may use it")
     return a
 
 
@@ -80,6 +107,8 @@ def write(root: Path, m: dict, a: Action) -> dict:
     entry = {"loop": a.loop, "frames": [[f"frames/{a.name}/{i:02d}.png", ms] for i, ms in order]}
     if a.notes:
         entry["notes"] = a.notes
+    if a.after:
+        entry["after"] = a.after
     return entry
 
 

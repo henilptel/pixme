@@ -9,7 +9,8 @@ from pathlib import Path
 VERSION = 1
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 TOP_KEYS = {"$schema", "version", "size", "base", "palette", "accents", "hints", "actions"}
-ACTION_KEYS = {"loop", "frames", "notes"}
+ACTION_KEYS = {"loop", "frames", "notes", "after"}
+NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 
 def new(width: int, height: int, base: str = "base.png") -> dict:
@@ -57,7 +58,7 @@ def validate(m) -> list[str]:
         return errs + ["actions must be an object"]
     for name, a in actions.items():
         where = f"actions.{name}"
-        if not re.match(r"^[a-z0-9][a-z0-9_-]*$", name):
+        if not NAME.match(name):
             errs.append(f"{where}: names use a-z, 0-9, '-' and '_'")
         if not isinstance(a, dict):
             errs.append(f"{where} must be an object")
@@ -67,6 +68,8 @@ def validate(m) -> list[str]:
             errs.append(f"{where}.loop must be true or false")
         if "notes" in a and not isinstance(a["notes"], str):
             errs.append(f"{where}.notes must be a string")
+        if "after" in a and not (isinstance(a["after"], str) and NAME.match(a["after"]) and a["loop"] is False):
+            errs.append(f"{where}.after must be the name of another action, on a one-shot")
         frames = a.get("frames")
         if not (isinstance(frames, list) and frames):
             errs.append(f"{where}.frames must be a non-empty list")

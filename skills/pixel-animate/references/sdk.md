@@ -2,7 +2,8 @@
 
 An action is `actions/<name>.py` with one function, `build(s)`. It gets a `Sprite` and returns an `Action`.
 It may import only `pixme.sdk` and `math`, `itertools`, `functools`, `collections`, `dataclasses`, `enum`,
-`typing`, `operator`, `__future__`. No `random` (use `s.random()`), no files, no `getattr`/`eval`/`open`.
+`typing`, `operator`, `__future__`, and shared helpers (below). No `random` (use `s.random()`), no files, no
+`getattr`/`eval`/`open`.
 
 ```python
 from pixme.sdk import Action
@@ -30,12 +31,13 @@ from the hints works too. Colours are `(r, g, b, a)` tuples.
 | `s.color(x, y, expect=None)` | The base colour at (x, y). With `expect="#F0E6DD"` it raises if the base changed. |
 | `s.rows(y0, y1)` | The full-width box for rows y0 .. y1-1. |
 | `s.random(seed=0)` | A seeded `random.Random`: same action and seed, same numbers. |
+| `s.layers(frame=None, crown=0)` | `(head, body, crown)`: the frame (default the base) cut by `hints.head` (a box or a list of boxes), the neck backfilled from the row below `hints.neck`. `crown=9` moves rows 0-8 of the head into `crown`, for hair that lands late. Stack as `Frame.stack(body, head, crown)`. |
 
 ## Action
 
 | Name | What it does |
 | --- | --- |
-| `Action(name, loop=False, notes="")` | A new action. `notes` is one sentence; it shows in the preview. |
+| `Action(name, loop=False, notes="", after="")` | A new action. `notes` is one sentence; it shows in the preview. `after="sleep"`: a one-shot that starts on sleep's last frame instead of the base (it still ends on the base). |
 | `a.hold(frame, ms)` | Appends a snapshot of `frame`, shown for `ms` (an int, 40..10000). Returns `a`. |
 | `a.frames` | The list of `(Frame, ms)`. |
 
@@ -52,11 +54,11 @@ Mutating methods change the frame in place and return it, so calls chain.
 | `f.colors()` | The set of colours with alpha > 0. |
 | `f.fill(box, c)` | Fill a box with one colour. |
 | `f.line(x0, y0, x1, y1, c)` | A 1 px line, both ends included. |
-| `f.stamp(x, y, art, colors)` | Draw ASCII art (list of strings) with its top left at (x, y). Characters not in `colors` are skipped. |
+| `f.stamp(x, y, art, colors, mirror=None)` | Draw ASCII art (list of strings) with its top left at (x, y). Characters not in `colors` are skipped. A `colors` value may be a function `(x, y) -> colour` of the pixel it lands on. `mirror=30.5` flips the art around that x. |
 | `f.paste(src, box=None, dx=0, dy=0)` | Copy `src`'s pixels in `box` here, moved by (dx, dy). Copies clear pixels too. |
 | `f.backfill(box, from_row)` | In `box`, each clear pixel takes the colour at (x, from_row). Use it behind the chin. |
 | `f.split(*boxes)` | `(inside, outside)`: two layers, the pixels inside the boxes and the rest. |
-| `f.shift(dx=0, dy=0, fill=False)` | A new frame moved by (dx, dy); content past the edge is cut. `fill=True` repeats the layer's edge row or column into the gap it leaves. |
+| `f.shift(dx=0, dy=0, fill=False)` | A new frame moved by (dx, dy); content past the edge is cut. `fill=True` repeats the layer's edge row and column into the gap it leaves; `fill="y"` only rows, `fill="x"` only columns. |
 | `Frame.stack(*layers)` | Composite bottom to top. A pixel with alpha > 0 replaces the one below; no blending. |
 
 ## Helpers
@@ -82,6 +84,17 @@ half = s.base.copy().paste(s.base, (x, y, w, 1), dy=1).fill((x, y, w, 1), skin)
 closed = s.base.copy().fill((x, y, w, h), skin).paste(s.base, (x, y, w, 1), dy=h - 2)
 ```
 
+### Close both eyes with one template
+
+The art is the left eye from its outer corner; `mirror` draws the right eye. `L` keeps each column's own lash
+colour, so a lash with varying shades stays as it is.
+
+```python
+SHUT = ["sssssssss", ".ssssssss", ".LLLLLLLL", "sssssssss"]  # rows 24-27 from x 19: the lash moves to row 26
+key = {"s": s.color(30, 33), "L": lambda x, y: s.base[min(max(x, 20), 41), 24]}
+shut = s.base.copy().stamp(19, 24, SHUT, key).stamp(19, 24, SHUT, key, mirror=30.5)
+```
+
 ### Move the head, hair a frame late
 
 ```python
@@ -89,10 +102,8 @@ from pixme.sdk import Action, Frame, lag
 
 
 def build(s):
-    head, body = s.base.split(s.hints["head"])
-    nx, ny, nw, nh = s.hints["neck"]
-    body.backfill((nx, ny, nw, nh), ny + nh)  # skin behind the chin
-    _, face = head.split(s.rows(0, 16))  # the head without its crown (pick the row from the sprite)
+    head, body, _ = s.layers()
+    face, _, _ = s.layers(crown=16)  # the head without its crown (pick the row from the sprite)
     offsets = [(0, 0), (0, -1), (0, 1), (0, 1), (0, 0), (0, 0)]
     a = Action("nod")
     for (dx, dy), (hx, hy), ms in zip(offsets, lag(offsets), [100, 80, 90, 160, 90, 200]):
@@ -101,10 +112,56 @@ def build(s):
     return a
 ```
 
+### Breathe
+
+The body moves up 1 px under the head and its bottom row repeats. Only effect pixels must stay inside
+`hints.visible`, so the sprite's own colours may move below it.
+
+```python
+head, body, _ = s.layers()
+breath = Frame.stack(body.shift(0, -1, fill="y"), head)
+```
+
+### Share code between actions
+
+Put shared code in `actions/_name.py` and import it by that name. The file gets the same import lint as an
+action, it is never rendered on its own, and nothing runs when it fails the lint.
+
+```python
+# actions/_face.py
+def shut(s):
+    return s.base.copy().fill((20, 24, 8, 4), s.color(30, 33))
+```
+
+```python
+# actions/blink.py
+from _face import shut
+from pixme.sdk import Action
+
+
+def build(s):
+    return Action("blink").hold(s.base, 120).hold(shut(s), 90).hold(s.base, 200)
+```
+
 ### A small prop
 
 ```python
 Z = ["###", "..#", ".#.", "#..", "###"]
 ink = s.accents[0] if s.accents else min(s.palette, key=sum)  # the accent, or the darkest sprite colour
 f = s.base.copy().stamp(48, 4, Z, {"#": ink})  # place it inside hints.visible
+```
+
+### Start from another action's pose
+
+A one-shot named `after="sleep"` starts on sleep's last frame instead of the base. Here `sleep.py` ends on
+`shut(s)`, so `wake` starts there:
+
+```python
+# actions/wake.py
+from _face import shut
+from pixme.sdk import Action
+
+
+def build(s):
+    return Action("wake", after="sleep").hold(shut(s), 400).hold(s.base, 200)
 ```

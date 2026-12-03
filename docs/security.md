@@ -23,7 +23,9 @@ An action is Python. `pixme render` and `pixme check` run it inside the pixme pr
 Before they run it, they lint it (`pixme check`, the `imports` check):
 
 - imports only from `pixme.sdk` and `math`, `itertools`, `functools`, `collections`, `dataclasses`, `enum`,
-  `typing`, `operator`, `__future__`;
+  `typing`, `operator`, `__future__`, plus shared helpers in the same folder (`from _face import ...` loads
+  `actions/_face.py`, never a Python module of that name); every helper gets the same lint, and nothing runs
+  if one fails;
 - no `open`, `exec`, `eval`, `compile`, `__import__`, `globals`, `locals`, `vars`, `getattr`, `setattr`,
   `delattr`, `breakpoint`, `input`;
 - no `__dunder__` attribute access.

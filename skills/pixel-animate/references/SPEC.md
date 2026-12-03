@@ -59,13 +59,17 @@ A sprite's own facts (eye boxes, head rows, the visible area) live in its `sprit
 ## 7. Start, end, loop
 
 - A one-shot starts on the base and ends on the base (`pixme check` proves it).
+- A one-shot that follows another action (wake after sleep) says so: `Action("wake", after="sleep")`. It
+  starts on that action's last frame instead of the base, and still ends on the base.
 - A loop's last frame must flow into its first: the seam changes no more pixels than the biggest step inside.
 - If the last frame of a loop equals the first, the seam pose holds for both frame times. Plan for that.
 
 ## 8. Where pixels may go
 
 - Inside the canvas always. Writing outside raises `OutsideCanvas`.
-- When the sprite declares `hints.visible`, every new pixel stays inside that box. The target crops the rest.
+- When the sprite declares `hints.visible`, every effect pixel stays inside that box: a colour the base does
+  not have (an accent, a new colour). The target crops the rest. The sprite's own colours may move out of the
+  box, so the shoulders can breathe and the body can hop.
 - Motion must read inside the visible box. A move that only happens below it is not seen.
 
 ## 9. Effects and props
@@ -91,10 +95,10 @@ The library briefs name what moves by hint. Loading `sprite.json` checks the sha
 
 | Hint | Shape | Meaning |
 | --- | --- | --- |
-| `visible` | box | The area the target shows. New pixels stay inside it (checked). |
+| `visible` | box | The area the target shows. Effect pixels stay inside it (checked). |
 | `eyes` | list of boxes | Each eye: from the lash line (top row) to the lower lid (bottom row). |
 | `mouth` | list of boxes | The mouth line. |
-| `head` | box | The head layer: hair, face, ears and jaw. Everything else is the body. |
+| `head` | box or list of boxes | The head layer: hair, face, ears and jaw. Everything else is the body. `s.layers()` reads it. |
 | `neck` | box | The area behind the chin to backfill when the head moves. It fills from the row just below the box. |
 | `brows` | list of boxes | The brow line (often the lower edge of the bangs). |
 | `cheeks` | list of boxes | Where a blush goes. |

@@ -75,11 +75,11 @@ pixme check blink
 ```
 
 ```
-PASS  blink            imports      only pixme.sdk and allowed stdlib
+PASS  blink            imports      only pixme.sdk, allowed stdlib and actions/_*.py helpers
 PASS  blink            timing       5 frames, 520 ms
 PASS  blink            canvas       inside the canvas
 PASS  blink            palette      61 allowed colours
-PASS  blink            ends         starts and ends on the base
+PASS  blink            ends         starts on the base and ends on the base
 PASS  blink            determinism  two renders give identical bytes
 PASS  blink            built        frames on disk match the source
 
@@ -139,10 +139,41 @@ def build(s):
 
 Now the same file works on any sprite whose hints name its eyes.
 
+## 8. Share code between actions
+
+When two actions draw the same pose, put it in a helper file whose name starts with `_`, and import it:
+
+```python
+# actions/_face.py
+def shut(s):
+    return s.base.copy().fill((20, 24, 8, 4), s.color(30, 33))
+```
+
+```python
+# actions/blink.py
+from _face import shut
+from pixme.sdk import Action
+
+
+def build(s):
+    return Action("blink").hold(s.base, 120).hold(shut(s), 90).hold(s.base, 200)
+```
+
+pixme never renders `_face.py` on its own. It lints the helper like an action, and runs nothing if either
+fails. The demo's `examples/demo/actions/_face.py` holds its eye templates and its head moves.
+
+## 9. Start from another action
+
+A one-shot starts on the base. One that always follows another action, like waking after sleep, starts where
+that action ends instead: `Action("wake", after="sleep")`. `pixme check` then wants the first frame to equal
+sleep's last frame, and the last frame to be the base. `sprite.json` records `"after": "sleep"`, so a player
+knows to play it from there.
+
 ## Rules of thumb
 
 - Move and copy pixels that exist; do not draw features from scratch.
 - Key poses first, then in-betweens. Hold the key poses longer.
-- 1 px moves. 1 px squash. The hair lands a frame late (`lag`).
+- 1 px moves. 1 px squash. The hair lands a frame late (`lag`). `s.layers()` gives the head, body and crown.
+- The body may move below the visible box; effects (accents, new colours) may not.
 - Only sprite colours, plus at most one declared accent.
-- An action may import only `pixme.sdk` and a few pure stdlib modules. Use `s.random(seed)` for randomness.
+- An action may import only `pixme.sdk`, a few pure stdlib modules and `actions/_*.py` helpers. Use `s.random(seed)` for randomness.

@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import manifest as mf
-from .render import ActionError, action_names, build, encode, sprite_for
-from .sdk import CLEAR, Frame, OutsideCanvas, hexstr
+from .render import HELPER, ActionError, action_names, build, encode, sprite_for
+from .sdk import Frame, OutsideCanvas, hexstr
 
 MIN_MS, MAX_MS = 40, 10_000
 # Pure, deterministic stdlib modules an action may import besides pixme.sdk. No random (use s.random()).
@@ -25,12 +25,42 @@ class Result:
     message: str
 
 
+def helper_imports(tree: ast.AST) -> set[str]:
+    """The shared helpers a file imports: ``_face`` for ``from _face import ...`` (actions/_face.py)."""
+    mods = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            mods |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            mods.add(node.module)
+    return {m for m in mods if HELPER.match(m)}
+
+
 def check_imports(path: Path) -> list[str]:
-    """Static (ast) check: imports only from ALLOWED_IMPORTS, no dynamic-code builtins, no dunder attributes."""
-    try:
-        tree = ast.parse(Path(path).read_text(), filename=str(path))
-    except SyntaxError as e:
-        return [f"syntax error on line {e.lineno}: {e.msg}"]
+    """Static (ast) check: imports only from ALLOWED_IMPORTS and actions/_*.py helpers, no dynamic-code builtins,
+    no dunder attributes. Every helper the file imports, directly or through another helper, is checked the same way."""
+    path = Path(path)
+    problems, todo, seen = [], [path], {path}
+    while todo:
+        p = todo.pop(0)
+        where = "" if p == path else f"{p.name} "
+        try:
+            tree = ast.parse(p.read_text(), filename=str(p))
+        except SyntaxError as e:
+            problems.append(f"{where}syntax error on line {e.lineno}: {e.msg}")
+            continue
+        problems += [f"{where}{msg}" for msg in _lint(tree)]
+        for mod in sorted(helper_imports(tree)):
+            helper = path.parent / f"{mod}.py"
+            if not helper.is_file():
+                problems.append(f"{where}imports {mod}, but there is no actions/{mod}.py")
+            elif helper not in seen:
+                seen.add(helper)
+                todo.append(helper)
+    return problems
+
+
+def _lint(tree: ast.AST) -> list[str]:
     problems = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -45,9 +75,9 @@ def check_imports(path: Path) -> list[str]:
             if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
                 problems.append(f"line {node.lineno}: dunder attribute {node.attr} is not allowed in an action")
         for mod in mods:
-            if mod not in ALLOWED_IMPORTS:
+            if mod not in ALLOWED_IMPORTS and not HELPER.match(mod):
                 allowed = ", ".join(sorted(ALLOWED_IMPORTS - {"pixme.sdk"}))
-                problems.append(f"line {node.lineno}: imports {mod}; actions may import only pixme.sdk and {allowed}")
+                problems.append(f"line {node.lineno}: imports {mod}; may import only pixme.sdk, {allowed} and actions/_*.py helpers")
     return problems
 
 
@@ -62,7 +92,7 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
     problems = check_imports(root / "actions" / f"{name}.py")
     if problems:
         return [r("imports", "fail", p) for p in problems]
-    out = [r("imports", "pass", "only pixme.sdk and allowed stdlib")]
+    out = [r("imports", "pass", "only pixme.sdk, allowed stdlib and actions/_*.py helpers")]
     try:
         a = build(root, m, name)
     except OutsideCanvas as e:
@@ -89,21 +119,24 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
         return out  # the pixel checks below assume one size
     vis = s.hints.get("visible")
     if vis:
+        # Effect pixels (a colour the base does not have: accents, new colours) must stay inside the visible box.
+        # Sprite colours may go anywhere, so a moved body or a hop is fine.
         vx, vy, vw, vh = vis
+        sprite_colors = base.colors()
         for i, f in enumerate(frames):
             stray = [
                 (x, y)
                 for y in range(f.height)
                 for x in range(f.width)
-                if f[x, y][3] and base[x, y] == CLEAR and not (vx <= x < vx + vw and vy <= y < vy + vh)
+                if f[x, y][3] and f[x, y] not in sprite_colors and not (vx <= x < vx + vw and vy <= y < vy + vh)
             ]
             if stray:
-                out.append(
-                    r("canvas", "fail", f"frame {i}: new pixel at {stray[0]} is outside the visible box {vis} ({len(stray)} such pixels)")
-                )
+                c = hexstr(f[stray[0]])
+                msg = f"frame {i}: effect pixel {c} at {stray[0]} is outside the visible box {vis} ({len(stray)} such pixels)"
+                out.append(r("canvas", "fail", msg))
                 break
         else:
-            out.append(r("canvas", "pass", f"inside the canvas and the visible box {vis}"))
+            out.append(r("canvas", "pass", f"inside the canvas; effects inside the visible box {vis}"))
     else:
         out.append(r("canvas", "pass", "inside the canvas"))
 
@@ -122,12 +155,20 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
         out.append(r("palette", "pass", f"{len(allowed)} allowed colours"))
 
     if not a.loop:
-        for which, f in (("first", frames[0]), ("last", frames[-1])):
-            d = _diff(f, base)
+        start, start_name = base, "the base"
+        if a.after:  # starts from another action's pose: its last frame
+            start_name = f"the last frame of {a.after}"
+            try:
+                start = build(root, m, a.after).frames[-1][0]
+            except Exception as e:  # a missing file, or that action's own bug
+                start = None
+                out.append(r("ends", "fail", f"after={a.after!r}, but that action does not build: {type(e).__name__}: {e}"))
+        for which, f, want, want_name in (("first", frames[0], start, start_name), ("last", frames[-1], base, "the base")):
+            d = _diff(f, want) if want is not None else []
             if d:
-                out.append(r("ends", "fail", f"one-shot: the {which} frame is not the base ({len(d)} pixels differ, first at {d[0]})"))
+                out.append(r("ends", "fail", f"one-shot: the {which} frame is not {want_name} ({len(d)} pixels differ, first at {d[0]})"))
         if not any(x.check == "ends" for x in out):
-            out.append(r("ends", "pass", "starts and ends on the base"))
+            out.append(r("ends", "pass", f"starts on {start_name} and ends on the base"))
     elif len(frames) > 1:
         steps = [len(_diff(frames[i], frames[i + 1])) for i in range(len(frames) - 1)]
         seam = len(_diff(frames[-1], frames[0]))

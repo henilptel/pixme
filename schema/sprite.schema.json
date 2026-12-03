@@ -47,6 +47,11 @@
         "properties": {
           "loop": { "type": "boolean" },
           "notes": { "type": "string" },
+          "after": {
+            "description": "One-shots only: the action this one starts from. The first frame is that action's last frame.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
           "frames": {
             "description": "[[file, ms], ...] in play order. Identical frames share one file.",
             "type": "array",

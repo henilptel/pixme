@@ -97,3 +97,44 @@ def test_png_roundtrip_is_exact(tmp_path):
     f[0, 0], f[1, 0] = rgba("#F0E6DD"), rgba("#03030480")
     (tmp_path / "f.png").write_bytes(f.png())
     assert Frame.open(tmp_path / "f.png") == f
+
+
+def test_shift_fill_picks_an_axis():
+    f = Frame(4, 4).fill((1, 1, 2, 2), RED)  # a 2 x 2 block at (1, 1)
+    both = f.shift(1, -1, fill=True)
+    assert both[1, 2] == RED and both[3, 1] == RED  # the column it left and the row it left both fill
+    rows = f.shift(1, -1, fill="y")
+    assert rows[1, 2] == CLEAR and rows[2, 2] == RED  # only the row fills
+    cols = f.shift(1, -1, fill="x")
+    assert cols[1, 0] == RED and cols[2, 2] == CLEAR  # only the column fills
+    with pytest.raises(ValueError):
+        f.shift(0, 1, fill="z")
+
+
+def test_stamp_mirror_and_colour_functions():
+    f = Frame(6, 1).stamp(0, 0, ["#."], {"#": RED}, mirror=2.5)  # flips around x 2.5: x 0 -> 5, x 1 -> 4
+    assert f[5, 0] == RED and f[0, 0] == CLEAR
+    base = Frame(6, 2).fill((0, 1, 3, 1), RED).fill((3, 1, 3, 1), BLUE)
+    g = Frame(6, 2).stamp(1, 0, ["LLLL"], {"L": lambda x, y: base[x, 1]})  # each column's own colour from row 1
+    assert [g[x, 0] for x in range(6)] == [CLEAR, RED, RED, BLUE, BLUE, CLEAR]
+    h = Frame(6, 1).stamp(0, 0, ["L"], {"L": lambda x, y: base[x, 1]}, mirror=2.5)
+    assert h[5, 0] == BLUE  # the function gets the mirrored x
+
+
+def test_layers_split_head_body_crown():
+    base = Frame(4, 6).fill((0, 0, 4, 2), BLUE).fill((0, 2, 4, 2), RED).fill((0, 5, 4, 1), rgba("#00FF00"))
+    s = Sprite(base, [], [], {"head": [0, 0, 4, 4], "neck": [1, 4, 2, 1]})
+    head, body, crown = s.layers(crown=2)
+    assert crown[0, 0] == BLUE and crown[0, 2] == CLEAR
+    assert head[0, 2] == RED and head[0, 0] == CLEAR and head[0, 5] == CLEAR
+    assert body[1, 4] == body[1, 5] == rgba("#00FF00") and body[0, 4] == CLEAR  # the neck is backfilled from row 5
+    assert Frame.stack(body, head, crown) == Frame.stack(base, body)
+    s.hints["head"] = [[0, 0, 4, 2], [0, 2, 4, 1]]  # a list of boxes works too
+    head, _, crown = s.layers(base.copy().fill((0, 0, 1, 1), RED))
+    assert head[0, 0] == RED and head[0, 3] == CLEAR and crown == Frame(4, 6)
+    with pytest.raises(ValueError, match="hints.head"):
+        Sprite(base, [], [], {}).layers()
+
+
+def test_action_after():
+    assert Action("wake", after="sleep").after == "sleep" and Action("x").after == ""
