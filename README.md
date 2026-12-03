@@ -8,8 +8,16 @@
 Give your agent a pixel-art picture. It turns it into a sprite, animates it pixel by pixel through a small,
 tested SDK, checks every frame, and shows you the result.
 
-<!-- TODO(lead): explainer video and gallery go here. -->
-_Video and gallery: coming soon._
+## See it
+
+- **[How it moves](docs/video/index.html):** a short self-playing explainer, from a picture to an animated sprite.
+  GitHub shows the HTML as source; open the file locally, or through GitHub Pages, to play it.
+  `python docs/video/build.py` builds it again.
+- **[Demo preview](examples/demo/preview.html):** every demo action, playing.
+
+![One frame from each of the 12 demo actions](docs/video/gallery.png)
+
+_The character in these images is all rights reserved and not covered by the MIT licence; see [NOTICE](NOTICE)._
 
 ## How it works
 

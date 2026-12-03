@@ -1,0 +1,2 @@
+# The video tools follow the engine's style.
+extend = "../../packages/pixme/pyproject.toml"

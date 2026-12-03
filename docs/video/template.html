@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite Pipeline</title>
+<style>
+:root { --bg: #f4f3ef; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddcd6; --accent: #d97757; --stage: #0d0d10; --stage-ink: #f2f2f4; --stage-muted: #9a9aa3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0a0a0c; --ink: #ececee; --muted: #93939b; --line: #2a2a2f; --accent: #e08a6c; } }
+:root[data-theme="dark"] { --bg: #0a0a0c; --ink: #ececee; --muted: #93939b; --line: #2a2a2f; --accent: #e08a6c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 14px; }
+.stage { position: relative; aspect-ratio: 16 / 9; background: var(--stage); border-radius: 16px; overflow: hidden; color: var(--stage-ink); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 6% 5%; text-align: center; pointer-events: none; }
+.cap b { display: block; font-size: clamp(18px, 3.3vw, 32px); font-weight: 750; letter-spacing: -.01em; opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .45s; }
+.cap span { display: block; font-size: clamp(12px, 1.7vw, 16px); color: var(--stage-muted); margin-top: 4px; opacity: 0; transition: opacity .45s .15s; }
+.cap.on b { opacity: 1; transform: none; } .cap.on span { opacity: 1; }
+.step { position: absolute; top: 4%; left: 3%; font: 600 12px ui-monospace, Menlo, monospace; color: var(--stage-muted); letter-spacing: .08em; }
+.controls { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.controls button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 10px; height: 38px; min-width: 38px; padding: 0 12px; font: inherit; cursor: pointer; }
+.controls button:hover { border-color: var(--accent); }
+.dots { display: flex; gap: 4px; flex: 1; }
+.dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); cursor: pointer; transition: background .3s; }
+.dots i.done { background: color-mix(in srgb, var(--accent) 45%, var(--line)); } .dots i.now { background: var(--accent); }
+.hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>From a picture to an animated sprite</h1>
+<div class="stage" id="stage">
+  <canvas id="cv"></canvas>
+  <div class="step" id="step"></div>
+  <div class="cap" id="cap"><b></b><span></span></div>
+</div>
+<div class="controls">
+  <button id="play" aria-label="Pause">❚❚</button>
+  <div class="dots" id="dots"></div>
+  <button id="again">Replay</button>
+</div>
+<p class="hint">Space pauses. Arrow keys jump between scenes. Click a segment to go to that scene.</p>
+</main>
+<script>
+const D = /*DATA*/null;
+const W = 960, H = 540, N = 61;
+const cv = document.getElementById('cv');
+let g = cv.getContext('2d');   // swapped for an off-screen context while a scene draws its first frame
+const $ = id => document.getElementById(id);
+const I = {};          // key -> Image
+const PX = {};         // key -> RGBA bytes (61 x 61)
+let token = 0, paused = false;
+
+function fit() { const r = devicePixelRatio || 1; cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0); }
+fit();
+
+// ---------- timing that can pause and be cancelled (a scene jump cancels the old scene) ----------
+function tween(ms, fn = () => {}) {
+  const my = token;
+  return new Promise((res, rej) => {
+    let t = 0, last = performance.now();
+    const f = now => {
+      if (my !== token) return rej('skip');
+      if (!paused) t += now - last;
+      last = now;
+      const p = Math.min(1, t / ms);
+      fn(p);
+      p >= 1 ? res() : setTimeout(() => f(performance.now()), 16);
+    };
+    setTimeout(() => f(performance.now()), 16);
+  });
+}
+const wait = ms => tween(ms);
+const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+const lerp = (a, b, p) => a + (b - a) * p;
+
+// ---------- drawing helpers ----------
+const S = 320, X0 = (W - S) / 2, Y0 = 46;   // the main picture box
+function clear() { g.fillStyle = '#0d0d10'; g.fillRect(0, 0, W, H); }
+function sprite(key, x = X0, y = Y0, s = S, alpha = 1) {
+  g.save(); g.globalAlpha = alpha; g.imageSmoothingEnabled = false; g.drawImage(I[key], x, y, s, s); g.restore();
+}
+function caption(title, sub = '') {
+  const c = $('cap'); c.classList.remove('on');
+  setTimeout(() => { c.querySelector('b').textContent = title; c.querySelector('span').textContent = sub; c.classList.add('on'); }, 120);
+}
+function label(text, x, y, color = '#e08a6c', align = 'center', size = 15) {
+  g.save(); g.fillStyle = color; g.font = `600 ${size}px ui-monospace, Menlo, monospace`; g.textAlign = align; g.fillText(text, x, y); g.restore();
+}
+const frameKey = (a, i) => D.anim[a].frames[i][0];
+async function playBig(a, { x = X0, y = Y0, s = S, cycles = 1 } = {}) {
+  for (let c = 0; c < cycles; c++) for (const [k, ms] of D.anim[a].frames) { clear(); sprite(k, x, y, s); await wait(ms); }
+}
+
+
+
+function diffCount(a, b) {
+  const p = PX[a], q = PX[b], out = [];
+  for (let i = 0; i < N * N; i++) {
+    const o = i * 4;
+    if (Math.abs(p[o] - q[o]) + Math.abs(p[o + 1] - q[o + 1]) + Math.abs(p[o + 2] - q[o + 2]) + Math.abs(p[o + 3] - q[o + 3]) > 8) out.push(i);
+  }
+  return out;
+}
+
+// ---------- the timing scene's picture (also its first frame) ----------
+function timingDraw(t, k) {
+  const fr = D.anim.idle.frames, total = fr.reduce((s, f) => s + f[1], 0);
+    const tx = 90, tw = W - 180, ty = 330, th = 34, s = 220, sx = (W - s) / 2, sy = 50;
+      clear(); sprite(k, sx, sy, s);
+      let x = tx;
+      for (const [fk, ms] of fr) {
+        const w = tw * ms / total;
+        g.fillStyle = ms < 300 ? '#e08a6c' : '#2c2c31';
+        g.fillRect(x + 1, ty, w - 2, th);
+        if (ms >= 300) label(`${ms} ms`, x + w / 2, ty + 22, '#c8c8ce', 'center', 12);
+        x += w;
+      }
+      const px = tx + tw * t / total;
+      g.fillStyle = '#fff'; g.fillRect(px - 1, ty - 8, 2, th + 16);
+      label(`idle · ${fr.length} frames · ${(total / 1000).toFixed(1)} s`, W / 2, ty + th + 24, '#9a9aa3', 'center', 13);
+}
+
+// ---------- the last scene: every action plays at once ----------
+const GALLERY = ['idle', 'nod', 'look', 'happy', 'sad', 'surprised', 'thinking', 'celebrate', 'camera', 'approved'];
+const NAMES = { camera: 'wink' };   // the label shown under a tile, when it differs from the action's name
+function frameAt(a, t) {   // the frame of action a at time t; one-shots rest 1.2 s on the base between plays
+  const fr = D.anim[a].frames, loop = D.anim[a].loop, total = fr.reduce((s, f) => s + f[1], 0) + (loop ? 0 : 1200);
+  let r = t % total;
+  for (const [k, ms] of fr) { if (r < ms) return k; r -= ms; }
+  return D.k.base;
+}
+function galleryDraw(t) {
+  clear();
+  const cols = 5, size = 110, gx = 60, gy = 26, x0 = (W - cols * size - (cols - 1) * gx) / 2, y0 = 56;
+  GALLERY.forEach((a, i) => {
+    const x = x0 + (i % cols) * (size + gx), y = y0 + ((i / cols) | 0) * (size + gy + 18);
+    const e = ease(Math.min(1, Math.max(0, t / 500 - i * .12)));   // the tiles appear one after another
+    sprite(frameAt(a, t), x, y + 10 * (1 - e), size, e);
+    g.save(); g.globalAlpha = e; label(NAMES[a] || a, x + size / 2, y + size + 16, '#9a9aa3', 'center', 13); g.restore();
+  });
+}
+const galleryDraw9000 = p => galleryDraw(p * 9000);
+
+// ---------- scenes ----------
+const scenes = [
+  { name: 'Photo', enter: 'fade', first: () => clear(), fn: async () => {
+    caption('Start with a pixel-art picture', 'Here a 460 × 460 avatar. Its art pixels are big blocks.');
+    await tween(1000, p => { clear(); g.save(); g.globalAlpha = ease(p); g.imageSmoothingEnabled = false; g.drawImage(I[D.k.orig], X0, Y0 + 20 * (1 - ease(p)), S, S); g.restore(); });
+    await wait(1800);
+  } },
+  { name: 'Grid', enter: 'match', first: () => { clear(); sprite(D.k.orig); }, fn: async () => {
+    caption('Find the grid', 'Each art pixel is a block of about 7.5 × 7.5 photo pixels.');
+    const from = [0, 0, 460, 460], to = [130, 120, 200, 200];
+    const draw = (r, lines) => {
+      clear(); g.save(); g.imageSmoothingEnabled = false; g.drawImage(I[D.k.orig], r[0], r[1], r[2], r[3], X0, Y0, S, S);
+      const k = S / r[2];
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
+      for (let i = 0; i <= 61; i++) {
+        const v = 2 + 7.5 * i;
+        if (i / 61 > lines) break;
+        const x = X0 + (v - r[0]) * k, y = Y0 + (v - r[1]) * k;
+        if (x >= X0 && x <= X0 + S) { g.beginPath(); g.moveTo(x, Y0); g.lineTo(x, Y0 + S); g.stroke(); }
+        if (y >= Y0 && y <= Y0 + S) { g.beginPath(); g.moveTo(X0, y); g.lineTo(X0 + S, y); g.stroke(); }
+      }
+      g.restore();
+    };
+    await tween(1600, p => { const e = ease(p); draw(from.map((v, i) => lerp(v, to[i], e)), 0); });
+    await tween(1800, p => draw(to, p));
+    label('1 block = 1 pixel', X0 + S + 18, Y0 + 40, '#e08a6c', 'left');
+    await wait(1600);
+    await tween(1000, p => { const e = ease(p); draw(to.map((v, i) => lerp(v, from[i], e)), 1); });
+  } },
+  { name: 'Pixels', enter: 'fade', first: () => { clear(); g.drawImage(I[D.k.orig], X0, Y0, S, S); }, fn: async () => {
+    caption('One colour per block', 'The middle colour of each block wins. The noise is gone.');
+    const px = PX[D.k.native], c = S / N;
+    await tween(2600, p => {
+      clear(); g.drawImage(I[D.k.orig], X0, Y0, S, S);
+      const k = p * (2 * N + 4);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        if (i + j > k) continue;
+        const o = (j * N + i) * 4;
+        g.fillStyle = `rgb(${px[o]},${px[o + 1]},${px[o + 2]})`;
+        g.fillRect(X0 + i * c, Y0 + j * c, c + .6, c + .6);
+      }
+    });
+    clear(); sprite(D.k.native);
+    label('61 × 61 = 3,721 pixels', W / 2, Y0 + S + 26);
+    await wait(1200);
+    await tween(900, p => { clear(); sprite(D.k.native, lerp(X0, W / 2 - 30, ease(p)), lerp(Y0, Y0 + 130, ease(p)), lerp(S, 61, ease(p))); });
+    label('real size', W / 2, Y0 + 220, '#9a9aa3');
+    await wait(1400);
+    await tween(700, p => { clear(); sprite(D.k.native, lerp(W / 2 - 30, X0, ease(p)), lerp(Y0 + 130, Y0, ease(p)), lerp(61, S, ease(p))); });
+  } },
+  { name: 'Background', enter: 'match', first: () => { clear(); sprite(D.k.native); }, fn: async () => {
+    caption('Remove the background', 'The background colour is taken away, from the edges inward.');
+    // flood fill order: background cells (clear in the transparent version), by distance from the edge
+    const bg = PX[D.k.clear], depth = new Array(N * N).fill(-1), q = [];
+    for (let i = 0; i < N * N; i++) { const x = i % N, y = (i / N) | 0; if ((x === 0 || y === 0 || x === N - 1 || y === N - 1) && bg[i * 4 + 3] < 128) { depth[i] = 0; q.push(i); } }
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h], x = i % N, y = (i / N) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, j = ny * N + nx;
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N || depth[j] >= 0 || bg[j * 4 + 3] >= 128) continue;
+        depth[j] = depth[i] + 1; q.push(j);
+      }
+    }
+    const max = Math.max(...depth), px = PX[D.k.native], c = S / N;
+    await tween(2400, p => {
+      clear(); const lim = p * (max + 1);
+      for (let i = 0; i < N * N; i++) {
+        const x = i % N, y = (i / N) | 0, o = i * 4;
+        if (depth[i] >= 0 && depth[i] < lim) { if (depth[i] > lim - 2) { g.fillStyle = '#e08a6c'; g.fillRect(X0 + x * c, Y0 + y * c, c, c); } continue; }
+        g.fillStyle = `rgb(${px[o]},${px[o + 1]},${px[o + 2]})`; g.fillRect(X0 + x * c, Y0 + y * c, c + .6, c + .6);
+      }
+    });
+    clear(); sprite(D.k.clear); await wait(1200);
+    caption('Move it up', 'Up 3 rows, and the clothes get 3 more rows.');
+    const c3 = 3 * S / N;
+    await tween(1200, p => { clear(); sprite(D.k.clear, X0, Y0 - c3 * ease(p)); });
+    await tween(600, p => { clear(); sprite(D.k.clear, X0, Y0 - c3); sprite(D.k.base, X0, Y0, S, p); });
+    caption('This is the base', 'Every animation starts from this picture.');
+    await wait(1800);
+  } },
+  { name: 'Layers', enter: 'match', first: () => { clear(); sprite(D.k.base); }, fn: async () => {
+    caption('Two layers: head and body', 'The head moves 1–2 pixels. The body stays.');
+    const hr = 42, hs = S * hr / N;
+    const draw = gap => {
+      clear(); g.save(); g.imageSmoothingEnabled = false;
+      g.drawImage(I[D.k.base], 0, 0, N, hr, X0, Y0 - gap, S, hs);
+      g.drawImage(I[D.k.base], 0, hr, N, N - hr, X0, Y0 + hs + gap, S, S - hs);
+      g.restore();
+      if (gap > 4) { label('head', X0 - 20, Y0 - gap + hs / 2, '#e08a6c', 'right'); label('body', X0 - 20, Y0 + hs + gap + 40, '#9a9aa3', 'right'); }
+    };
+    await tween(900, p => draw(ease(p) * 26));
+    await wait(1300);
+    await tween(700, p => draw((1 - ease(p)) * 26));
+    caption('The hair follows one frame late', 'So a nod looks soft, not stiff.');
+    await playBig('nod', { cycles: 2 });
+  } },
+  { name: 'Frames', enter: 'match', first: () => { clear(); sprite(frameKey('idle', 2)); }, fn: async () => {
+    const blink = frameKey('idle', 2), base = D.k.base;
+    let best = frameKey('happy', 0), bestN = 0;
+    for (const [k] of D.anim.happy.frames) { const n = diffCount(base, k).length; if (n > bestN) { bestN = n; best = k; } }
+    for (const [k, title] of [[blink, 'A blink'], [best, 'A big smile']]) {
+      const changed = diffCount(base, k);
+      caption(`${title} changes only ${changed.length} pixels`, `Out of 3,721. Everything else stays the same.`);
+      const c = S / N;
+      await tween(2600, p => {
+        clear(); sprite(k);
+        const a = .55 + .45 * Math.sin(p * Math.PI * 6);
+        g.save(); g.strokeStyle = `rgba(224,138,108,${a})`; g.lineWidth = 1.5;
+        for (const i of changed) g.strokeRect(X0 + (i % N) * c + .5, Y0 + ((i / N) | 0) * c + .5, c - 1, c - 1);
+        g.restore();
+      });
+      clear(); sprite(k); await wait(500);
+    }
+  } },
+  { name: 'Timing', enter: 'zoom', first: () => timingDraw(0, D.anim.idle.frames[0][0]), fn: async () => {
+    caption('Each frame has its own time', 'Blinks take 50–90 ms. Holds take up to 1.3 s.');
+    const fr = D.anim.idle.frames, draw = timingDraw;
+    for (let c = 0; c < 2; c++) {
+      let t = 0;
+      for (const [k, ms] of fr) { const t0 = t; await tween(ms, p => draw(t0 + ms * p, k)); t += ms; }
+    }
+  } },
+  { name: 'Export', enter: 'slide', first: () => clear(), fn: async () => {
+    caption('Export the frames', 'PNG frames, plus a small JSON file with the time of each frame.');
+    const keys = [...new Set(D.anim.idle.frames.map(f => f[0]))], n = keys.length;
+    const size = 104, gap = 16, x0 = (W - n * size - (n - 1) * gap) / 2, y = 70;
+    const strip = (p, alpha = 1) => {
+      clear();
+      keys.forEach((k, i) => { const e = ease(Math.min(1, Math.max(0, p * n - i))); sprite(k, x0 + i * (size + gap), lerp(y + 40, y, e), size, e * alpha); });
+    };
+    await tween(1500, p => strip(p));
+    const json = ['{ "loop": true, "frames": [', '    { "file": "frame-00.png", "ms": 900 },', '    { "file": "frame-01.png", "ms": 50 },', '    ...', '] }'];
+    await tween(800, p => { strip(1); g.save(); g.globalAlpha = ease(p); json.forEach((l, i) => label(l, x0, y + size + 46 + i * 22, '#c8c8ce', 'left', 15)); g.restore(); });
+    await wait(2600);
+  } },
+  { name: 'Actions', enter: 'fade', first: () => galleryDraw(0), fn: async () => {
+    caption('One base, many actions', 'Each action is a list of frames and times.');
+    await tween(9000, galleryDraw9000);
+    caption('That’s the pipeline', 'Picture → grid → pixels → base → frames → timing → export.');
+    await tween(5000, p => galleryDraw(9000 + p * 5000));
+  } },
+];
+
+// ---------- scene changes ----------
+// Each scene names how it enters ("enter") and can draw its own first frame ("first"). A change takes a copy of the
+// last frame on screen and the next scene's first frame, then blends them. "match" means the two frames are the
+// same picture, so the scene just continues with no effect.
+function snap() { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; }
+function firstFrame(scene) {
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  const off = c.getContext('2d'), r = cv.width / W, real = g;
+  off.setTransform(r, 0, 0, r, 0, 0); g = off;
+  try { scene.first(); } finally { g = real; }
+  return c;
+}
+function blit(c, alpha, dx = 0, dy = 0, scale = 1) {
+  const r = cv.width / W;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = Math.max(0, Math.min(1, alpha));
+  g.translate(cv.width / 2 + dx * r, cv.height / 2 + dy * r); g.scale(scale, scale); g.drawImage(c, -cv.width / 2, -cv.height / 2);
+  g.restore();
+}
+const transitions = {
+  match: null,
+  fade:  (a, b) => tween(420, p => { clear(); blit(a, 1 - ease(p)); blit(b, ease(p)); }),
+  // zoom and slide: the old frame leaves first, then the new one arrives, so two pictures never overlap
+  zoom:  (a, b) => tween(640, p => { clear(); if (p < .5) { const e = ease(p * 2); blit(a, 1 - e, 0, 0, 1 + .06 * e); } else { const e = ease(p * 2 - 1); blit(b, e, 0, 0, .94 + .06 * e); } }),
+  slide: (a, b) => tween(640, p => { clear(); if (p < .5) { const e = ease(p * 2); blit(a, 1 - e, -70 * e); } else { const e = ease(p * 2 - 1); blit(b, e, 70 * (1 - e)); } }),
+};
+
+// ---------- player ----------
+const dots = $('dots');
+scenes.forEach((s, i) => { const d = document.createElement('i'); d.title = s.name; d.onclick = () => run(i); dots.appendChild(d); });
+function mark(i) { [...dots.children].forEach((d, j) => { d.className = j < i ? 'done' : j === i ? 'now' : ''; }); $('step').textContent = `${String(i + 1).padStart(2, '0')} / ${scenes.length} · ${scenes[i].name.toUpperCase()}`; }
+let current = 0, started = false;
+async function run(from) {
+  const my = ++token; paused = false; $('play').textContent = '❚❚';
+  for (let i = from; i < scenes.length; i++) {
+    current = i; mark(i);
+    try {
+      const scene = scenes[i], kind = i === from ? (started ? 'fade' : null) : scene.enter;
+      started = true;
+      if (transitions[kind]) { $('cap').classList.remove('on'); await transitions[kind](snap(), firstFrame(scene)); }
+      await scene.fn();
+    } catch (e) { if (e === 'skip') return; throw e; }
+    if (my !== token) return;
+  }
+  [...dots.children].forEach(d => d.className = 'done');
+  $('play').textContent = '▶';
+}
+$('play').onclick = () => { if ($('play').textContent === '▶' && !paused) return run(0); paused = !paused; $('play').textContent = paused ? '▶' : '❚❚'; };
+$('again').onclick = () => run(0);
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
+  if (e.code === 'ArrowRight') run(Math.min(scenes.length - 1, current + 1));
+  if (e.code === 'ArrowLeft') run(Math.max(0, current - 1));
+});
+
+// ---------- load ----------
+Promise.all(Object.entries(D.img).map(([k, src]) => new Promise(res => { const im = new Image(); im.onload = () => { I[k] = im; res(); }; im.src = src; }))).then(() => {
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  for (const k of Object.values(D.k).concat(Object.values(D.anim).flatMap(a => a.frames.map(f => f[0])))) {
+    if (PX[k] || I[k].width !== N) continue;
+    x.clearRect(0, 0, N, N); x.drawImage(I[k], 0, 0); PX[k] = x.getImageData(0, 0, N, N).data;
+  }
+  clear(); run(Math.min(scenes.length - 1, +(new URLSearchParams(location.search).get('s') || 0)));
+});
+</script>
+</body>
+</html>
