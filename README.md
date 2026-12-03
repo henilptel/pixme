@@ -34,7 +34,7 @@ Python 3.11 or later. Add the `export PATH` line to your shell profile too.
 
 Then ask: *make my avatar a sprite and teach it to blink.*
 
-For Codex, other agents or the CLI alone, see [docs/install.md](docs/install.md).
+No pixel avatar yet? See [docs/pixel-avatar.md](docs/pixel-avatar.md). For Codex, other agents or the CLI alone, see [docs/install.md](docs/install.md).
 
 ## <img src="docs/readme/how-it-works.gif" width="32" height="32" align="absmiddle" alt=""> How it works
 

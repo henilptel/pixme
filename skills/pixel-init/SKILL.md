@@ -9,6 +9,11 @@ license: MIT
 Makes `base.png` (one image pixel per art pixel, clear background) and `sprite.json` (the manifest).
 Every animation is drawn on this base, so get it right before you animate.
 
+If the picture is a photo or smooth art, not pixel art (no even square blocks, hundreds of colours), do not run
+`pixme init` on it: pixme keeps pixels, it does not draw them. Tell the user, and offer the three ways in
+[docs/pixel-avatar.md](https://github.com/henilptel/pixme/blob/main/docs/pixel-avatar.md): draw it by hand, convert
+it with a pixelate tool and clean it up, or use an image model and then check the grid.
+
 ## Run pixme
 
 Run `pixme --version` first. If it prints a version, pixme is installed: use `pixme` as written below.
