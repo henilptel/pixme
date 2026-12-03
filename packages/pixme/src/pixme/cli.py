@@ -1,0 +1,117 @@
+"""pixme: picture -> sprite -> animated actions. Run `pixme <command> -h` for each command."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import __version__
+from . import manifest as mf
+from .render import ActionError
+
+
+def _offset(text: str) -> tuple[float, float]:
+    parts = [float(p) for p in text.split(",")]
+    if len(parts) not in (1, 2):
+        raise argparse.ArgumentTypeError("use N or X,Y")
+    return (parts[0], parts[-1])
+
+
+def cmd_init(args) -> int:
+    from .grid import picture_to_base
+
+    out = Path(args.out)
+    if (out / "sprite.json").exists() and not args.force:
+        print(f"{out / 'sprite.json'} exists; use --force to replace it", file=sys.stderr)
+        return 1
+    base, (cell, ox, oy) = picture_to_base(args.picture, args.cell, args.offset, args.merge, args.bg_tolerance, args.raise_by)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "actions").mkdir(exist_ok=True)
+    (out / "base.png").write_bytes(base.png())
+    mf.save(out / "sprite.json", mf.new(base.width, base.height))
+    how = "given" if args.cell else "detected"
+    print(f"grid {how}: cell {cell} px, offset {ox},{oy} -> {base.width}x{base.height}, {len(base.colors())} colours")
+    print(f"wrote {out / 'base.png'} and {out / 'sprite.json'}")
+    return 0
+
+
+def cmd_render(args) -> int:
+    from .render import render
+
+    for name in render(Path(args.dir), args.actions or None):
+        print(f"rendered {name}")
+    return 0
+
+
+def cmd_check(args) -> int:
+    from .check import check
+
+    results = check(Path(args.dir), args.actions or None)
+    for r in results:
+        print(f"{r.status.upper():5} {r.action:16} {r.check:12} {r.message}")
+    fails = sum(r.status == "fail" for r in results)
+    actions = len({r.action for r in results})
+    print(f"\n{actions} action(s), {fails} failure(s)")
+    return 1 if fails else 0
+
+
+def cmd_sheet(args) -> int:
+    from .look import sheet
+
+    root = Path(args.dir)
+    for name in args.actions or list(mf.load(root / "sprite.json")["actions"]):
+        print(sheet(root, name, args.scale, args.small))
+    return 0
+
+
+def cmd_preview(args) -> int:
+    from .look import preview
+
+    print(preview(Path(args.dir)))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="pixme", description=__doc__)
+    p.add_argument("--version", action="version", version=f"pixme {__version__}")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("init", help="picture -> base.png + sprite.json")
+    s.add_argument("picture")
+    s.add_argument("--cell", type=float, help="cell size in picture pixels (default: detect)")
+    s.add_argument("--offset", type=_offset, help="where the grid starts: N or X,Y (default: detect, or 0 with --cell)")
+    s.add_argument("--raise", dest="raise_by", type=int, default=0, metavar="N", help="move the sprite up N rows, repeating the bottom row")
+    s.add_argument("--merge", type=int, default=16, help="merge colours closer than this (sum of RGB differences, default 16)")
+    s.add_argument("--bg-tolerance", type=int, default=40, help="how far from the corner colour still counts as background (default 40)")
+    s.add_argument("--out", default=".", help="sprite folder to write (default: here)")
+    s.add_argument("--force", action="store_true", help="replace an existing sprite.json")
+    s.set_defaults(fn=cmd_init)
+
+    for name, fn, text in (
+        ("render", cmd_render, "run actions/*.py, write frames/ and update sprite.json"),
+        ("check", cmd_check, "the machine checks; exit 1 on any failure"),
+        ("sheet", cmd_sheet, "sheets/<action>.png: every frame big, plus a strip at small size"),
+    ):
+        s = sub.add_parser(name, help=text)
+        s.add_argument("actions", nargs="*", metavar="ACTION", help="default: all")
+        s.add_argument("--dir", default=".", help="sprite folder (default: here)")
+        if name == "sheet":
+            s.add_argument("--scale", type=int, default=6, help="zoom for the big frames (default 6)")
+            s.add_argument("--small", type=int, default=32, help="size of the small strip in px (default 32)")
+        s.set_defaults(fn=fn)
+
+    s = sub.add_parser("preview", help="preview.html that plays every action at its real timing")
+    s.add_argument("--dir", default=".", help="sprite folder (default: here)")
+    s.set_defaults(fn=cmd_preview)
+
+    args = p.parse_args(argv)
+    try:
+        return args.fn(args)
+    except (ValueError, FileNotFoundError, ActionError) as e:  # an action's own exception keeps its traceback
+        print(f"pixme {args.command}: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
