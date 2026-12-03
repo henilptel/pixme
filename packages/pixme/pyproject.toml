@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pixme"
+dynamic = ["version"]
+description = "Turn a pixel-art avatar into an animated sprite: a deterministic engine and CLI for coding agents."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["pillow>=10.1,<14"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Graphics",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[project.scripts]
+pixme = "pixme.cli:main"
+
+[tool.hatch.version]
+path = "src/pixme/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pixme"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+# The demo character is all rights reserved (see NOTICE): the tests and their fixtures stay out of the sdist,
+# and the wheel holds only src/pixme.
+[tool.hatch.build.targets.sdist]
+exclude = ["/tests"]
