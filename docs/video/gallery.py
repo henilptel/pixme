@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 SPRITE = HERE.parent.parent / "examples/demo/sprite.json"
 NAMES = {"camera": "wink"}  # the same labels as the video
-SCALE, COLS, GAP, LABEL, PAD = 3, 6, 24, 28, 32
+SCALE, ROWS, GAP, LABEL, PAD = 3, 2, 24, 28, 32
 BG, INK = (13, 13, 16), (154, 154, 163)
 
 
@@ -35,11 +35,11 @@ def main() -> None:
         tiles.append((NAMES.get(name, name), max(frames, key=lambda im: changed(base, im))))
 
     w, h = base.width * SCALE, base.height * SCALE
-    rows = -(-len(tiles) // COLS)
-    out = Image.new("RGB", (PAD * 2 + COLS * w + (COLS - 1) * GAP, PAD * 2 + rows * (h + LABEL) + (rows - 1) * GAP), BG)
+    cols = -(-len(tiles) // ROWS)  # even rows: 14 actions are 7 x 2
+    out = Image.new("RGB", (PAD * 2 + cols * w + (cols - 1) * GAP, PAD * 2 + ROWS * (h + LABEL) + (ROWS - 1) * GAP), BG)
     draw, font = ImageDraw.Draw(out), ImageFont.load_default(size=16)
     for i, (label, im) in enumerate(tiles):
-        x, y = PAD + (i % COLS) * (w + GAP), PAD + (i // COLS) * (h + LABEL + GAP)
+        x, y = PAD + (i % cols) * (w + GAP), PAD + (i // cols) * (h + LABEL + GAP)
         out.paste(im.resize((w, h), Image.NEAREST), (x, y), im.resize((w, h), Image.NEAREST))
         draw.text((x + w / 2, y + h + LABEL / 2 + 2), label, fill=INK, font=font, anchor="mm")
     out.save(HERE / "gallery.png", optimize=True)

@@ -33,7 +33,7 @@ body.record .stage { border-radius: 0; }
 </head>
 <body>
 <main>
-<h1>pixme: one picture, many moves</h1>
+<h1>pixme: one picture, many animations</h1>
 <div class="stage" id="stage"><canvas id="cv"></canvas></div>
 <div class="controls">
   <button id="play" aria-label="Pause">❚❚</button>
@@ -164,7 +164,7 @@ const closedKey = () => blinkKeys().reduce((a, b) => diff(D.k.base, b).length > 
 // [[at, text], ...] (text null ends the caption early). A transition blends the real last frame of the scene before
 // with draw(0) of the next. "match" means those two frames are the same picture, so it just cuts.
 const scenes = [
-  { name: 'Cold open', enter: 'match', dur: 2000, cap: [[100, () => `One picture. ${Object.keys(D.anim).length} moves.`], [1450, null]], draw(t) {
+  { name: 'Cold open', enter: 'match', dur: 2000, cap: [[100, () => `One picture. ${Object.keys(D.anim).length} animations.`], [1450, null]], draw(t) {
     grid(t, false);
     if (t < 1500) return;
     const e = ease(P(t, 1500, 1950)), x = Math.round(W * (1 - e));   // rewind: the picture wipes back in from the right
@@ -216,7 +216,7 @@ const scenes = [
     spr(D.k.clear, X0, Y0 - 3 * c);
     alpha(P(t, 2100, 2300), () => spr(D.k.base, X0, Y0));   // the clothes get the 3 rows back
   } },
-  { name: 'Agent writes a move', enter: 'slide', dur: 6000, cap: [[1000, 'Your agent writes each move as code.']], draw(t) {
+  { name: 'Agent writes an animation', enter: 'slide', dur: 6000, cap: [[1000, 'Your agent writes each animation as code.']], draw(t) {
     rect(24, 28, 316, 264, PANEL);
     const prompt = '› make it blink', n = Math.floor(P(t, 150, 750) * prompt.length);
     text(prompt.slice(0, n), 40, 58, { size: 15, color: INK });
@@ -242,7 +242,7 @@ const scenes = [
     });
     alpha(pop(t, 3000, 5400), () => bubble('hold still…', bx + 36, by + 46, 'left'));
   } },
-  { name: 'Checks', enter: 'fade', dur: 4000, cap: [[200, 'Every move is checked.']], draw(t) {
+  { name: 'Checks', enter: 'fade', dur: 4000, cap: [[200, 'Every animation is checked.']], draw(t) {
     const n = D.checks.length, y0 = 58, at = i => 300 + i * 300;
     D.checks.forEach(([name, msg], i) => {
       const y = y0 + i * 26, on = t >= at(i);
@@ -284,7 +284,7 @@ const scenes = [
     rect(Math.round(tx + tw * at / tot) - 1, ty - 6, 2, th + 12, INK);
     text(`idle · ${a.frames.length} frames · ${(tot / 1000).toFixed(1)} s`, W / 2, ty + th + 22, { size: 11, color: MUTED, align: 'center', font: SANS });
   } },
-  { name: 'Many moves', enter: 'fade', dur: 6000, cap: [[300, 'One picture. Many moves.']], draw(t) { grid(t, true, 0); } },
+  { name: 'Many animations', enter: 'fade', dur: 6000, cap: [[300, 'One picture. Many animations.']], draw(t) { grid(t, true, 0); } },
   { name: 'Everywhere', enter: 'slide', dur: 5000, cap: [[400, 'Use it anywhere.']], draw(t) {
     const cw = 188, ch = 112, gap = 12, x0 = (W - 3 * cw - 2 * gap) / 2;
     const tiles = [
