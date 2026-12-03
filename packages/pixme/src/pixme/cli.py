@@ -72,6 +72,15 @@ def cmd_preview(args) -> int:
     return 0
 
 
+def cmd_export(args) -> int:
+    from .export import export
+
+    out = Path(args.out) if args.out else None
+    for line in export(Path(args.dir), args.target, args.actions or None, out, args.scale, args.bg, args.hold, args.max_kb):
+        print(line)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="pixme", description=__doc__)
     p.add_argument("--version", action="version", version=f"pixme {__version__}")
@@ -104,6 +113,17 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("preview", help="preview.html that plays every action at its real timing")
     s.add_argument("--dir", default=".", help="sprite folder (default: here)")
     s.set_defaults(fn=cmd_preview)
+
+    s = sub.add_parser("export", help="ready-to-use files: gif, slack, discord, sheet, apng")
+    s.add_argument("target", choices=("gif", "slack", "discord", "sheet", "apng"))
+    s.add_argument("actions", nargs="*", metavar="ACTION", help="default: all")
+    s.add_argument("--dir", default=".", help="sprite folder (default: here)")
+    s.add_argument("--out", help="folder to write (default: <dir>/export/<target>)")
+    s.add_argument("--scale", type=int, help="whole-number zoom (default 4; sheet 1; slack and discord fit 128 px)")
+    s.add_argument("--bg", help="solid #RRGGBB background for GIFs (default: transparent)")
+    s.add_argument("--hold", type=int, default=1200, help="ms a one-shot rests on its last frame before it loops (default 1200)")
+    s.add_argument("--max-kb", type=int, help="size budget in KiB (default: slack 128, discord 256, gif none)")
+    s.set_defaults(fn=cmd_export)
 
     args = p.parse_args(argv)
     try:
