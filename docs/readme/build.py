@@ -2,8 +2,8 @@
 
     .venv/bin/python docs/readme/build.py
 
-Writes transparent GIFs and PNGs next to this file, all at 2x. The README shows the footer and the diagram at half
-their pixel size, one pixel per Retina pixel. The heading icons show at 32 px, a third, to match the heading text.
+Writes a transparent GIF and PNGs next to this file, all at 2x. The README shows the footer and the diagram at half
+their pixel size, one pixel per Retina pixel.
 The "How it works" diagram is an SVG drawn to PNG by headless Chrome (set CHROME if it is not in the default place).
 """
 
@@ -21,7 +21,6 @@ from pixme.export import _frames, _held, gif_bytes
 HERE = Path(__file__).parent
 DEMO = HERE.parents[1] / "examples" / "demo"
 SCALE = 2
-ICONS = {"typing": "quick-start", "thinking": "how-it-works", "searching": "learn-more"}  # action -> heading
 LINE = (0x8B, 0x94, 0x9E, 255)  # GitHub's muted grey: reads on the light and the dark theme
 PEEK_ROWS = 28  # rows 0-27: the hair and the eyes show above the line
 PEEK_WIDTH = 360
@@ -143,11 +142,7 @@ html,body{{margin:0;background:transparent}} svg{{display:block}} image{{image-r
 
 def main():
     m = mf.load(DEMO / "sprite.json")
-    x, y, vw, vh = m["hints"]["visible"]
-    files = {f"{heading}.gif": gif_bytes(frames(m, action, (x, y, x + vw, y + vh)), SCALE) for action, heading in ICONS.items()}
-    files["footer.gif"] = gif_bytes(peek(m), SCALE)
-    for name, data in files.items():
-        (HERE / name).write_bytes(data)
+    (HERE / "footer.gif").write_bytes(gif_bytes(peek(m), SCALE))
     for theme, ink in INK.items():
         title("pixme", ink).save(HERE / f"title-{theme}.png", optimize=True)
         diagram(m, theme).save(HERE / f"loop-{theme}.png", optimize=True)
