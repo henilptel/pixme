@@ -16,8 +16,9 @@
   `pixme check` fails any colour you did not declare.
 - Moves are code. Each move is a short Python file, and the same source always renders the same frames, byte for
   byte.
-- Nine checks guard every move: imports, build, canvas, timing, palette, start and end frames (one-shots), the
-  loop seam (loops), determinism, and frames on disk.
+- Every move must pass `pixme check` before it is done: clean imports, a valid build, frames inside the canvas,
+  sane timing, only your colours, a clean start and end (or loop seam), the same pixels on every render, and
+  frames on disk that match the source.
 - It works with Claude Code, Codex and other agents that read Agent Skills.
 - Export to GIF, Slack and Discord emoji, a web player, and a game sprite sheet.
 
