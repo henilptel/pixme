@@ -17,7 +17,11 @@
     "mouth": [
       [28, 35, 6, 1]
     ],
-    "head": [0, 0, 61, 40],
+    "head": [
+      [0, 0, 61, 40],
+      [26, 40, 11, 1],
+      [28, 41, 6, 1]
+    ],
     "neck": [25, 38, 12, 4],
     "brows": [
       [20, 22, 8, 1],
@@ -223,22 +227,22 @@
     "wake": {
       "loop": false,
       "frames": [
-        ["frames/wake/00.png", 40],
-        ["frames/wake/01.png", 400],
-        ["frames/wake/02.png", 160],
-        ["frames/wake/01.png", 120],
+        ["frames/wake/00.png", 400],
+        ["frames/wake/01.png", 160],
+        ["frames/wake/00.png", 120],
+        ["frames/wake/01.png", 200],
         ["frames/wake/02.png", 200],
-        ["frames/wake/03.png", 200],
-        ["frames/wake/04.png", 120],
-        ["frames/wake/05.png", 450],
-        ["frames/wake/06.png", 120],
-        ["frames/wake/00.png", 250],
+        ["frames/wake/03.png", 120],
+        ["frames/wake/04.png", 450],
+        ["frames/wake/05.png", 120],
+        ["frames/wake/06.png", 250],
         ["frames/wake/07.png", 50],
         ["frames/wake/08.png", 70],
         ["frames/wake/07.png", 50],
-        ["frames/wake/00.png", 200]
+        ["frames/wake/06.png", 200]
       ],
-      "notes": "Wake: lids open slowly, a stretch lifts the shoulders and head 1 px, a blink, then the idle pose."
+      "notes": "Wake: lids open slowly, a stretch lifts the shoulders and head 1 px, a blink, then the idle pose.",
+      "after": "sleep"
     }
   }
 }
