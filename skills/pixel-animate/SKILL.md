@@ -6,8 +6,9 @@ license: MIT
 
 # pixel-animate: brief to action
 
-An action is source code: `actions/<name>.py`, a short `build(s)` that uses `pixme.sdk`. Frames are build
-output. The engine renders, checks and shows them; you write the source and judge the result.
+Each animation is an *action*: a small Python file in `actions/`, `actions/<name>.py`, a short `build(s)` that
+uses `pixme.sdk`. Frames are build output. The engine renders, checks and shows them; you write the source and
+judge the result.
 
 ## Run pixme
 
@@ -78,7 +79,7 @@ version, and tell the user what is still wrong and what you tried. Do not loosen
 | Is it still them? | A feature redrawn in a new shape, an eye a different size, a new colour on the face |
 | Does the motion read? | At small size nothing seems to happen, or the key pose is too short to see |
 | Any stray pixels? | A dot left behind where something moved, a hole (background showing) at the neck, a line where two layers meet |
-| Whole pixel moves? | A feature moved 2+ px in one step, or jittered back and forth |
+| Whole-pixel steps? | A feature moved 2+ px in one step, or jittered back and forth |
 | Timing? | Holds on the key poses, quick in-betweens; not one fixed rate |
 | Start and end? | A one-shot that snaps at the end; a loop that jumps at the seam |
 | Props? | More than one accent; a prop outside the visible box or over the eyes or mouth |

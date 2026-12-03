@@ -11,9 +11,9 @@ A sprite's own facts (eye boxes, head rows, the visible area) live in its `sprit
 
 ## 2. Whole pixels
 
-- Work at native size. No sub-pixel moves, no blur, no anti-aliased in-betweens.
+- Work at native size. No sub-pixel motion, no blur, no anti-aliased in-betweens.
 - Every offset is a whole number. `tween()` already rounds.
-- Moves are small: the head moves 1-2 px, eyes change shape, the mouth changes by a few pixels.
+- Motion is small: the head moves 1-2 px, eyes change shape, the mouth changes by a few pixels.
 
 ## 3. Colours
 
@@ -41,8 +41,8 @@ A sprite's own facts (eye boxes, head rows, the visible area) live in its `sprit
 
 | Principle | At pixel size |
 | --- | --- |
-| Anticipation | A 1 px dip or a squint before the main move |
-| Ease in and out | More frames, or longer holds, near the ends of a move |
+| Anticipation | A 1 px dip or a squint before the main motion |
+| Ease in and out | More frames, or longer holds, near the ends of a motion |
 | Follow-through | The hair (or a prop) lands one frame after the head (`lag()`) |
 | Squash and stretch | 1 px only, never more |
 | Arcs | Props and hands travel on a curve, not a straight line |
@@ -70,7 +70,7 @@ A sprite's own facts (eye boxes, head rows, the visible area) live in its `sprit
 - When the sprite declares `hints.visible`, every effect pixel stays inside that box: a colour the base does
   not have (an accent, a new colour). The target crops the rest. The sprite's own colours may move out of the
   box, so the shoulders can breathe and the body can hop.
-- Motion must read inside the visible box. A move that only happens below it is not seen.
+- Motion must read inside the visible box. Motion that only happens below it is not seen.
 
 ## 9. Effects and props
 

@@ -1,7 +1,8 @@
-# Writing actions
+# Writing animations
 
-An action is a short Python file, `actions/<name>.py`, with one function: `build(s)`. It gets the sprite and
-returns the frames. pixme renders it, checks it and shows it. This guide builds a blink step by step.
+Each animation is an *action*: a small Python file in `actions/`, `actions/<name>.py`, with one function:
+`build(s)`. It gets the sprite and returns the frames. pixme renders it, checks it and shows it. This guide
+builds a blink step by step.
 
 You need: a sprite folder (`pixme init`, see the [README](../README.md)), and the rules in
 [SPEC.md](../skills/pixel-animate/references/SPEC.md). The API is in
@@ -160,7 +161,7 @@ def build(s):
 ```
 
 pixme never renders `_face.py` on its own. It lints the helper like an action, and runs nothing if either
-fails. The demo's `examples/demo/actions/_face.py` holds its eye templates and its head moves.
+fails. The demo's `examples/demo/actions/_face.py` holds its eye templates and two ways to move the head.
 
 ## 9. Start from another action
 
@@ -173,7 +174,7 @@ knows to play it from there.
 
 - Move and copy pixels that exist; do not draw features from scratch.
 - Key poses first, then in-betweens. Hold the key poses longer.
-- 1 px moves. 1 px squash. The hair lands a frame late (`lag`). `s.layers()` gives the head, body and crown.
+- 1 px steps. 1 px squash. The hair lands a frame late (`lag`). `s.layers()` gives the head, body and crown.
 - The body may move below the visible box; effects (accents, new colours) may not.
 - Only sprite colours, plus at most one declared accent.
 - An action may import only `pixme.sdk`, a few pure stdlib modules and `actions/_*.py` helpers. Use `s.random(seed)` for randomness.

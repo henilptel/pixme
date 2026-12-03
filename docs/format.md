@@ -13,8 +13,9 @@ me/
   preview.html           the preview page (pixme preview)
 ```
 
-`actions/` is the source. `frames/` and the `actions` entries in `sprite.json` are build output: `pixme render`
-writes them, `pixme check` proves they match the source. Commit both, so the sprite can be used without pixme.
+Each animation is an *action*: a small Python file in `actions/`. `actions/` is the source. `frames/` and the
+`actions` entries in `sprite.json` are build output: `pixme render` writes them, `pixme check` proves they match
+the source. Commit both, so the sprite can be used without pixme.
 
 The schema: [schema/sprite.schema.json](../schema/sprite.schema.json) (JSON Schema 2020-12).
 pixme validates with the same rules in plain Python (`pixme.manifest.validate`) every time it loads the file.

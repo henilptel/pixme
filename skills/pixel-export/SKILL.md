@@ -69,7 +69,7 @@ Run the commands below inside it, or add `--dir <folder>`.
 pixme reduces it in this order and prints each step: near-identical frames merged (4 pixels or fewer apart),
 then fewer colours (64, 32, 16), then a lower whole-number scale, one step at a time. The scale goes last to
 keep the file sharp. If it still does not fit, it fails and says
-so. Then tell the user the choices: a shorter action, a smaller `hints.visible` box, or another action.
+so. Then tell the user the choices: a shorter animation, a smaller `hints.visible` box, or another animation.
 Do not edit the frames to make a file fit.
 
 ## Notes

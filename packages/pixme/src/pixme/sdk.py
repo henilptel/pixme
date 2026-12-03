@@ -220,7 +220,7 @@ class Frame:
     def shift(self, dx: int = 0, dy: int = 0, fill: bool | str = False) -> Frame:
         """A new frame with the content moved by (dx, dy); content moved past the canvas edge is cut.
 
-        fill: rows or columns that the move leaves empty inside the layer's own span repeat the layer's
+        fill: rows or columns that the shift leaves empty inside the layer's own span repeat the layer's
         edge row or column (the body moves up 1 and its bottom row repeats; a hair layer moves up 1 and
         its last row stretches into the gap). fill="y" fills rows only, fill="x" columns only, True both.
         """

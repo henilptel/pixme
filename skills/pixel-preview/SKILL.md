@@ -46,6 +46,6 @@ Run the commands below inside it, or add `--dir <folder>`.
 
 ## When the user reviews it
 
-- Ask which actions to change, and what they see. Then use the `pixel-animate` skill to fix the source.
+- Ask which animations to change, and what they see. Then use the `pixel-animate` skill to fix the source.
 - Rebuild the page after every render: it does not update itself.
 - The page shows the user's own picture. Treat it as theirs: do not upload it anywhere unless they ask.

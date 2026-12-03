@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/video/pixme.gif" alt="A pixel-art avatar turned into a sprite that plays its moves">
+  <img src="docs/video/pixme.gif" alt="A pixel-art avatar turned into a sprite that plays its animations">
 </p>
 
 ## <img src="docs/readme/quick-start.gif" width="32" height="32" align="absmiddle" alt=""> Quick start
@@ -43,17 +43,17 @@ For Codex, other agents or the CLI alone, see [docs/install.md](docs/install.md)
   &nbsp;&nbsp;&nbsp;
   <img src="docs/readme/sprite.png" width="61" height="61" alt="The sprite pixme makes from it">
   &nbsp;&nbsp;&nbsp;
-  <img src="docs/readme/moves.gif" width="61" height="61" alt="One of its moves">
+  <img src="docs/readme/animations.gif" width="61" height="61" alt="One of its animations">
   <br>
-  <sub>picture &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; sprite &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; moves</sub>
+  <sub>picture &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; sprite &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; animations</sub>
 </p>
 
 ## <img src="docs/readme/learn-more.gif" width="32" height="32" align="absmiddle" alt=""> Learn more
 
 - [Install](docs/install.md): other agents and the CLI
-- [Writing moves](docs/writing-actions.md): make your own
+- [Writing animations](docs/writing-actions.md): make your own
 - [Export](docs/export.md): GIF, emoji, web, sprite sheet
-- [Demo](examples/demo/): a finished sprite with 14 moves
+- [Demo](examples/demo/): a finished sprite with 14 animations
 
 <p align="center"><img src="docs/readme/footer.gif" width="360" height="29" alt=""></p>
 

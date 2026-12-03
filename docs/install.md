@@ -29,8 +29,8 @@ Start Claude Code from a shell that has `pixme` on its PATH, then add the plugin
 On Claude Code 2.1.275 or later, one line does both: `/plugin install pixme --marketplace henilptel/pixme`.
 The skills show up as `/pixme:pixel-init` and so on.
 
-Allow `Bash(pixme:*)`. It covers every command the skills run, so only file edits (the actions and `sprite.json`)
-ask. Then ask: "make my avatar a sprite and make it blink".
+Allow `Bash(pixme:*)`. It covers every command the skills run, so only file edits (the animations in `actions/` and
+`sprite.json`) ask. Then ask: "make my avatar a sprite and make it blink".
 
 ## Other agents
 
@@ -80,12 +80,13 @@ Only render sprite folders you trust. See [security.md](security.md).
 
 | Layer | What it is |
 | --- | --- |
-| Skills (`skills/`) | What the agent knows: `pixel-init`, `pixel-animate`, `pixel-check`, `pixel-preview`, `pixel-export`, the animation rules and 10 action briefs. Instructions only; they call the CLI. |
+| Skills (`skills/`) | What the agent knows: `pixel-init`, `pixel-animate`, `pixel-check`, `pixel-preview`, `pixel-export`, the animation rules and 10 animation briefs. Instructions only; they call the CLI. |
 | Engine (`packages/pixme/`) | A deterministic Python library and CLI: `pixme init`, `render`, `check`, `sheet`, `map`, `preview`, `export`, plus the SDK that actions are written in. |
 | Format (`schema/`) | `sprite.json` (versioned, with a JSON Schema), `actions/<name>.py` (source), `frames/` (build output). |
 | Targets | A preview page, and `pixme export`: README GIF, Slack and Discord emoji, sprite sheet, animated PNG. |
 
-One rule: an action is source code. Frames are build output. The same source gives byte-identical frames.
+Each animation is an *action*: a small Python file in `actions/`. One rule: an action is source code. Frames are
+build output. The same source gives byte-identical frames.
 
 ## The core loop
 
@@ -134,9 +135,9 @@ when it is off screen or the tab is hidden. Details: [player.md](player.md).
 - [How it moves](video/index.html): a short self-playing explainer, from a picture to an animated sprite. GitHub
   shows the HTML as source; open the file locally, or through GitHub Pages, to play it. `python docs/video/build.py`
   builds it again.
-- [Demo preview](../examples/demo/preview.html): every demo action, playing.
+- [Demo preview](../examples/demo/preview.html): every demo animation, playing.
 
-![One frame from each of the 12 demo actions](video/gallery.png)
+![One frame from each of the 14 demo animations](video/gallery.png)
 
 The demo character, and every image, frame, GIF or video of it, is all rights reserved and not covered by the MIT
 licence; see [NOTICE](../NOTICE).
@@ -146,13 +147,13 @@ licence; see [NOTICE](../NOTICE).
 | Doc | For |
 | --- | --- |
 | [format.md](format.md) | `sprite.json` v1 and the hints |
-| [writing-actions.md](writing-actions.md) | Writing an action by hand, step by step |
+| [writing-actions.md](writing-actions.md) | Writing an animation by hand, step by step |
 | [export.md](export.md) | `pixme export`: the targets, budgets and the sprite sheet format |
 | [player.md](player.md) | The `<pixel-sprite>` web player |
 | [security.md](security.md) | What runs where, and how to review an action |
-| [Animation rules](../skills/pixel-animate/references/SPEC.md) | The rules every action follows |
+| [Animation rules](../skills/pixel-animate/references/SPEC.md) | The rules every animation follows |
 | [SDK reference](../skills/pixel-animate/references/sdk.md) | The API actions use |
-| [Action library](../skills/pixel-animate/references/library/) | 10 briefs: blink, nod, shake-no, look-around, happy, sad, surprised, sleep, wave, celebrate |
+| [Animation library](../skills/pixel-animate/references/library/) | 10 briefs: blink, nod, shake-no, look-around, happy, sad, surprised, sleep, wave, celebrate |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Dev setup, tests, commits |
 
 ## Repo layout

@@ -16,7 +16,7 @@ HERE = Path(__file__).parent
 DEMO = HERE.parents[1] / "examples" / "demo"
 PHOTO = HERE.parents[1] / "packages" / "pixme" / "tests" / "fixtures" / "original-github-avatar.png"
 SCALE = 2
-ICONS = {"typing": "quick-start", "thinking": "how-it-works", "searching": "learn-more"}  # move -> heading
+ICONS = {"typing": "quick-start", "thinking": "how-it-works", "searching": "learn-more"}  # action -> heading
 LINE = (0x8B, 0x94, 0x9E, 255)  # GitHub's muted grey: reads on the light and the dark theme
 PEEK_ROWS = 28  # rows 0-27: the hair and the eyes show above the line
 PEEK_WIDTH = 360
@@ -60,8 +60,8 @@ def main():
     m = mf.load(DEMO / "sprite.json")
     w, h = m["size"]
     x, y, vw, vh = m["hints"]["visible"]
-    files = {f"{heading}.gif": gif_bytes(frames(m, move, (x, y, x + vw, y + vh)), SCALE) for move, heading in ICONS.items()}
-    files["moves.gif"] = gif_bytes(frames(m, "celebrate", (0, 0, w, h)), SCALE)
+    files = {f"{heading}.gif": gif_bytes(frames(m, action, (x, y, x + vw, y + vh)), SCALE) for action, heading in ICONS.items()}
+    files["animations.gif"] = gif_bytes(frames(m, "celebrate", (0, 0, w, h)), SCALE)
     files["footer.gif"] = gif_bytes(peek(m), SCALE)
     for name, data in files.items():
         (HERE / name).write_bytes(data)

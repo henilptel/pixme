@@ -7,7 +7,7 @@ license: MIT
 # pixel-init: picture to base
 
 Makes `base.png` (one image pixel per art pixel, clear background) and `sprite.json` (the manifest).
-Every action is drawn on this base, so get it right before you animate.
+Every animation is drawn on this base, so get it right before you animate.
 
 ## Run pixme
 

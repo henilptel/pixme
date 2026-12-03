@@ -31,5 +31,5 @@ None.
 
 ## Check
 - The ears and the jaw line never break when the head moves.
-- Each side move is 1 px only; 2 px reads as a jump.
+- Each side step is 1 px only; 2 px reads as a jump.
 - At small size the shake reads (if not, add one more swing, not a bigger one).
