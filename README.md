@@ -22,13 +22,10 @@
 **1.** Install the engine (Python 3.11+):
 
 ```sh
-git clone https://github.com/henilptel/pixme ~/pixme
-python3 -m venv ~/pixme/.venv
-~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
-export PATH="$HOME/pixme/.venv/bin:$PATH"   # also add to your shell profile
+uv tool install pixme      # or: pipx install pixme
 ```
 
-**2.** In Claude Code, started from that shell:
+**2.** In Claude Code:
 
 ```
 /plugin install pixme --marketplace henilptel/pixme

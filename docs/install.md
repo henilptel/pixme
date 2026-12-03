@@ -5,17 +5,15 @@ pixme has two parts. The skills (`skills/`) tell an agent what to do; the engine
 
 ## The engine
 
-pixme needs Python 3.11 or later. Until it is on PyPI, install it from a clone, in a virtual environment:
+pixme needs Python 3.11 or later. Install it as a tool, so `pixme` is on your PATH:
 
 ```sh
-git clone https://github.com/henilptel/pixme ~/pixme
-python3 -m venv ~/pixme/.venv
-~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
-export PATH="$HOME/pixme/.venv/bin:$PATH"   # add this line to your shell profile too
+uv tool install pixme      # or: pipx install pixme
 pixme --version
 ```
 
-Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` will work without a clone.
+`uvx pixme ...` runs it once without installing. To work on pixme itself, install it from a clone:
+see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Claude Code
 
@@ -57,8 +55,7 @@ products change fast: if the skills do not show up, check your agent's docs for 
 ## CLI only
 
 ```sh
-pip install -e packages/pixme       # from a clone, in a venv (Python 3.11+)
-# once published: uvx pixme ...  or  pipx run pixme ...
+uv tool install pixme               # or: pipx install pixme (Python 3.11+)
 
 pixme init avatar.png --out me      # picture -> me/base.png + me/sprite.json (default --out: here)
 pixme sheet --base --dir me         # me/sheets/_base.png: the base big, to judge it
