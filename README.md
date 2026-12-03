@@ -3,23 +3,90 @@
 > **Licence:** the code is MIT (see [LICENSE](LICENSE)). The demo character and every image, frame, GIF or video of it
 > are all rights reserved and not covered by the MIT licence; see [NOTICE](NOTICE).
 
-Your pixel avatar, alive everywhere. Animated by your coding agent.
+**Your pixel avatar, alive everywhere. Animated by your coding agent.**
 
-pixme turns a pixel-art picture into a sprite, animates it through a small, tested SDK, checks every frame and
-shows the result. Actions are source code (`actions/<name>.py`); frames are build output.
+Give your agent a pixel-art picture. It turns it into a sprite, animates it pixel by pixel through a small,
+tested SDK, checks every frame, and shows you the result.
 
-## Quick start (engine)
+<!-- TODO(lead): explainer video and gallery go here. -->
+_Video and gallery: coming soon._
 
-```sh
-pixme init avatar.png --out me        # detect the grid -> me/base.png + me/sprite.json
-# write me/actions/blink.py against pixme.sdk
-pixme render --dir me                 # frames/<action>/NN.png + manifest entries
-pixme check --dir me                  # machine checks; exit 1 on failure
-pixme sheet --dir me                  # sheets/<action>.png to look at
-pixme preview --dir me                # preview.html, plays every action
+## How it works
+
+| Layer | What it is |
+| --- | --- |
+| **Skills** (`skills/`) | What the agent knows: `pixel-init`, `pixel-animate`, `pixel-check`, `pixel-preview`, the animation rules and 10 action briefs. Instructions only; they call the CLI. |
+| **Engine** (`packages/pixme/`) | A deterministic Python library and CLI: `pixme init`, `render`, `check`, `sheet`, `preview`, plus the SDK that actions are written in. |
+| **Format** (`schema/`) | `sprite.json` (versioned, with a JSON Schema), `actions/<name>.py` (source), `frames/` (build output). |
+| **Targets** | Today a preview page. Export presets (README GIF, web, Slack, Discord, sprite sheet) come next. |
+
+One rule: an action is source code. Frames are build output. The same source gives byte-identical frames.
+
+## Quick start
+
+### Claude Code
+
+```
+/plugin marketplace add <owner>/pixme
+/plugin install pixme@pixme
 ```
 
-Layout: `packages/pixme/` (engine + CLI), `schema/` (sprite.json schema), `skills/`, `examples/`, `docs/` (coming).
+On Claude Code 2.1.275 or later, one line does both: `/plugin install pixme --marketplace <owner>/pixme`.
+Then ask: "make my avatar a sprite and make it blink". The skills show up as `/pixme:pixel-init` and so on.
+
+### Other agents (Codex, Cursor, and any agent that reads Agent Skills)
+
+Copy the four folders in `skills/` into the agent's skills folder (see your agent's docs for where that is).
+Copy them together: `pixel-init` and `pixel-check` point to the rules in `pixel-animate/references/`.
+
+### CLI only
+
+```sh
+pip install -e packages/pixme       # from a clone, in a venv (Python 3.11+)
+# once published: uvx pixme ...  or  pipx run pixme ...
+
+pixme init avatar.png --out me      # picture -> me/base.png + me/sprite.json
+# write me/actions/blink.py against pixme.sdk (see docs/writing-actions.md)
+pixme render --dir me               # frames/<action>/NN.png + manifest entries
+pixme check --dir me                # machine checks; exit 1 on any failure
+pixme sheet --dir me                # sheets/<action>.png to look at
+pixme preview --dir me              # preview.html plays every action
+```
 
 Action files run in-process with full Python rights; `pixme check` lints their imports but is not a sandbox.
-Only render sprite folders you trust.
+Only render sprite folders you trust. See [docs/security.md](docs/security.md).
+
+## The core loop
+
+```
+brief -> write actions/<name>.py -> pixme render -> pixme check -> pixme sheet (look) -> done
+              ^                                                          |
+              +---------------------- fix (up to 5 rounds) --------------+
+```
+
+The checks cannot be skipped: one-shots start and end on the base, loops have no jump at the seam, only
+palette and declared accent colours, pixels inside the canvas and the visible box, frame times of 40 ms or
+more, imports limited to the SDK and pure stdlib, and two renders give identical bytes.
+
+## Docs
+
+| Doc | For |
+| --- | --- |
+| [docs/format.md](docs/format.md) | `sprite.json` v1 and the hints |
+| [docs/writing-actions.md](docs/writing-actions.md) | Writing an action by hand, step by step |
+| [docs/security.md](docs/security.md) | What runs where, and how to review an action |
+| [Animation rules](skills/pixel-animate/references/SPEC.md) | The rules every action follows |
+| [SDK reference](skills/pixel-animate/references/sdk.md) | The API actions use |
+| [Action library](skills/pixel-animate/references/library/) | 10 briefs: blink, nod, shake-no, look-around, happy, sad, surprised, sleep, wave, celebrate |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Dev setup, tests, commits |
+
+## Layout
+
+```
+.claude-plugin/   plugin.json + marketplace.json (this repo is a Claude Code marketplace)
+skills/           the Agent Skills
+packages/pixme/   the engine and CLI
+schema/           sprite.schema.json
+examples/demo/    the demo sprite (all rights reserved, see NOTICE)
+docs/             the guides
+```
