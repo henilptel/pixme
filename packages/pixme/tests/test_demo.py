@@ -27,7 +27,7 @@ def test_demo_renders_the_committed_frames(tmp_path):
 
 def test_demo_passes_every_check():
     results = check(DEMO)
-    assert len({r.action for r in results}) == 12
+    assert len({r.action for r in results}) == 14
     assert [f"{r.action} {r.check}: {r.message}" for r in results if r.status == "fail"] == []
 
 

@@ -6,7 +6,9 @@
   "accents": [
     "#E5B6B0",
     "#FFC83D",
-    "#3FB950"
+    "#3FB950",
+    "#7CC8F5",
+    "#8FD3FF"
   ],
   "hints": {
     "visible": [6, 0, 48, 48],
@@ -171,6 +173,33 @@
       ],
       "notes": "Lids drop and the eyes look down, inner brows lift and the mouth turns down; slow, then back to neutral."
     },
+    "searching": {
+      "loop": true,
+      "frames": [
+        ["frames/searching/00.png", 300],
+        ["frames/searching/01.png", 80],
+        ["frames/searching/02.png", 70],
+        ["frames/searching/03.png", 60],
+        ["frames/searching/04.png", 60],
+        ["frames/searching/05.png", 70],
+        ["frames/searching/06.png", 90],
+        ["frames/searching/07.png", 120],
+        ["frames/searching/08.png", 140],
+        ["frames/searching/07.png", 160],
+        ["frames/searching/09.png", 50],
+        ["frames/searching/10.png", 80],
+        ["frames/searching/09.png", 50],
+        ["frames/searching/07.png", 140],
+        ["frames/searching/11.png", 90],
+        ["frames/searching/12.png", 70],
+        ["frames/searching/13.png", 60],
+        ["frames/searching/14.png", 60],
+        ["frames/searching/15.png", 70],
+        ["frames/searching/16.png", 90],
+        ["frames/searching/00.png", 200]
+      ],
+      "notes": "A magnifier with a blue lens swings on an arc along the left side of the head from the shoulder to the temple and back; the eyes and then the head track it, the glint flares at the top, one blink per loop."
+    },
     "sleep": {
       "loop": true,
       "frames": [
@@ -223,6 +252,30 @@
         ["frames/thinking/00.png", 130]
       ],
       "notes": "Eyes glance up and to the right with one brow raised and a short hmm mouth, the head cocks 1 px up-right with the hair a frame late; a thought trail rises bubble by bubble, the cloud fills with three dots, one slow blink, then it drifts away and the face eases back."
+    },
+    "typing": {
+      "loop": true,
+      "frames": [
+        ["frames/typing/00.png", 110],
+        ["frames/typing/01.png", 90],
+        ["frames/typing/02.png", 100],
+        ["frames/typing/03.png", 90],
+        ["frames/typing/04.png", 100],
+        ["frames/typing/05.png", 90],
+        ["frames/typing/06.png", 100],
+        ["frames/typing/07.png", 90],
+        ["frames/typing/08.png", 360],
+        ["frames/typing/09.png", 80],
+        ["frames/typing/10.png", 70],
+        ["frames/typing/11.png", 200],
+        ["frames/typing/12.png", 100],
+        ["frames/typing/13.png", 90],
+        ["frames/typing/14.png", 100],
+        ["frames/typing/15.png", 90],
+        ["frames/typing/16.png", 420],
+        ["frames/typing/10.png", 90]
+      ],
+      "notes": "Typing on a laptop seen from behind: a silver lid with a small light, the screen glow on the chin, the eyes down following the caret, the shoulders alternate with the keys, the head dips once, a blink and a pause between two bursts."
     },
     "wake": {
       "loop": false,

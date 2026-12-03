@@ -1,7 +1,7 @@
 # Demo sprite
 
-A 61 x 61 pixel portrait with 12 actions: idle, nod, look, happy, sad, surprised, sleep, wake, thinking,
-celebrate, camera (a wink) and approved.
+A 61 x 61 pixel portrait with 14 actions: idle, nod, look, happy, sad, surprised, sleep, wake, thinking,
+celebrate, camera (a wink), approved, typing (on a laptop) and searching (with a magnifier).
 
 - `actions/*.py` are the source. `frames/`, `sheets/` and `preview.html` are build output:
   `pixme render`, `pixme sheet` and `pixme preview` in this folder make them again, byte for byte.
