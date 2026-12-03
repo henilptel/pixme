@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Browser test. Serve the repo root over http and open /packages/player/test/browser.html?case=<case>:
+     play (default) | happy | reduced | levels. The log counts the distinct frames each sprite has shown. -->
+<meta charset="utf-8" />
+<title>pixel-sprite test</title>
+<style>
+  body { margin: 16px; font: 14px/1.4 ui-monospace, monospace; background: #f4f1ea; color: #222; }
+  pixel-sprite { background: #fff; outline: 1px solid #ccc; margin-right: 16px; }
+  #far { position: absolute; top: 4000px; }
+  pre { white-space: pre-wrap; }
+</style>
+<div id="stage"></div>
+<pre id="log"></pre>
+<script type="module">
+  import '../index.js';
+
+  const src = '../../../examples/demo/sprite.json';
+  const which = new URLSearchParams(location.search).get('case') || 'play';
+  const stage = document.getElementById('stage');
+  const lines = [`case=${which}  reduced-motion=${matchMedia('(prefers-reduced-motion: reduce)').matches}`];
+  const log = (line) => lines.push(`${String(Math.round(performance.now())).padStart(5)} ms  ${line}`);
+
+  const add = (html) => {
+    stage.insertAdjacentHTML('beforeend', html);
+    const el = stage.lastElementChild;
+    for (const type of ['actionstart', 'actionend']) el.addEventListener(type, (e) => log(`${el.id} ${type} ${e.detail.action}`));
+    return el;
+  };
+
+  const sprites = {
+    play: () => [
+      add(`<pixel-sprite id="idle" src="${src}" scale="4" autoplay></pixel-sprite>`),
+      add(`<pixel-sprite id="look" src="${src}" action="look" scale="4" crop="visible" autoplay></pixel-sprite>`),
+      add(`<pixel-sprite id="far" src="${src}" action="look" scale="4" autoplay></pixel-sprite>`),
+    ],
+    happy: () => [add(`<pixel-sprite id="me" src="${src}" scale="4" autoplay></pixel-sprite>`)],
+    levels: () => [add(`<pixel-sprite id="me" src="${src}" scale="4" autoplay idle-levels="1s:nod,3s:sleep,9s:nope"></pixel-sprite>`)],
+  };
+  sprites.reduced = sprites.happy;
+  const els = sprites[which]();
+
+  // Count distinct frames by hashing the canvas pixels (test only; the component never reads pixels).
+  const seen = new Map(els.map((el) => [el, new Set()]));
+  const hash = (el) => {
+    const c = el.shadowRoot.querySelector('canvas');
+    if (!c.width) return null;
+    let h = 2166136261;
+    for (const b of c.getContext('2d').getImageData(0, 0, c.width, c.height).data) h = Math.imul(h ^ b, 16777619);
+    return h >>> 0;
+  };
+
+  await Promise.all(els.map((el) => el.ready));
+  log(`ready; actions: ${els[0].actions.join(' ')}`);
+  for (const el of els) log(`${el.id} canvas ${el.shadowRoot.querySelector('canvas').style.width} x ${el.shadowRoot.querySelector('canvas').style.height}`);
+  if (which === 'happy' || which === 'reduced') {
+    setTimeout(() => els[0].play('happy').then(() => log('play("happy") resolved')), 300);
+  }
+
+  const out = document.getElementById('log');
+  setInterval(() => {
+    for (const [el, set] of seen) set.add(hash(el));
+    const counts = [...seen].map(([el, set]) => `${el.id}: ${set.size} distinct frames`).join(', ');
+    out.textContent = [...lines, '', `${Math.round(performance.now())} ms  ${counts}`].join('\n');
+  }, 20);
+</script>

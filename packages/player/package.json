@@ -1,0 +1,31 @@
+{
+  "name": "@pixme/player",
+  "version": "0.2.0",
+  "description": "<pixel-sprite>: a zero-dependency web component that plays a pixme sprite.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "timeline.js",
+    "index.d.ts"
+  ],
+  "sideEffects": [
+    "./index.js"
+  ],
+  "keywords": [
+    "pixel-art",
+    "sprite",
+    "web-component",
+    "custom-element"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
