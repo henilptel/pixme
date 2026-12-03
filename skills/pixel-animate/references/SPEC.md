@@ -1,0 +1,102 @@
+# Animation spec
+
+The rules every pixme action follows. They are generic: no coordinates for one sprite live here.
+A sprite's own facts (eye boxes, head rows, the visible area) live in its `sprite.json` under `hints`.
+
+## 1. Identity first
+
+- The sprite is someone's face. After every action, it must still be them.
+- Never redraw a feature from scratch. Move, copy or cover the pixels that are already there.
+- Copy colours from the base (`s.color(x, y)`). Do not invent near-matches.
+
+## 2. Whole pixels
+
+- Work at native size. No sub-pixel moves, no blur, no anti-aliased in-betweens.
+- Every offset is a whole number. `tween()` already rounds.
+- Moves are small: the head moves 1-2 px, eyes change shape, the mouth changes by a few pixels.
+
+## 3. Colours
+
+- Use the sprite's palette (`s.palette`) only.
+- At most one accent colour per action, and only one that `sprite.json` declares in `accents`.
+- Keep the light where the base has it (usually the top left). Keep outlines as they are.
+- No text in frames.
+
+## 4. Poses and timing
+
+- Key poses first, then the in-betweens. Hold the key poses.
+- Variable frame times, never one fixed rate.
+
+| Frame kind | Typical ms |
+| --- | --- |
+| Fast in-between (a lid half way, a snap) | 40-70 |
+| Motion frame | 80-120 |
+| Key pose hold | 150-600 |
+| Expression hold (happy, sad, surprised) | 600-1300 |
+| Idle gap in a loop | 700-2500 |
+
+- Nothing faster than 40 ms (`pixme check` fails it). Nothing longer than 10 s.
+
+## 5. The principles that work at this size
+
+| Principle | At pixel size |
+| --- | --- |
+| Anticipation | A 1 px dip or a squint before the main move |
+| Ease in and out | More frames, or longer holds, near the ends of a move |
+| Follow-through | The hair (or a prop) lands one frame after the head (`lag()`) |
+| Squash and stretch | 1 px only, never more |
+| Arcs | Props and hands travel on a curve, not a straight line |
+| Secondary motion | Breathing in the shoulders; a sway of hair |
+| Staging | One idea per action; the face reads first |
+
+## 6. Layers
+
+- When the head moves, move the head layer and keep the body still.
+- Fill the gap a moved head leaves at the neck from the neck pixels (`backfill`), never with a new colour.
+- For follow-through, draw the whole head at the late offset underneath and the face on top at the head's
+  offset. That way the layers never open a gap.
+
+## 7. Start, end, loop
+
+- A one-shot starts on the base and ends on the base (`pixme check` proves it).
+- A loop's last frame must flow into its first: the seam changes no more pixels than the biggest step inside.
+- If the last frame of a loop equals the first, the seam pose holds for both frame times. Plan for that.
+
+## 8. Where pixels may go
+
+- Inside the canvas always. Writing outside raises `OutsideCanvas`.
+- When the sprite declares `hints.visible`, every new pixel stays inside that box. The target crops the rest.
+- Motion must read inside the visible box. A move that only happens below it is not seen.
+
+## 9. Effects and props
+
+- Few pixels: a `z`, a tear, a sparkle, a sweat drop, confetti. 3-12 px each.
+- Draw them from the palette, plus the one accent.
+- Draw small shapes with `stamp()` (ASCII art), not pixel by pixel.
+
+## 10. Determinism
+
+- Same source, same bytes. Use `s.random(seed)` for any randomness, never time or global state.
+
+## 11. Look before you finish
+
+- Look at the sheet (`pixme sheet`): every frame big, plus a strip at small size.
+- At the small size, the action must still read. If it does not, make the key pose stronger, not longer.
+- Fix and retry when something looks wrong. The `pixel-animate` skill has the checklist and the retry limit.
+
+## 12. Hint names
+
+The library briefs name what moves by hint. Loading `sprite.json` checks the shape of the first three, and
+`pixme check` enforces `visible`. The rest are a convention that actions read from `s.hints`. Add the ones a sprite needs to its `sprite.json`.
+
+| Hint | Shape | Meaning |
+| --- | --- | --- |
+| `visible` | box | The area the target shows. New pixels stay inside it (checked). |
+| `eyes` | list of boxes | Each eye: from the lash line (top row) to the lower lid (bottom row). |
+| `mouth` | list of boxes | The mouth line. |
+| `head` | box | The head layer: hair, face, ears and jaw. Everything else is the body. |
+| `neck` | box | The area behind the chin to backfill when the head moves. It fills from the row just below the box. |
+| `brows` | list of boxes | The brow line (often the lower edge of the bangs). |
+| `cheeks` | list of boxes | Where a blush goes. |
+
+A box is `[x, y, w, h]`. Rows of the "body" are everything outside `head`.

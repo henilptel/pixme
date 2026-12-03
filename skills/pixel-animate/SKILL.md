@@ -1,0 +1,73 @@
+---
+name: pixel-animate
+description: Writes a pixel-art animation (an "action" such as blink, nod, wave, happy, sleep) for a pixme sprite as actions/<name>.py against the pixme SDK, then renders, checks, looks at the frames and fixes them until they pass. Use when a pixme sprite folder (sprite.json + base.png) exists and the user wants their avatar or character to blink, react, emote, wave, celebrate, idle, or do any new movement; or when an existing action looks wrong and needs fixing. Includes 10 ready briefs and the animation rules.
+license: MIT
+---
+
+# pixel-animate: brief to action
+
+An action is source code: `actions/<name>.py`, a short `build(s)` that uses `pixme.sdk`. Frames are build
+output. The engine renders, checks and shows them; you write the source and judge the result.
+
+## Run pixme
+
+Use `pixme` if it is on PATH. Otherwise:
+- once pixme is published: `uvx pixme ...` or `pipx run pixme ...`
+- from a clone of the repo: `pip install -e packages/pixme` (in a venv), then `pixme ...`
+
+All commands below run inside the sprite folder (or add `--dir <folder>`).
+
+## Before you write
+
+1. Read `references/SPEC.md` (the rules) and `references/sdk.md` (the API). Both are short.
+2. Get the brief. Use one from `references/library/` if it fits; otherwise write one in the same shape
+   (intent, key poses, timing table, what moves, props, loop or one-shot, what to check).
+3. Read `sprite.json`: the hints (eye, mouth, head boxes), `accents`, `visible`. If the brief needs a hint the
+   sprite lacks, add it first (see the `pixel-init` skill, "Hints"). Put coordinates in hints, not in the
+   action, when another action could use them.
+
+| Library brief | Type | About |
+| --- | --- | --- |
+| [blink](references/library/blink.md) | one-shot | 0.5 s |
+| [nod](references/library/nod.md) | one-shot | 1 s |
+| [shake-no](references/library/shake-no.md) | one-shot | 1 s |
+| [look-around](references/library/look-around.md) | loop | 4-6 s |
+| [happy](references/library/happy.md) | one-shot | 2 s |
+| [sad](references/library/sad.md) | one-shot | 3-4 s |
+| [surprised](references/library/surprised.md) | one-shot | 1.3 s |
+| [sleep](references/library/sleep.md) | loop | 3 s |
+| [wave](references/library/wave.md) | one-shot | 2 s |
+| [celebrate](references/library/celebrate.md) | one-shot | 1.7 s |
+
+## The loop
+
+1. **Write** `actions/<name>.py`. The `Action` name must equal the file name. Key poses first, then the
+   in-betweens. Copy colours from the base with `s.color(x, y)`.
+2. **Render**: `pixme render <name>`. An exception in `build` stops here; read the traceback and fix.
+3. **Check**: `pixme check <name>`. Every `FAIL` must go. The `pixel-check` skill says what each one means.
+4. **Look**: `pixme sheet <name>`, then open `sheets/<name>.png` and look at it. The top shows every frame big
+   with its index and ms; the bottom strip shows every frame at 32 px. Use `--small 48` (or the target's size)
+   when you know it.
+5. **Judge** with the checklist below. On any "no", fix the source and go back to 2.
+
+Retry limit: **5 rounds** of fix and render for one action. If it still fails, stop, keep the best version,
+and tell the user what is still wrong and what you tried. Do not loosen a check to pass it.
+
+## Look checklist
+
+| Question | What a "no" looks like |
+| --- | --- |
+| Is it still them? | A feature redrawn in a new shape, an eye a different size, a new colour on the face |
+| Does the motion read? | At small size nothing seems to happen, or the key pose is too short to see |
+| Any stray pixels? | A dot left behind where something moved, a hole (background showing) at the neck, a line where two layers meet |
+| Whole pixel moves? | A feature moved 2+ px in one step, or jittered back and forth |
+| Timing? | Holds on the key poses, quick in-betweens; not one fixed rate |
+| Start and end? | A one-shot that snaps at the end; a loop that jumps at the seam |
+| Props? | More than one accent; a prop outside the visible box or over the eyes or mouth |
+
+## Done when
+
+- `pixme check <name>` prints `0 failure(s)`.
+- The sheet passes the checklist, big and small.
+- `notes` in the `Action` says what happens, in one sentence.
+- Next: the `pixel-preview` skill to watch it at real speed.
