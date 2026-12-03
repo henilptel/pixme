@@ -16,14 +16,16 @@
 
 ```sh
 git clone https://github.com/henilptel/pixme ~/pixme
-python3 -m venv ~/pixme/.venv                    # Python 3.11 or later
+python3 -m venv ~/pixme/.venv
 ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
-export PATH="$HOME/pixme/.venv/bin:$PATH"        # add this to your shell profile too
+export PATH="$HOME/pixme/.venv/bin:$PATH"
 
 # then in Claude Code, started from that shell:
 /plugin marketplace add henilptel/pixme
 /plugin install pixme@pixme
 ```
+
+Python 3.11 or later. Add the `export PATH` line to your shell profile too.
 
 Then ask: *make my avatar a sprite and teach it to blink.*
 
