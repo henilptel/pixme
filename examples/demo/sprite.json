@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "size": [61, 61],
+  "base": "base.png",
+  "palette": "auto",
+  "accents": [
+    "#E5B6B0",
+    "#FFC83D",
+    "#3FB950"
+  ],
+  "hints": {
+    "visible": [6, 0, 48, 48],
+    "eyes": [
+      [20, 24, 8, 4],
+      [34, 24, 8, 4]
+    ],
+    "mouth": [
+      [28, 35, 6, 1]
+    ],
+    "head": [0, 0, 61, 40],
+    "neck": [25, 38, 12, 4],
+    "brows": [
+      [20, 22, 8, 1],
+      [33, 22, 8, 1]
+    ],
+    "cheeks": [
+      [20, 30, 3, 1],
+      [39, 30, 3, 1]
+    ]
+  },
+  "actions": {
+    "approved": {
+      "loop": false,
+      "frames": [
+        ["frames/approved/00.png", 60],
+        ["frames/approved/01.png", 110],
+        ["frames/approved/02.png", 50],
+        ["frames/approved/03.png", 50],
+        ["frames/approved/04.png", 240],
+        ["frames/approved/05.png", 80],
+        ["frames/approved/06.png", 100],
+        ["frames/approved/07.png", 220],
+        ["frames/approved/08.png", 90],
+        ["frames/approved/09.png", 90],
+        ["frames/approved/10.png", 140],
+        ["frames/approved/00.png", 160]
+      ],
+      "notes": "Chin up, one firm 2 px nod with happy eyes and a closed smile; a green check pops at the top right, overshoots, dissolves; back to idle."
+    },
+    "camera": {
+      "loop": false,
+      "frames": [
+        ["frames/camera/00.png", 100],
+        ["frames/camera/01.png", 50],
+        ["frames/camera/02.png", 70],
+        ["frames/camera/03.png", 60],
+        ["frames/camera/04.png", 90],
+        ["frames/camera/05.png", 90],
+        ["frames/camera/06.png", 80],
+        ["frames/camera/07.png", 70],
+        ["frames/camera/08.png", 160],
+        ["frames/camera/00.png", 200]
+      ],
+      "notes": "Wink at the camera: the right eye snaps shut into a curved line, the cheek lifts, a smirk and a 1 px lean toward the wink; the flash fires from the top-left corner while the eye is closed, then the eye opens and the face settles."
+    },
+    "celebrate": {
+      "loop": false,
+      "frames": [
+        ["frames/celebrate/00.png", 100],
+        ["frames/celebrate/01.png", 120],
+        ["frames/celebrate/02.png", 60],
+        ["frames/celebrate/03.png", 100],
+        ["frames/celebrate/04.png", 110],
+        ["frames/celebrate/05.png", 70],
+        ["frames/celebrate/06.png", 90],
+        ["frames/celebrate/07.png", 90],
+        ["frames/celebrate/08.png", 110],
+        ["frames/celebrate/09.png", 110],
+        ["frames/celebrate/10.png", 120],
+        ["frames/celebrate/11.png", 140],
+        ["frames/celebrate/12.png", 260],
+        ["frames/celebrate/00.png", 200]
+      ],
+      "notes": "Eyes close into happy arcs with a wide open smile and stronger blush, a 1 px dip and hop with squash and stretch and the hair a frame late, gold and white confetti bursts and flutters down; back to idle."
+    },
+    "happy": {
+      "loop": false,
+      "frames": [
+        ["frames/happy/00.png", 120],
+        ["frames/happy/01.png", 100],
+        ["frames/happy/02.png", 110],
+        ["frames/happy/03.png", 900],
+        ["frames/happy/04.png", 90],
+        ["frames/happy/05.png", 450],
+        ["frames/happy/06.png", 150],
+        ["frames/happy/00.png", 200]
+      ],
+      "notes": "Eyes curve into happy arcs and the mouth smiles after a small squint; settles back to neutral."
+    },
+    "idle": {
+      "loop": true,
+      "frames": [
+        ["frames/idle/00.png", 900],
+        ["frames/idle/01.png", 50],
+        ["frames/idle/02.png", 90],
+        ["frames/idle/01.png", 60],
+        ["frames/idle/00.png", 300],
+        ["frames/idle/03.png", 1300],
+        ["frames/idle/00.png", 1300],
+        ["frames/idle/03.png", 100],
+        ["frames/idle/04.png", 50],
+        ["frames/idle/05.png", 90],
+        ["frames/idle/04.png", 60],
+        ["frames/idle/03.png", 1000]
+      ],
+      "notes": "Neutral face: shoulders rise 1 px every 2.6 s, eyes blink every 2.4-2.8 s."
+    },
+    "look": {
+      "loop": true,
+      "frames": [
+        ["frames/look/00.png", 700],
+        ["frames/look/01.png", 60],
+        ["frames/look/02.png", 80],
+        ["frames/look/03.png", 110],
+        ["frames/look/04.png", 700],
+        ["frames/look/05.png", 70],
+        ["frames/look/06.png", 70],
+        ["frames/look/07.png", 110],
+        ["frames/look/08.png", 700],
+        ["frames/look/09.png", 60],
+        ["frames/look/10.png", 100],
+        ["frames/look/00.png", 400],
+        ["frames/look/11.png", 50],
+        ["frames/look/12.png", 70],
+        ["frames/look/11.png", 50]
+      ],
+      "notes": "Waiting: eyes look left, the head leans 1 px after them, then right, back to centre and a blink."
+    },
+    "nod": {
+      "loop": false,
+      "frames": [
+        ["frames/nod/00.png", 60],
+        ["frames/nod/01.png", 100],
+        ["frames/nod/02.png", 60],
+        ["frames/nod/03.png", 60],
+        ["frames/nod/04.png", 200],
+        ["frames/nod/05.png", 80],
+        ["frames/nod/06.png", 90],
+        ["frames/nod/03.png", 100],
+        ["frames/nod/07.png", 110],
+        ["frames/nod/06.png", 100],
+        ["frames/nod/00.png", 160]
+      ],
+      "notes": "Yes nod: chin up 1 px, down 2 px, back, a smaller 1 px nod, settle; the crown of the hair lands a frame late."
+    },
+    "sad": {
+      "loop": false,
+      "frames": [
+        ["frames/sad/00.png", 200],
+        ["frames/sad/01.png", 220],
+        ["frames/sad/02.png", 1300],
+        ["frames/sad/03.png", 220],
+        ["frames/sad/02.png", 1000],
+        ["frames/sad/04.png", 260],
+        ["frames/sad/01.png", 220],
+        ["frames/sad/00.png", 300]
+      ],
+      "notes": "Lids drop and the eyes look down, inner brows lift and the mouth turns down; slow, then back to neutral."
+    },
+    "sleep": {
+      "loop": true,
+      "frames": [
+        ["frames/sleep/00.png", 500],
+        ["frames/sleep/01.png", 300],
+        ["frames/sleep/02.png", 300],
+        ["frames/sleep/03.png", 300],
+        ["frames/sleep/04.png", 300],
+        ["frames/sleep/05.png", 300],
+        ["frames/sleep/06.png", 300],
+        ["frames/sleep/07.png", 300],
+        ["frames/sleep/00.png", 500]
+      ],
+      "notes": "Asleep: eyes shut, head drooped 1 px, slow breath lifts the shoulders then the head, a small z floats up and fades."
+    },
+    "surprised": {
+      "loop": false,
+      "frames": [
+        ["frames/surprised/00.png", 100],
+        ["frames/surprised/01.png", 90],
+        ["frames/surprised/02.png", 60],
+        ["frames/surprised/03.png", 80],
+        ["frames/surprised/04.png", 650],
+        ["frames/surprised/05.png", 90],
+        ["frames/surprised/06.png", 70],
+        ["frames/surprised/00.png", 200]
+      ],
+      "notes": "A quick squint and 1 px dip, then the head pops up 1 px (hair a frame late), the eyes open round with small irises, the brows arch up and the mouth makes an O; a hold, then it eases back to idle."
+    },
+    "thinking": {
+      "loop": true,
+      "frames": [
+        ["frames/thinking/00.png", 260],
+        ["frames/thinking/01.png", 110],
+        ["frames/thinking/02.png", 90],
+        ["frames/thinking/03.png", 150],
+        ["frames/thinking/04.png", 260],
+        ["frames/thinking/05.png", 240],
+        ["frames/thinking/06.png", 220],
+        ["frames/thinking/07.png", 200],
+        ["frames/thinking/08.png", 200],
+        ["frames/thinking/09.png", 380],
+        ["frames/thinking/10.png", 80],
+        ["frames/thinking/11.png", 120],
+        ["frames/thinking/10.png", 80],
+        ["frames/thinking/09.png", 320],
+        ["frames/thinking/12.png", 90],
+        ["frames/thinking/13.png", 90],
+        ["frames/thinking/14.png", 100],
+        ["frames/thinking/00.png", 130]
+      ],
+      "notes": "Eyes glance up and to the right with one brow raised and a short hmm mouth, the head cocks 1 px up-right with the hair a frame late; a thought trail rises bubble by bubble, the cloud fills with three dots, one slow blink, then it drifts away and the face eases back."
+    },
+    "wake": {
+      "loop": false,
+      "frames": [
+        ["frames/wake/00.png", 40],
+        ["frames/wake/01.png", 400],
+        ["frames/wake/02.png", 160],
+        ["frames/wake/01.png", 120],
+        ["frames/wake/02.png", 200],
+        ["frames/wake/03.png", 200],
+        ["frames/wake/04.png", 120],
+        ["frames/wake/05.png", 450],
+        ["frames/wake/06.png", 120],
+        ["frames/wake/00.png", 250],
+        ["frames/wake/07.png", 50],
+        ["frames/wake/08.png", 70],
+        ["frames/wake/07.png", 50],
+        ["frames/wake/00.png", 200]
+      ],
+      "notes": "Wake: lids open slowly, a stretch lifts the shoulders and head 1 px, a blink, then the idle pose."
+    }
+  }
+}
