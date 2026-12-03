@@ -1,7 +1,7 @@
 {
   "name": "pixme",
   "displayName": "pixme",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn a pixel-art avatar into an animated sprite: skills that drive the pixme engine to make, check, preview and export pixel animations.",
   "author": { "name": "henilptel", "url": "https://github.com/henilptel" },
   "homepage": "https://github.com/henilptel/pixme",
