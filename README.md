@@ -92,7 +92,18 @@ Only render sprite folders you trust. See [docs/security.md](docs/security.md).
 Over a budget, it lowers the scale, then merges near-identical frames, then cuts colours, and says so.
 Details: [docs/export.md](docs/export.md). In an agent, the `pixel-export` skill does it for you.
 
-<!-- web player: lead adds -->
+## On the web
+
+`<pixel-sprite>` plays a sprite folder in any page. It has no dependencies and no build step. (The npm package `@pixme/player` is not published yet; until then, use `packages/player/index.js`.)
+
+```html
+<script type="module" src="https://unpkg.com/@pixme/player"></script>
+<pixel-sprite src="me/sprite.json" scale="4" autoplay idle-levels="30s:fidget,8m:sleep"></pixel-sprite>
+<script type="module">document.querySelector("pixel-sprite").play("happy")</script>
+```
+
+Real frame timing, `play()` and events, optional idle levels, a still frame under reduced motion, and a pause
+when it is off screen or the tab is hidden. Details: [docs/player.md](docs/player.md).
 
 ## The core loop
 
@@ -102,9 +113,9 @@ brief -> write actions/<name>.py -> pixme render -> pixme check -> pixme sheet (
               +---------------------- fix (up to 5 rounds) --------------+
 ```
 
-The checks cannot be skipped: one-shots start and end on the base, loops have no jump at the seam, only
-palette and declared accent colours, pixels inside the canvas and the visible box, frame times of 40 ms or
-more, imports limited to the SDK and pure stdlib, and two renders give identical bytes.
+The checks cannot be skipped: one-shots start and end on the base (or start on the pose of the action named in
+`after`), loops have no jump at the seam, only palette and declared accent colours, effects (colours that are not
+in the base) inside the visible box, frame times of 40 ms or more, imports limited to the SDK and pure stdlib, and two renders give identical bytes.
 
 ## Docs
 
