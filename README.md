@@ -8,9 +8,9 @@
 <p align="center">Turn a pixel-art avatar into a full set of animations, drawn by your coding agent.</p>
 
 <p align="center">
-  <a href="https://github.com/henilptel/pixme/actions/workflows/ci.yml"><img src="https://github.com/henilptel/pixme/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence: MIT"></a>
-  <a href="#-quick-start"><img src="https://img.shields.io/badge/Claude_Code-plugin-D97757" alt="Claude Code plugin"></a>
+  <a href="#-quick-start"><img src="https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white" alt="Claude Code plugin"></a>
+  <a href="docs/install.md"><img src="https://img.shields.io/badge/Agent_Skills-ready-111111" alt="Agent Skills ready"></a>
+  <a href="docs/install.md"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11 or later"></a>
 </p>
 
 <p align="center">
