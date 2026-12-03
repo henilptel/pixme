@@ -122,7 +122,7 @@ Details: [export.md](export.md). In an agent, the `pixel-export` skill does it f
 `@pixme/player` is not published yet; until then, use `packages/player/index.js`.)
 
 ```html
-<script type="module" src="https://unpkg.com/@pixme/player"></script>
+<script type="module" src="packages/player/index.js"></script>  <!-- later: https://unpkg.com/@pixme/player -->
 <pixel-sprite src="me/sprite.json" scale="4" autoplay idle-levels="30s:fidget,8m:sleep"></pixel-sprite>
 <script type="module">document.querySelector("pixel-sprite").play("happy")</script>
 ```

@@ -4,7 +4,7 @@ Each animation is an *action*: a small Python file in `actions/`, `actions/<name
 `build(s)`. It gets the sprite and returns the frames. pixme renders it, checks it and shows it. This guide
 builds a blink step by step.
 
-You need: a sprite folder (`pixme init`, see the [README](../README.md)), and the rules in
+You need: a sprite folder (`pixme init`, see [install.md](install.md#cli-only)), and the rules in
 [SPEC.md](../skills/pixel-animate/references/SPEC.md). The API is in
 [sdk.md](../skills/pixel-animate/references/sdk.md).
 
@@ -26,7 +26,7 @@ The [blink brief](../skills/pixel-animate/references/library/blink.md) has the s
 
 Open the base big and find the eyes. On the demo sprite each eye has its lash line on row 24, the left one
 at x 20-27 and the right one at x 34-41, with the lower lid on row 27. The skin colour is at (30, 33).
-(The `pixel-init` skill prints a character map of any rows, which makes this easy.)
+(`pixme map` prints the base as a character map with row and column numbers, which makes this easy.)
 
 ## 3. Write it
 
@@ -119,7 +119,7 @@ underneath and the face on top (the recipe is in [sdk.md](../skills/pixel-animat
 The sample hard-codes the demo sprite's coordinates. Put them in `sprite.json` instead, and read them:
 
 ```json
-"hints": { "eyes": [[19, 24, 10, 4], [34, 24, 9, 4]] }
+"hints": { "eyes": [[20, 24, 8, 4], [34, 24, 8, 4]] }
 ```
 
 ```python
