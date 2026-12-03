@@ -11,13 +11,17 @@ Every action is drawn on this base, so get it right before you animate.
 
 ## Run pixme
 
-If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
-With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
-skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
+Run `pixme --version` first. If it prints a version, pixme is installed: use `pixme` as written below.
+
+Only if it says `command not found`: the skills do not bring the engine. With the user's OK, install it once
+(Python 3.11 or later) as [docs/install.md](https://github.com/henilptel/pixme/blob/main/docs/install.md)
+says: clone `https://github.com/henilptel/pixme`, and in the clone run
 
 ```sh
-git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+python3 -m venv .venv && .venv/bin/pip install -e packages/pixme
 ```
+
+Then ask the user to put the clone's `.venv/bin` on PATH, or call that `pixme` by its full path.
 
 Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
 
@@ -29,17 +33,20 @@ Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a c
    ```
    It prints what it found, for example
    ```
-   grid detected: cell 7.5 px, offset 2.2,0.29 -> 61x61, 47 colours
+   grid detected: cell 7.5 px, offset 2.2,0.29 -> 61x61, 25 colours
    opaque pixels: x 4..59, y 4..60 (box [4, 4, 56, 57])
    wrote me/base.png and me/sprite.json
    ```
-   The opaque box is where the sprite is on the canvas: a start for `hints.visible`.
+   The opaque box is where the sprite is on the canvas: a start for `hints.visible`, not the final box.
+   Leave room beside the head for hands and props (a wave's hand is about 1/3 of the face wide), up to the
+   canvas edge.
 2. Look at the result big: `pixme sheet --base --dir me`, then open `me/sheets/_base.png` (step "Judge" below).
 3. If it is wrong, run again with `--force` and the options in the table.
 4. Add `hints` to `sprite.json` (see "Hints").
 
 Every command here is a `pixme` command, so a `Bash(pixme:*)` permission covers them all. Do not write
 temporary actions or scripts to look at the base.
+Write files with the Write or Edit tool; read the references with Read.
 
 ## Options
 
@@ -48,7 +55,7 @@ temporary actions or scripts to look at the base.
 | `--cell N` | The detected cell is wrong: the base has an odd size, doubled or missing rows, or features look chopped. Also pass it when you know the scale (a 64 px sprite saved at 512 px is `--cell 8`). Decimals are fine (`7.5`). |
 | `--offset X,Y` (or `N`) | The cell is right but the grid starts in the wrong place: every cell takes the colour of its neighbour's edge, so outlines look doubled or smeared. Without it init detects the offset; with `--cell` alone it is 0. Try half a cell. |
 | `--raise N` | The sprite sits too low: the target crops the top part (for example a square crop of the head) and the face is not in it, or there is empty space above the head. Moves the sprite up N rows and repeats the bottom row. |
-| `--merge N` | Too many colours (noise from JPEG or scaling): raise it (default 16). Two real colours got merged: lower it. |
+| `--merge N` | Too many colours (noise from JPEG or scaling), or init prints a `hint:` line: raise it (default 25). Two real colours got merged: lower it. |
 | `--bg-tolerance N` | Background is left around the sprite: raise it (default 40). Edge pixels of the sprite disappear: lower it. |
 | `--force` | Replace an existing `sprite.json`. Without it init refuses. |
 

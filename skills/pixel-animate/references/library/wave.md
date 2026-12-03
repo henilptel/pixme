@@ -35,7 +35,10 @@ Total: 2000 ms.
   - an arm or sleeve from the bottom edge of the canvas up to the hand (sleeve colour from the clothes), so
     the hand is not floating.
 - **eyes** and **mouth**: happy arcs and a smile (the mouth corners up) while the hand is up.
-- The hand stays inside **visible** and beside the face, never over it.
+- The hand stays inside **visible** and beside the face, never over it. If the hand cannot reach about 1/3
+  of the face width inside `visible`, widen `hints.visible` in `sprite.json` (up to the canvas edge) first.
+- The tilt is a pivot at the wrist: the fingertips move 2-3 px or more to each side while the wrist stays.
+  A 1 px shear does not read at small size.
 
 ## Props / accent
 The hand (sprite colours only). No accent needed.
@@ -44,5 +47,5 @@ The hand (sprite colours only). No accent needed.
 - The hand has an outline like the rest of the sprite and reads as a hand at small size.
 - The palm is about 1/3 of the face width, and an arm or sleeve joins it to the bottom edge.
 - The mouth smiles while the hand is up.
-- The tilt is a pivot at the wrist, not a slide.
+- The tilt is a pivot at the wrist, not a slide, and the fingertips move at least 2-3 px each way.
 - Starts and ends on the base.

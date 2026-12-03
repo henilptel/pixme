@@ -11,13 +11,17 @@ license: MIT
 
 ## Run pixme
 
-If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
-With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
-skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
+Run `pixme --version` first. If it prints a version, pixme is installed: use `pixme` as written below.
+
+Only if it says `command not found`: the skills do not bring the engine. With the user's OK, install it once
+(Python 3.11 or later) as [docs/install.md](https://github.com/henilptel/pixme/blob/main/docs/install.md)
+says: clone `https://github.com/henilptel/pixme`, and in the clone run
 
 ```sh
-git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+python3 -m venv .venv && .venv/bin/pip install -e packages/pixme
 ```
+
+Then ask the user to put the clone's `.venv/bin` on PATH, or call that `pixme` by its full path.
 
 Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
 
@@ -38,7 +42,9 @@ Run the commands below inside it, or add `--dir <folder>`.
 | A game engine or tool that reads Aseprite JSON (Phaser's `load.aseprite`, for one) | `pixme export sheet` | `sheet.png` + `sheet.json` (Aseprite json-array) |
 | A web page | `pixme export apng` | `<action>.png`, animated PNG with full alpha |
 
-3. Name actions to export only those: `pixme export slack idle happy`. The default is every action.
+3. When the user names an action, export only that action: `pixme export slack happy` (or several:
+   `pixme export slack idle happy`). Without names it exports every action; do that only when the user asks
+   for all of them.
 4. Read the output: one line per file with its size. Lines that start with `<action>: over ...` say how a
    file was made smaller to fit its budget. Tell the user about them.
 5. Look at the result yourself before you reply: read one exported file as an image (a GIF shows its first

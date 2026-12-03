@@ -11,13 +11,17 @@ the way people will see it.
 
 ## Run pixme
 
-If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
-With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
-skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
+Run `pixme --version` first. If it prints a version, pixme is installed: use `pixme` as written below.
+
+Only if it says `command not found`: the skills do not bring the engine. With the user's OK, install it once
+(Python 3.11 or later) as [docs/install.md](https://github.com/henilptel/pixme/blob/main/docs/install.md)
+says: clone `https://github.com/henilptel/pixme`, and in the clone run
 
 ```sh
-git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+python3 -m venv .venv && .venv/bin/pip install -e packages/pixme
 ```
+
+Then ask the user to put the clone's `.venv/bin` on PATH, or call that `pixme` by its full path.
 
 Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
 

@@ -11,19 +11,24 @@ output. The engine renders, checks and shows them; you write the source and judg
 
 ## Run pixme
 
-If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
-With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
-skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
+Run `pixme --version` first. If it prints a version, pixme is installed: use `pixme` as written below.
+
+Only if it says `command not found`: the skills do not bring the engine. With the user's OK, install it once
+(Python 3.11 or later) as [docs/install.md](https://github.com/henilptel/pixme/blob/main/docs/install.md)
+says: clone `https://github.com/henilptel/pixme`, and in the clone run
 
 ```sh
-git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+python3 -m venv .venv && .venv/bin/pip install -e packages/pixme
 ```
+
+Then ask the user to put the clone's `.venv/bin` on PATH, or call that `pixme` by its full path.
 
 Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
 
 The sprite folder is the folder that holds `sprite.json` and `base.png`. `pixme init` writes it to `--out`
 (default: the current folder), so look for `sprite.json` there or below it.
 All commands below run inside the sprite folder (or add `--dir <folder>`).
+Write files with the Write or Edit tool; read the references with Read.
 
 ## Before you write
 
@@ -84,5 +89,7 @@ version, and tell the user what is still wrong and what you tried. Do not loosen
 - Every row of the Look checklist is a yes on the sheet, big and small, and so is every line of the brief's
   "Check". You looked at the frames for each one.
 - Your answer to the user lists no problem you could still fix. If it does, you are not done (up to 5 rounds).
+- A limit such as `hints.visible`, the room beside the face or the canvas size is never a reason to stop.
+  Widen `hints.visible` in `sprite.json` (up to the whole canvas), move or resize the prop, then go round again.
 - `notes` in the `Action` says what happens, in one sentence.
 - Next: the `pixel-preview` skill to watch it at real speed.
