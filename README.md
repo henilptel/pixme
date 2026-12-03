@@ -42,22 +42,25 @@ One rule: an action is source code. Frames are build output. The same source giv
 On Claude Code 2.1.275 or later, one line does both: `/plugin install pixme --marketplace henilptel/pixme`.
 Then ask: "make my avatar a sprite and make it blink". The skills show up as `/pixme:pixel-init` and so on.
 
-### Other agents (Codex, Cursor, and any agent that reads Agent Skills)
+### Other agents (Codex, Cursor / Grok Build, and any agent that reads Agent Skills)
 
 Copy the five folders in `skills/` into the agent's skills folder. Copy them together: `pixel-init` and
 `pixel-check` point to the rules in `pixel-animate/references/`.
 
 | Agent | For one repo | For you, in every repo |
 | --- | --- | --- |
-| Codex | `.agents/skills/` (in the repo root, or any folder from where you start Codex up to the root) | `~/.agents/skills/` |
-| Cursor | `.agents/skills/` or `.cursor/skills/` | `~/.agents/skills/` or `~/.cursor/skills/` |
+| Codex | `.agents/skills/` (in the folder where you start Codex, or any folder above it up to the repo root) | `~/.agents/skills/` |
+| Grok Build desktop app, the Agents Window (was Cursor) | `.agents/skills/` or `.cursor/skills/` | `~/.agents/skills/` or `~/.cursor/skills/` |
+| Grok Build terminal | `.grok/skills/` | `~/.agents/skills/` or `~/.grok/skills/` |
 
 ```sh
-mkdir -p ~/.agents/skills && cp -R skills/* ~/.agents/skills/   # both Codex and Cursor read this one
+mkdir -p ~/.agents/skills && cp -R skills/* ~/.agents/skills/   # Codex and both Grok Build surfaces read this one
 ```
 
-Sources: [Codex, Agent Skills](https://developers.openai.com/codex/skills) and
-[Cursor, Agent Skills](https://cursor.com/docs/context/skills). Cursor also reads `.claude/skills/` and `.codex/skills/`.
+Sources, read on 3 December 2026: [Codex, Build skills](https://learn.chatgpt.com/docs/build-skills) (OpenAI's
+`developers.openai.com/codex/skills` now redirects there) and [Grok Build, Agent skills](https://docs.grok.com/build/agents-window/skills)
+(Cursor's `cursor.com/docs/context/skills` now redirects there, and cursor.com says "Cursor is now Grok Build").
+These products change fast: if the skills do not show up, check your agent's docs for its skills folder.
 
 ### CLI only
 
