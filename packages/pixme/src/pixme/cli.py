@@ -19,7 +19,7 @@ def _offset(text: str) -> tuple[float, float]:
 
 
 def cmd_init(args) -> int:
-    from .grid import picture_to_base
+    from .grid import near_pairs, picture_to_base
 
     out = Path(args.out)
     if (out / "sprite.json").exists() and not args.force:
@@ -31,7 +31,11 @@ def cmd_init(args) -> int:
     (out / "base.png").write_bytes(base.png())
     mf.save(out / "sprite.json", mf.new(base.width, base.height))
     how = "given" if args.cell else "detected"
-    print(f"grid {how}: cell {cell} px, offset {ox},{oy} -> {base.width}x{base.height}, {len(base.colors())} colours")
+    colours = base.colors()
+    print(f"grid {how}: cell {cell} px, offset {ox},{oy} -> {base.width}x{base.height}, {len(colours)} colours")
+    near = near_pairs(colours, args.merge)
+    if near > len(colours) / 2:
+        print(f"hint: {near} colour pairs are still closer than --merge {args.merge}: if noisy, try --merge {args.merge + 10}")
     top, bottom, left, right = base._span()
     if bottom >= 0:
         print(f"opaque pixels: x {left}..{right}, y {top}..{bottom} (box [{left}, {top}, {right - left + 1}, {bottom - top + 1}])")
@@ -108,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--cell", type=float, help="cell size in picture pixels (default: detect)")
     s.add_argument("--offset", type=_offset, help="where the grid starts: N or X,Y (default: detect, or 0 with --cell)")
     s.add_argument("--raise", dest="raise_by", type=int, default=0, metavar="N", help="move the sprite up N rows, repeating the bottom row")
-    s.add_argument("--merge", type=int, default=16, help="merge colours closer than this (sum of RGB differences, default 16)")
+    s.add_argument("--merge", type=int, default=25, help="merge colours closer than this (sum of RGB differences, default 25)")
     s.add_argument("--bg-tolerance", type=int, default=40, help="how far from the corner colour still counts as background (default 40)")
     s.add_argument("--out", default=".", help="sprite folder to write (default: here)")
     s.add_argument("--force", action="store_true", help="replace an existing sprite.json")

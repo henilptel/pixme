@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import cmath
 import math
+from collections import Counter
 from statistics import median
 
 from PIL import Image
@@ -96,14 +97,40 @@ def to_grid(im: Image.Image, cell: float, offset_x: float, offset_y: float) -> l
     return grid
 
 
-def merge_colors(grid: list[list[RGB]], threshold: int = 16) -> list[list[RGB]]:
-    """Snap near colours together (keeps the artist's flat colours, drops noise). First seen wins."""
-    palette: list[RGB] = []
-    for row in grid:
-        for p in row:
-            if not any(_dist(q, p) < threshold for q in palette):
-                palette.append(p)
-    return [[min(palette, key=lambda q: _dist(q, p)) for p in row] for row in grid]
+def _average(colours: list[RGB], counts: Counter) -> RGB:
+    n = sum(counts[p] for p in colours)
+    return tuple(round(sum(p[c] * counts[p] for p in colours) / n) for c in range(3))
+
+
+def merge_colors(grid: list[list[RGB]], threshold: int = 25) -> list[list[RGB]]:
+    """Snap near colours together (keeps the artist's flat colours, drops noise).
+
+    The most common colours seed the groups; every other colour joins the nearest seed closer than
+    ``threshold`` (sum of RGB differences), and each group becomes its average colour. Then every colour
+    moves to its nearest average and the groups average again, so a group does not drift onto its
+    neighbour. Two cells of one colour with +-4 noise per channel are at most 24 apart, so they merge.
+    """
+    counts = Counter(p for row in grid for p in row)
+    groups: dict[RGB, list[RGB]] = {}
+    for p, _ in counts.most_common():
+        seed = min(groups, key=lambda q: _dist(q, p), default=None)
+        if seed is None or _dist(seed, p) >= threshold:
+            seed = p
+            groups[p] = []
+        groups[seed].append(p)
+    centres = [_average(m, counts) for m in groups.values()]
+    nearest: dict[RGB, list[RGB]] = {}
+    for p in counts:
+        nearest.setdefault(min(centres, key=lambda q: _dist(q, p)), []).append(p)
+    centres = [_average(m, counts) for m in nearest.values()]
+    colour = {p: min(centres, key=lambda q: _dist(q, p)) for p in counts}
+    return [[colour[p] for p in row] for row in grid]
+
+
+def near_pairs(colors, limit: int) -> int:
+    """How many pairs of colours are closer than ``limit``: many means noise the merge left behind."""
+    cs = sorted({c[:3] for c in colors})
+    return sum(_dist(a, b) < limit for i, a in enumerate(cs) for b in cs[i + 1 :])
 
 
 def clear_background(grid: list[list[RGB]], tolerance: int = 40) -> Frame:
@@ -139,7 +166,7 @@ def picture_to_base(
     path,
     cell: float | None = None,
     offset: tuple[float, float] | None = None,
-    merge: int = 16,
+    merge: int = 25,
     bg_tolerance: int = 40,
     raise_by: int = 0,
 ) -> tuple[Frame, tuple[float, float, float]]:

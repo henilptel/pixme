@@ -7,7 +7,7 @@ from PIL import Image
 
 from pixme import manifest
 from pixme.cli import main
-from pixme.grid import detect_grid, picture_to_base
+from pixme.grid import detect_grid, merge_colors, picture_to_base
 from pixme.sdk import Frame
 
 FIX = Path(__file__).parent / "fixtures"
@@ -130,9 +130,48 @@ def test_detect_grid_on_clean_upscale(tmp_path, scale, noise):
     f, _ = picture_to_base(tmp_path / "face.png")
     assert (f.width, f.height) == (20, 20)
     assert f[0, 0][3] == 0 and f[10, 10][3] == 255  # background cleared, the face kept
+    assert len(f.colors()) == len(FACE_COLORS) - 1  # +-4 noise merged: every face colour once, no speckles
 
 
 def test_cli_init_prints_the_opaque_box(tmp_path, capsys):
     _face(4).save(tmp_path / "face.png")
     assert main(["init", str(tmp_path / "face.png"), "--out", str(tmp_path / "me")]) == 0
     assert "opaque pixels: x 1..19, y 1..18 (box [1, 1, 19, 18])" in capsys.readouterr().out
+
+
+def test_merge_noisy_upscale_gives_the_exact_clean_palette(tmp_path):
+    # +-4 per channel, balanced so each colour's cells average back to it; two noisy cells are up to 24 apart.
+    clean = {"b": (40, 60, 120), "s": (240, 200, 170), "h": (90, 50, 30)}
+    noise = [(4, -4, 4), (-4, 4, -4), (4, 4, -4), (-4, -4, 4)]
+    seen = dict.fromkeys(clean, 0)
+    im = Image.new("RGB", (10, 10))
+    for y in range(10):
+        for x in range(10):
+            ch = "b" if x in (0, 9) or y in (0, 9) else "s" if y < 5 else "h"
+            im.putpixel((x, y), tuple(v + d for v, d in zip(clean[ch], noise[seen[ch] % 4], strict=True)))
+            seen[ch] += 1
+    im.resize((60, 60), Image.NEAREST).save(tmp_path / "noisy.png")
+    f, _ = picture_to_base(tmp_path / "noisy.png", cell=6)
+    assert {c[:3] for c in f.colors()} == {clean["s"], clean["h"]}
+    assert f[0, 0][3] == 0
+
+
+def test_merge_keeps_clearly_different_colours():
+    grid = [[(10, 10, 10), (20, 20, 20), (100, 10, 10)]]  # 30 and 180 apart: three real colours
+    assert merge_colors(grid) == grid
+
+
+def test_merge_takes_the_group_average_not_the_first_seen():
+    assert merge_colors([[(104, 100, 100), (100, 100, 100), (96, 100, 100)]]) == [[(100, 100, 100)] * 3]
+
+
+def test_demo_picture_keeps_its_real_colours():
+    f, _ = picture_to_base(PICTURE)
+    assert len(f.colors()) >= 20  # 47 with the old first-seen merge at 16, 25 now; the reference has 61
+
+
+@pytest.mark.parametrize(("noise", "hint"), [(4, False), (12, True)])
+def test_cli_init_hints_when_noise_is_left(tmp_path, capsys, noise, hint):
+    _face(8, noise).save(tmp_path / "face.png")
+    assert main(["init", str(tmp_path / "face.png"), "--out", str(tmp_path / "me")]) == 0
+    assert ("hint:" in capsys.readouterr().out) == hint
