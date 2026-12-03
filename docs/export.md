@@ -85,7 +85,7 @@ smaller `hints.visible` box, or a bigger `--max-kb` if the place allows it.
  ],
  "meta": {
    "app": "https://github.com/henilptel/pixme",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "image": "sheet.png",
    "format": "RGBA8888",
    "size": {"w": 122, "h": 122},
