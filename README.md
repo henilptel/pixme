@@ -5,66 +5,49 @@
 <p align="center">
   <a href="https://github.com/henilptel/pixme/actions/workflows/ci.yml"><img src="https://github.com/henilptel/pixme/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence: MIT"></a>
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Claude_Code-plugin-D97757" alt="Claude Code plugin"></a>
+  <a href="#-quick-start"><img src="https://img.shields.io/badge/Claude_Code-plugin-D97757" alt="Claude Code plugin"></a>
 </p>
 
 <p align="center">
   <img src="docs/video/pixme.gif" alt="A pixel-art avatar turned into a sprite that plays its moves">
 </p>
 
-- Your face stays exact. Nothing is redrawn by AI: every move is built from the pixels of your picture, and
-  `pixme check` fails any colour you did not declare.
-- Moves are code. Each move is a short Python file, and the same source always renders the same frames, byte for
-  byte.
-- Every move must pass `pixme check` before it is done: clean imports, a valid build, frames inside the canvas,
-  sane timing, only your colours, a clean start and end (or loop seam), the same pixels on every render, and
-  frames on disk that match the source.
-- It works with Claude Code, Codex and other agents that read Agent Skills.
-- Export to GIF, Slack and Discord emoji, a web player, and a game sprite sheet.
+## <img src="docs/readme/quick-start.gif" width="32" height="32" align="absmiddle" alt=""> Quick start
 
-## Quick start
+```sh
+git clone https://github.com/henilptel/pixme ~/pixme
+python3 -m venv ~/pixme/.venv                    # Python 3.11 or later
+~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+export PATH="$HOME/pixme/.venv/bin:$PATH"        # add this to your shell profile too
 
-You need Python 3.11 or later.
+# then in Claude Code, started from that shell:
+/plugin marketplace add henilptel/pixme
+/plugin install pixme@pixme
+```
 
-1. Install the engine. Until pixme is on PyPI, install it from a clone, in a virtual environment:
+Then ask: *make my avatar a sprite and teach it to blink.*
 
-   ```sh
-   git clone https://github.com/henilptel/pixme ~/pixme
-   python3 -m venv ~/pixme/.venv
-   ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
-   export PATH="$HOME/pixme/.venv/bin:$PATH"   # add this line to your shell profile too
-   pixme --version
-   ```
+For Codex, other agents or the CLI alone, see [docs/install.md](docs/install.md).
 
-2. Start Claude Code from that shell, so it finds `pixme`, and add the plugin:
+## <img src="docs/readme/how-it-works.gif" width="32" height="32" align="absmiddle" alt=""> How it works
 
-   ```
-   /plugin marketplace add henilptel/pixme
-   /plugin install pixme@pixme
-   ```
+<p align="center">
+  <img src="docs/readme/picture.png" width="61" height="61" alt="The picture">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/readme/sprite.png" width="61" height="61" alt="The sprite pixme makes from it">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/readme/moves.gif" width="61" height="61" alt="One of its moves">
+  <br>
+  <sub>picture &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; sprite &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; moves</sub>
+</p>
 
-3. Give it your picture and ask: "make my avatar a sprite and teach it to blink".
+## <img src="docs/readme/learn-more.gif" width="32" height="32" align="absmiddle" alt=""> Learn more
 
-Then try "add a wave" or "export it for my README". For Codex, other agents, or the CLI alone, see
-[docs/install.md](docs/install.md).
+- [Install](docs/install.md): other agents and the CLI
+- [Writing moves](docs/writing-actions.md): make your own
+- [Export](docs/export.md): GIF, emoji, web, sprite sheet
+- [Demo](examples/demo/): a finished sprite with 14 moves
 
-## How it works
+<p align="center"><img src="docs/readme/footer.gif" width="360" height="29" alt=""></p>
 
-`pixme init` finds the pixel grid in your picture and saves it as a sprite: a base image and a `sprite.json`. Your
-agent then writes each move as a small Python file against the pixme SDK, renders it, runs the checks, looks at the
-frames and fixes what fails. When every move passes, `pixme export` writes the files you need.
-
-## Learn more
-
-- [Install](docs/install.md): other agents, the CLI alone, export targets and the web player
-- [Writing actions](docs/writing-actions.md): write a move by hand, step by step
-- [Export](docs/export.md): the targets, their size budgets and the sprite sheet format
-- [Web player](docs/player.md): the `<pixel-sprite>` element
-- [Format](docs/format.md): `sprite.json` and its hints
-- [Security](docs/security.md): what runs where, and how to review an action
-- [Demo sprite](examples/demo/): a finished sprite with 12 moves
-- [Full video](docs/video/pixme.mp4)
-
----
-
-Code: [MIT](LICENSE). The demo character is © its owner, all rights reserved — see [NOTICE](NOTICE).
+<p align="center"><sub><a href="LICENSE">MIT</a> · the demo character is © its owner (<a href="NOTICE">NOTICE</a>)</sub></p>
