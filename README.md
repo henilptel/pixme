@@ -23,10 +23,10 @@ _The character in these images is all rights reserved and not covered by the MIT
 
 | Layer | What it is |
 | --- | --- |
-| **Skills** (`skills/`) | What the agent knows: `pixel-init`, `pixel-animate`, `pixel-check`, `pixel-preview`, the animation rules and 10 action briefs. Instructions only; they call the CLI. |
-| **Engine** (`packages/pixme/`) | A deterministic Python library and CLI: `pixme init`, `render`, `check`, `sheet`, `preview`, plus the SDK that actions are written in. |
+| **Skills** (`skills/`) | What the agent knows: `pixel-init`, `pixel-animate`, `pixel-check`, `pixel-preview`, `pixel-export`, the animation rules and 10 action briefs. Instructions only; they call the CLI. |
+| **Engine** (`packages/pixme/`) | A deterministic Python library and CLI: `pixme init`, `render`, `check`, `sheet`, `preview`, `export`, plus the SDK that actions are written in. |
 | **Format** (`schema/`) | `sprite.json` (versioned, with a JSON Schema), `actions/<name>.py` (source), `frames/` (build output). |
-| **Targets** | Today a preview page. Export presets (README GIF, web, Slack, Discord, sprite sheet) come next. |
+| **Targets** | A preview page, and `pixme export`: README GIF, Slack and Discord emoji, sprite sheet, animated PNG. |
 
 One rule: an action is source code. Frames are build output. The same source gives byte-identical frames.
 
@@ -35,17 +35,29 @@ One rule: an action is source code. Frames are build output. The same source giv
 ### Claude Code
 
 ```
-/plugin marketplace add <owner>/pixme
+/plugin marketplace add henilptel/pixme
 /plugin install pixme@pixme
 ```
 
-On Claude Code 2.1.275 or later, one line does both: `/plugin install pixme --marketplace <owner>/pixme`.
+On Claude Code 2.1.275 or later, one line does both: `/plugin install pixme --marketplace henilptel/pixme`.
 Then ask: "make my avatar a sprite and make it blink". The skills show up as `/pixme:pixel-init` and so on.
 
 ### Other agents (Codex, Cursor, and any agent that reads Agent Skills)
 
-Copy the four folders in `skills/` into the agent's skills folder (see your agent's docs for where that is).
-Copy them together: `pixel-init` and `pixel-check` point to the rules in `pixel-animate/references/`.
+Copy the five folders in `skills/` into the agent's skills folder. Copy them together: `pixel-init` and
+`pixel-check` point to the rules in `pixel-animate/references/`.
+
+| Agent | For one repo | For you, in every repo |
+| --- | --- | --- |
+| Codex | `.agents/skills/` (in the repo root, or any folder from where you start Codex up to the root) | `~/.agents/skills/` |
+| Cursor | `.agents/skills/` or `.cursor/skills/` | `~/.agents/skills/` or `~/.cursor/skills/` |
+
+```sh
+mkdir -p ~/.agents/skills && cp -R skills/* ~/.agents/skills/   # both Codex and Cursor read this one
+```
+
+Sources: [Codex, Agent Skills](https://developers.openai.com/codex/skills) and
+[Cursor, Agent Skills](https://cursor.com/docs/context/skills). Cursor also reads `.claude/skills/` and `.codex/skills/`.
 
 ### CLI only
 
@@ -59,10 +71,28 @@ pixme render --dir me               # frames/<action>/NN.png + manifest entries
 pixme check --dir me                # machine checks; exit 1 on any failure
 pixme sheet --dir me                # sheets/<action>.png to look at
 pixme preview --dir me              # preview.html plays every action
+pixme export gif --dir me           # me/export/gif/<action>.gif for a README (see docs/export.md)
 ```
 
 Action files run in-process with full Python rights; `pixme check` lints their imports but is not a sandbox.
 Only render sprite folders you trust. See [docs/security.md](docs/security.md).
+
+## Use it everywhere
+
+`pixme export TARGET` writes ready-to-use files from the rendered frames. Same sprite, same bytes.
+
+| Target | Gives | For |
+| --- | --- | --- |
+| `gif` | `<action>.gif`, 4x, transparent or `--bg` | READMEs and docs |
+| `slack` | 128x128 GIF, at most 128 KiB | Slack emoji |
+| `discord` | 128x128 GIF, at most 256 KiB | Discord emoji |
+| `sheet` | `sheet.png` + Aseprite-style `sheet.json` | Game engines and tools |
+| `apng` | `<action>.png`, animated, full alpha | The web |
+
+Over a budget, it lowers the scale, then merges near-identical frames, then cuts colours, and says so.
+Details: [docs/export.md](docs/export.md). In an agent, the `pixel-export` skill does it for you.
+
+<!-- web player: lead adds -->
 
 ## The core loop
 
@@ -82,6 +112,7 @@ more, imports limited to the SDK and pure stdlib, and two renders give identical
 | --- | --- |
 | [docs/format.md](docs/format.md) | `sprite.json` v1 and the hints |
 | [docs/writing-actions.md](docs/writing-actions.md) | Writing an action by hand, step by step |
+| [docs/export.md](docs/export.md) | `pixme export`: the targets, budgets and the sprite sheet format |
 | [docs/security.md](docs/security.md) | What runs where, and how to review an action |
 | [Animation rules](skills/pixel-animate/references/SPEC.md) | The rules every action follows |
 | [SDK reference](skills/pixel-animate/references/sdk.md) | The API actions use |

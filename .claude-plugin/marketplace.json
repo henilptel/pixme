@@ -1,12 +1,12 @@
 {
   "name": "pixme",
   "description": "pixme: your pixel avatar, alive everywhere. Animated by your coding agent.",
-  "owner": { "name": "<owner>", "url": "https://github.com/<owner>" },
+  "owner": { "name": "henilptel", "url": "https://github.com/henilptel" },
   "plugins": [
     {
       "name": "pixme",
       "source": "./",
-      "description": "Skills to turn a pixel-art picture into a sprite and animate it with the pixme engine: pixel-init, pixel-animate, pixel-check, pixel-preview.",
+      "description": "Skills to turn a pixel-art picture into a sprite and animate it with the pixme engine: pixel-init, pixel-animate, pixel-check, pixel-preview, pixel-export.",
       "category": "design",
       "tags": ["pixel-art", "animation", "sprite"]
     }
