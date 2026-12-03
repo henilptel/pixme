@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import manifest as mf
-from .render import HELPER, ActionError, action_names, build, encode, sprite_for
+from .render import HELPER, ActionError, action_names, build, encode, same_pixels, sprite_for
 from .sdk import Frame, OutsideCanvas, hexstr
 
 MIN_MS, MAX_MS = 40, 10_000
@@ -199,10 +199,7 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
         disk_ok = (
             entry["frames"] == expect
             and entry["loop"] == a.loop
-            and all(
-                (root / f"frames/{name}/{i:02d}.png").is_file() and (root / f"frames/{name}/{i:02d}.png").read_bytes() == png
-                for i, png in enumerate(pngs)
-            )
+            and all(same_pixels(root / f"frames/{name}/{i:02d}.png", png) for i, png in enumerate(pngs))
         )
         out.append(
             r("built", "pass", "frames on disk match the source")

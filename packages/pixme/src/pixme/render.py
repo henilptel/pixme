@@ -9,6 +9,7 @@ Run pixme only on sprite folders you trust; a subprocess sandbox comes if that e
 from __future__ import annotations
 
 import builtins
+import io
 import re
 import shutil
 import types
@@ -96,14 +97,24 @@ def encode(a: Action) -> tuple[list[bytes], list[tuple[int, int]]]:
     return pngs, order
 
 
+def same_pixels(path: Path, png: bytes) -> bool:
+    """True when the PNG file holds the same pixels. PNG bytes differ between zlib builds, so never compare bytes."""
+    return path.is_file() and Frame.open(path) == Frame.open(io.BytesIO(png))
+
+
 def write(root: Path, m: dict, a: Action) -> dict:
-    """Write frames/<name>/NN.png (replacing the old ones) and return the manifest entry."""
+    """Write frames/<name>/NN.png and return the manifest entry. A file whose pixels did not change is kept as it is."""
     pngs, order = encode(a)
     out = root / "frames" / a.name
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
+    keep = {f"{i:02d}.png" for i in range(len(pngs))}
+    for old in out.glob("*.png"):
+        if old.name not in keep:
+            old.unlink()
     for i, data in enumerate(pngs):
-        (out / f"{i:02d}.png").write_bytes(data)
+        path = out / f"{i:02d}.png"
+        if not same_pixels(path, data):
+            path.write_bytes(data)
     entry = {"loop": a.loop, "frames": [[f"frames/{a.name}/{i:02d}.png", ms] for i, ms in order]}
     if a.notes:
         entry["notes"] = a.notes
