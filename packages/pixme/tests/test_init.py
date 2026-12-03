@@ -130,3 +130,9 @@ def test_detect_grid_on_clean_upscale(tmp_path, scale, noise):
     f, _ = picture_to_base(tmp_path / "face.png")
     assert (f.width, f.height) == (20, 20)
     assert f[0, 0][3] == 0 and f[10, 10][3] == 255  # background cleared, the face kept
+
+
+def test_cli_init_prints_the_opaque_box(tmp_path, capsys):
+    _face(4).save(tmp_path / "face.png")
+    assert main(["init", str(tmp_path / "face.png"), "--out", str(tmp_path / "me")]) == 0
+    assert "opaque pixels: x 1..19, y 1..18 (box [1, 1, 19, 18])" in capsys.readouterr().out

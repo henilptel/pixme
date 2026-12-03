@@ -32,6 +32,9 @@ def cmd_init(args) -> int:
     mf.save(out / "sprite.json", mf.new(base.width, base.height))
     how = "given" if args.cell else "detected"
     print(f"grid {how}: cell {cell} px, offset {ox},{oy} -> {base.width}x{base.height}, {len(base.colors())} colours")
+    top, bottom, left, right = base._span()
+    if bottom >= 0:
+        print(f"opaque pixels: x {left}..{right}, y {top}..{bottom} (box [{left}, {top}, {right - left + 1}, {bottom - top + 1}])")
     print(f"wrote {out / 'base.png'} and {out / 'sprite.json'}")
     return 0
 
@@ -51,15 +54,18 @@ def cmd_check(args) -> int:
     for r in results:
         print(f"{r.status.upper():5} {r.action:16} {r.check:12} {r.message}")
     fails = sum(r.status == "fail" for r in results)
-    actions = len({r.action for r in results})
+    actions = len({r.action for r in results if r.check != "hints"})
     print(f"\n{actions} action(s), {fails} failure(s)")
     return 1 if fails else 0
 
 
 def cmd_sheet(args) -> int:
-    from .look import sheet
+    from .look import sheet, sheet_base
 
     root = Path(args.dir)
+    if args.base:
+        print(sheet_base(root, args.scale, args.small))
+        return 0
     for name in args.actions or list(mf.load(root / "sprite.json")["actions"]):
         print(sheet(root, name, args.scale, args.small))
     return 0
@@ -69,6 +75,17 @@ def cmd_preview(args) -> int:
     from .look import preview
 
     print(preview(Path(args.dir)))
+    return 0
+
+
+def cmd_map(args) -> int:
+    from .look import char_map
+    from .sdk import Frame
+
+    if len(args.rows) not in (0, 2):
+        raise ValueError("give two rows, Y0 Y1, or none for every row")
+    root = Path(args.dir)
+    print(char_map(Frame.open(root / mf.load(root / "sprite.json")["base"]), *args.rows))
     return 0
 
 
@@ -106,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("actions", nargs="*", metavar="ACTION", help="default: all")
         s.add_argument("--dir", default=".", help="sprite folder (default: here)")
         if name == "sheet":
+            s.add_argument("--base", action="store_true", help="sheets/_base.png: the base alone, to judge init")
             s.add_argument("--scale", type=int, default=6, help="zoom for the big frames (default 6)")
             s.add_argument("--small", type=int, default=32, help="size of the small strip in px (default 32)")
         s.set_defaults(fn=fn)
@@ -113,6 +131,11 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("preview", help="preview.html that plays every action at its real timing")
     s.add_argument("--dir", default=".", help="sprite folder (default: here)")
     s.set_defaults(fn=cmd_preview)
+
+    s = sub.add_parser("map", help="print the base as text: one letter per colour, with row and column numbers")
+    s.add_argument("rows", nargs="*", type=int, metavar="Y", help="Y0 Y1: only rows Y0 .. Y1-1 (default: all rows)")
+    s.add_argument("--dir", default=".", help="sprite folder (default: here)")
+    s.set_defaults(fn=cmd_map)
 
     s = sub.add_parser("export", help="ready-to-use files: gif, slack, discord, sheet, apng")
     s.add_argument("target", choices=("gif", "slack", "discord", "sheet", "apng"))

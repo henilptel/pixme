@@ -10,12 +10,15 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from . import manifest as mf
+from .sdk import Frame, hexstr
 
-BG, CHECK, INK = (32, 32, 36, 255), (44, 44, 50, 255), (220, 220, 225, 255)
+BG, INK = (32, 32, 36, 255), (220, 220, 225, 255)
+# Frames sit on a mid-grey checker: dark outlines and light highlights both stand out from it.
+TILE, CHECK = (118, 118, 124, 255), (140, 140, 146, 255)
 
 
 def _checker(w: int, h: int, step: int) -> Image.Image:
-    im = Image.new("RGBA", (w, h), BG)
+    im = Image.new("RGBA", (w, h), TILE)
     d = ImageDraw.Draw(im)
     for y in range(0, h, step):
         for x in range((y // step % 2) * step, w, step * 2):
@@ -24,20 +27,34 @@ def _checker(w: int, h: int, step: int) -> Image.Image:
 
 
 def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int = 8) -> Path:
-    """sheets/<name>.png: every frame at ``scale`` x (nearest neighbour, on a checkerboard, labelled with
+    """sheets/<name>.png: every frame at ``scale`` x (nearest neighbour, on a mid-grey checkerboard, labelled with
     index and ms), then a strip of every frame at ``small`` px, smoothed the way a small target shows it."""
     m = mf.load(root / "sprite.json")
     entry = m["actions"].get(name)
     if entry is None:
         raise ValueError(f"{name} is not rendered yet (run pixme render {name})")
     frames = [(Image.open(root / f).convert("RGBA"), ms) for f, ms in entry["frames"]]
+    total = sum(ms for _, ms in frames)
+    title = f"{name}: {len(frames)} frames, {total} ms, {'loop' if entry['loop'] else 'once'}"
+    return _contact(frames, title, root / "sheets" / f"{name}.png", scale, small, columns)
+
+
+def sheet_base(root: Path, scale: int = 6, small: int = 32) -> Path:
+    """sheets/_base.png: the base alone, big and small, to judge init. The name cannot clash with an action."""
+    m = mf.load(root / "sprite.json")
+    im = Image.open(root / m["base"]).convert("RGBA")
+    title = f"base: {im.width}x{im.height}, {len(Frame.open(root / m['base']).colors())} colours"
+    return _contact([(im, None)], title, root / "sheets" / "_base.png", scale, small, 1)
+
+
+def _contact(frames: list, title: str, path: Path, scale: int, small: int, columns: int) -> Path:
     w, h = frames[0][0].size
     cw, ch, pad, label = w * scale, h * scale, 8, 14
     cols = min(columns, len(frames))
     rows = -(-len(frames) // cols)
     sw = small * w // max(w, h)
     sh = small * h // max(w, h)
-    width = max(pad + cols * (cw + pad), pad + len(frames) * (sw + 4) + pad)
+    width = max(pad + cols * (cw + pad), pad + len(frames) * (sw + 4) + pad, pad + 7 * len(title) + 70)
     height = pad + rows * (ch + label + pad) + label + sh + pad
     out = Image.new("RGBA", (width, height), BG)
     d = ImageDraw.Draw(out)
@@ -46,19 +63,33 @@ def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int =
         tile = _checker(cw, ch, scale * 2)
         tile.alpha_composite(im.resize((cw, ch), Image.NEAREST))
         out.paste(tile, (x, y))
-        d.text((x, y + ch + 1), f"{i:02d}  {ms} ms", fill=INK)
+        d.text((x, y + ch + 1), f"{i:02d}  {ms} ms" if ms is not None else f"{w}x{h} at {scale}x", fill=INK)
     y = pad + rows * (ch + label + pad)
-    d.text(
-        (pad, y),
-        f"{name}: {len(frames)} frames, {sum(ms for _, ms in frames)} ms, {'loop' if entry['loop'] else 'once'}; at {small} px:",
-        fill=INK,
-    )
+    d.text((pad, y), f"{title}; at {small} px:", fill=INK)
     for i, (im, _) in enumerate(frames):
-        out.alpha_composite(im.resize((sw, sh), Image.LANCZOS), (pad + i * (sw + 4), y + label))
-    path = root / "sheets" / f"{name}.png"
+        tile = Image.new("RGBA", (sw, sh), TILE)
+        tile.alpha_composite(im.resize((sw, sh), Image.LANCZOS))
+        out.paste(tile, (pad + i * (sw + 4), y + label))
     path.parent.mkdir(exist_ok=True)
     out.save(path)
     return path
+
+
+SYMBOLS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+
+def char_map(f: Frame, y0: int = 0, y1: int | None = None) -> str:
+    """Rows y0 .. y1-1 of a frame as text: one letter per colour, ``.`` for clear, column numbers on top
+    (tens, then ones), the row number on the left, and the colour of each letter below."""
+    y1 = f.height if y1 is None else min(y1, f.height)
+    keys: dict = {}
+    # ponytail: 62 letters, then they repeat; a base with more colours than that needs a better init first.
+    lines = ["    " + "".join(str(x // 10 % 10) for x in range(f.width)), "    " + "".join(str(x % 10) for x in range(f.width))]
+    for y in range(max(y0, 0), y1):
+        row = "".join("." if not f[x, y][3] else keys.setdefault(f[x, y], SYMBOLS[len(keys) % 62]) for x in range(f.width))
+        lines.append(f"{y:3} {row}")
+    lines.append(" ".join(f"{k}={hexstr(c)}" for c, k in keys.items()))
+    return "\n".join(lines)
 
 
 PAGE = """<!doctype html>

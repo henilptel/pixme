@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
-from pixme import manifest
+from pixme import look, manifest
 from pixme.check import check, check_imports
 from pixme.cli import main
 from pixme.render import ActionError, render
@@ -262,3 +263,28 @@ def test_after_is_only_for_one_shots(sprite):
         "actions.a.after must be the name of another action, on a one-shot",
         "actions.c.after must be the name of another action, on a one-shot",
     ]
+
+
+def test_sheet_base_and_map(sprite, capsys):
+    root = sprite()
+    assert main(["sheet", "--base", "--dir", str(root)]) == 0
+    im = Image.open(root / "sheets" / "_base.png").convert("RGB")
+    assert im.getpixel((8, 8)) in (look.TILE[:3], look.CHECK[:3])  # a clear corner shows the mid-grey checker
+    capsys.readouterr()
+    assert main(["map", "--dir", str(root)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith("    000000000011") and len(lines) == 2 + 61 + 1  # column numbers, every row, legend
+    assert main(["map", "24", "28", "--dir", str(root)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert [ln[:3] for ln in lines[2:6]] == [" 24", " 25", " 26", " 27"] and "=#" in lines[6]
+    assert main(["map", "24", "--dir", str(root)]) == 1
+
+
+def test_check_notes_a_head_hint_that_misses_pixels(sprite, capsys):
+    root = sprite(hints={"head": [0, 10, 61, 30], "neck": [25, 38, 12, 4]})  # rows 0-9 of the hair are outside
+    assert main(["check", "--dir", str(root)]) == 0  # a NOTE, not a failure
+    out = capsys.readouterr().out
+    assert "NOTE  sprite.json" in out and "hints.head misses" in out and "0 action(s)" in out
+    root = sprite(hints={"head": [0, 0, 61, 40], "neck": [25, 38, 12, 4]})
+    main(["check", "--dir", str(root)])
+    assert "hints.head misses" not in capsys.readouterr().out

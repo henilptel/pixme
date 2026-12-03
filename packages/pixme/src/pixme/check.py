@@ -209,10 +209,27 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
     return out
 
 
+def check_hints(base: Frame, hints: dict) -> list[Result]:
+    """A NOTE when ``hints.head`` misses opaque pixels above the top of ``hints.neck``: a moved head leaves them behind."""
+    if "head" not in hints or "neck" not in hints:
+        return []
+    boxes = hints["head"] if isinstance(hints["head"][0], list) else [hints["head"]]
+    missed = [
+        (x, y)
+        for y in range(min(hints["neck"][1], base.height))
+        for x in range(base.width)
+        if base[x, y][3] and not any(bx <= x < bx + bw and by <= y < by + bh for bx, by, bw, bh in boxes)
+    ]
+    if not missed:
+        return []
+    msg = f"hints.head misses {len(missed)} opaque pixel(s) above the neck (row {hints['neck'][1]}), first at {missed[0]}"
+    return [Result("sprite.json", "hints", "note", msg + ": they stay behind when the head moves")]
+
+
 def check(root: Path, names: list[str] | None = None) -> list[Result]:
     m = mf.load(root / "sprite.json")
     available = action_names(root)
-    results = []
+    results = check_hints(Frame.open(root / m["base"]), m.get("hints", {}))
     for n in names or available:
         if n not in available:
             results.append(Result(n, "source", "fail", f"no actions/{n}.py"))
