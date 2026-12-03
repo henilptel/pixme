@@ -19,22 +19,24 @@
 
 ## Quick start
 
+**1.** Install the engine (Python 3.11+):
+
 ```sh
 git clone https://github.com/henilptel/pixme ~/pixme
 python3 -m venv ~/pixme/.venv
 ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
-export PATH="$HOME/pixme/.venv/bin:$PATH"
-
-# then in Claude Code, started from that shell:
-/plugin marketplace add henilptel/pixme
-/plugin install pixme@pixme
+export PATH="$HOME/pixme/.venv/bin:$PATH"   # also add to your shell profile
 ```
 
-Python 3.11 or later. Add the `export PATH` line to your shell profile too.
+**2.** In Claude Code, started from that shell:
 
-Then ask: *make my avatar a sprite and teach it to blink.*
+```
+/plugin install pixme --marketplace henilptel/pixme
+```
 
-No pixel avatar yet? See [docs/pixel-avatar.md](docs/pixel-avatar.md). For Codex, other agents or the CLI alone, see [docs/install.md](docs/install.md).
+**3.** Ask: *make my avatar a sprite and teach it to blink.*
+
+<sub>No pixel avatar yet? [Make one](docs/pixel-avatar.md). Codex, other agents, CLI only: [Install](docs/install.md).</sub>
 
 ## How it works
 
