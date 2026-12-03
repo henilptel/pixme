@@ -1,0 +1,11 @@
+{
+  "name": "pixme",
+  "displayName": "pixme",
+  "version": "0.1.0",
+  "description": "Turn a pixel-art avatar into an animated sprite: skills that drive the pixme engine to make, check and preview pixel animations.",
+  "author": { "name": "<owner>", "url": "https://github.com/<owner>" },
+  "homepage": "https://github.com/<owner>/pixme",
+  "repository": "https://github.com/<owner>/pixme",
+  "license": "MIT",
+  "keywords": ["pixel-art", "sprite", "animation", "avatar", "agent-skills"]
+}
