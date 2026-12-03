@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pixme sprite manifest",
+  "description": "sprite.json v1: one pixel-art sprite, its base picture and its rendered actions. Paths are relative to this file.",
+  "type": "object",
+  "required": ["version", "size", "base", "palette", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "size": {
+      "description": "[width, height] of the base and of every frame, in pixels.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "base": { "description": "The base picture (PNG, RGBA).", "type": "string", "minLength": 1 },
+    "palette": {
+      "description": "Allowed colours: \"auto\" (every colour in the base) or an explicit list.",
+      "oneOf": [
+        { "const": "auto" },
+        { "type": "array", "items": { "$ref": "#/$defs/color" } }
+      ]
+    },
+    "accents": {
+      "description": "Extra colours actions may use on top of the palette.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/color" }
+    },
+    "hints": {
+      "description": "Optional facts about the picture that action authors read. Free-form; the keys below are checked.",
+      "type": "object",
+      "properties": {
+        "visible": { "description": "The area a target shows; new pixels must stay inside it.", "$ref": "#/$defs/box" },
+        "eyes": { "type": "array", "items": { "$ref": "#/$defs/box" } },
+        "mouth": { "type": "array", "items": { "$ref": "#/$defs/box" } }
+      }
+    },
+    "actions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["loop", "frames"],
+        "additionalProperties": false,
+        "properties": {
+          "loop": { "type": "boolean" },
+          "notes": { "type": "string" },
+          "frames": {
+            "description": "[[file, ms], ...] in play order. Identical frames share one file.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "prefixItems": [{ "type": "string" }, { "type": "integer", "minimum": 1 }],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$" },
+    "box": {
+      "description": "[x, y, w, h] in pixels, x from the left, y from the top.",
+      "type": "array",
+      "prefixItems": [
+        { "type": "integer" },
+        { "type": "integer" },
+        { "type": "integer", "minimum": 1 },
+        { "type": "integer", "minimum": 1 }
+      ],
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}
