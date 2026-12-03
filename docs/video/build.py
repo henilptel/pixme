@@ -2,13 +2,15 @@
 
 Reads the test fixtures and examples/demo/sprite.json. Scene 5 renders the fixture blink (actions/blink.py) on the
 demo base and scene 6 shows its real `pixme check` results, so this needs the engine: run it with the repo venv,
-.venv/bin/python docs/video/build.py. Every image is embedded as a data URI, so the page works offline and its
-canvas may read the pixels. docs/video/record.mjs turns the page into pixme.mp4 and pixme.gif.
+.venv/bin/python docs/video/build.py. Every image and every font in fonts/ is embedded as a data URI, so the page works
+offline, its canvas may read the pixels, and every rebuild draws with the same type. docs/video/record.mjs turns the
+page into pixme.mp4 and pixme.gif.
 """
 
 import base64
 import hashlib
 import json
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -34,6 +36,8 @@ SNIPPET = [
     "    return a",
 ]
 
+FONT_TYPES = {".ttf": "font/ttf", ".woff2": "font/woff2"}
+
 images: dict[str, str] = {}
 
 
@@ -42,6 +46,19 @@ def add(path: Path) -> str:
     key = hashlib.md5(data).hexdigest()[:10]
     images.setdefault(key, "data:image/png;base64," + base64.b64encode(data).decode())
     return key
+
+
+def inline_fonts(page: str) -> str:
+    """Replace each font url (fonts/…) in the page CSS with the file as a data URI."""
+
+    def data_uri(m: re.Match) -> str:
+        f = HERE / m[1]
+        return f'url("data:{FONT_TYPES[f.suffix]};base64,{base64.b64encode(f.read_bytes()).decode()}")'
+
+    page, n = re.subn(r'url\("(fonts/[^"]+)"\)', data_uri, page)
+    fonts = [f for f in (HERE / "fonts").rglob("*") if f.suffix in FONT_TYPES]
+    assert n == len(fonts), "template.html should use every font in fonts/, each once"
+    return page
 
 
 def blink() -> tuple[dict, list[list[str]]]:
@@ -86,7 +103,7 @@ def main() -> None:
         "code": SNIPPET,
         "visible": sprite["hints"]["visible"],
     }
-    page = (HERE / "template.html").read_text()
+    page = inline_fonts((HERE / "template.html").read_text())
     assert "/*DATA*/null" in page
     out = HERE / "index.html"
     out.write_text(page.replace("/*DATA*/null", json.dumps(data, separators=(",", ":"), ensure_ascii=False)))

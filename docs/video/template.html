@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pixme video</title>
 <style>
+/* fonts/ holds the files (SIL OFL, see fonts/README.md); build.py inlines each font url below as a data URI */
+@font-face { font-family: "Jersey 10"; src: url("fonts/jersey10/Jersey10-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Sora"; font-weight: 600; src: url("fonts/sora/Sora-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 700; src: url("fonts/sora/Sora-Bold.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("fonts/jetbrainsmono/JetBrainsMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url("fonts/jetbrainsmono/JetBrainsMono-SemiBold.woff2") format("woff2"); }
 :root { --bg: #f4f3ef; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddcd6; --accent: #d97757; --stage: #0d0d10; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0a0a0c; --ink: #ececee; --muted: #93939b; --line: #2a2a2f; --accent: #e08a6c; } }
 :root[data-theme="dark"] { --bg: #0a0a0c; --ink: #ececee; --muted: #93939b; --line: #2a2a2f; --accent: #e08a6c; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 600 15px/1.5 Sora, sans-serif; }
 main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 48px; }
-h1 { font-size: 22px; margin: 0 0 14px; }
+h1 { font: 400 37.333px/1.2 "Jersey 10", sans-serif; margin: 0 0 14px; }   /* 2 px per Jersey 10 pixel */
 .stage { position: relative; aspect-ratio: 16 / 9; background: var(--stage); border-radius: 16px; overflow: hidden; }
 canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; }
 .controls { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
@@ -44,7 +50,8 @@ const W = 640, H = 360, N = 61;   // logical size. Sprites use whole multiples o
                                   // sharp at 1x (the GIF, 640 x 360) and 2x (the MP4, 1280 x 720).
 const Q = new URLSearchParams(location.search), RECORD = Q.has('record');
 const R = RECORD ? +(Q.get('scale') || 2) : Math.max(2, Math.round(devicePixelRatio || 1));
-const SANS = 'system-ui, -apple-system, "Helvetica Neue", sans-serif', MONO = 'Menlo, ui-monospace, monospace';
+const SANS = 'Sora, sans-serif', MONO = '"JetBrains Mono", monospace', PIXEL = '"Jersey 10", sans-serif';
+const JPX = 1400 / 75;   // Jersey 10 draws on a 75-unit grid in a 1400-unit em: at JPX px, 1 font pixel = 1 canvas unit
 const BG = '#0d0d10', PANEL = '#17171b', LINE = '#2a2a2f', INK = '#f2f2f4', SOFT = '#c8c8ce', MUTED = '#9a9aa3', ACCENT = '#e08a6c', GREEN = '#3fb950';
 const $ = id => document.getElementById(id);
 const cv = $('cv');
@@ -67,17 +74,41 @@ function spr(key, x, y, k = 4, crop = false) {
   g.save(); g.imageSmoothingEnabled = false; g.drawImage(I[key], cx, cy, cw, ch, Math.round(x), Math.round(y), cw * k, ch * k); g.restore();
 }
 function text(s, x, y, { size = 12, color = SOFT, align = 'left', font = MONO, weight = 600 } = {}) {
-  g.save(); g.fillStyle = color; g.font = `${weight} ${size}px ${font}`; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); g.restore();
+  g.save(); g.fillStyle = color; g.font = `${weight} ${size}px ${font}`; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(s, x, y);
+  const w = g.measureText(s).width; g.restore(); return w;
+}
+// Jersey 10 as a 1-bit bitmap, 1 canvas pixel per font pixel: drawn once at 8x, then sampled at each font pixel's
+// centre. Canvas text gives a pixel font grey, smoothed edges; this mask scales by whole units with none.
+const MASKS = new Map(), ASC = 15, DESC = 5;   // the font's ascent and descent in font pixels (1125 and 375 units)
+function pixMask(s, color) {
+  const key = `${color} ${s}`;
+  if (MASKS.has(key)) return MASKS.get(key);
+  const k = 8, big = document.createElement('canvas'), b = big.getContext('2d', { willReadFrequently: true }), font = `400 ${k * JPX}px ${PIXEL}`;
+  b.font = font;
+  const adv = Math.round(b.measureText(s).width / k), w = adv + 1, h = ASC + DESC;
+  big.width = w * k; big.height = h * k; b.font = font; b.fillText(s, 0, ASC * k);
+  const src = b.getImageData(0, 0, big.width, big.height).data, m = document.createElement('canvas');
+  m.width = w; m.height = h;
+  const x = m.getContext('2d'), out = x.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (src[((j * k + k / 2) * big.width + i * k + k / 2) * 4 + 3] >= 128) out.data.fill(255, (j * w + i) * 4, (j * w + i) * 4 + 4);
+  x.putImageData(out, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, w, h);
+  m.adv = adv; MASKS.set(key, m); return m;
+}
+// Jersey 10 at n canvas units per font pixel, its left edge and baseline on whole units; returns its width
+function pix(s, x, y, { n = 1, color = SOFT, align = 'left' } = {}) {
+  const m = pixMask(s, color), left = Math.round(x - m.adv * n * { left: 0, center: .5, right: 1 }[align]);
+  g.save(); g.imageSmoothingEnabled = false; g.drawImage(m, left, Math.round(y) - ASC * n, m.width * n, m.height * n); g.restore();
+  return m.adv * n;
 }
 // a speech bubble whose tail points at (ax, ay); the box sits up and to one side
 function bubble(s, ax, ay, side = 'right') {
-  g.save(); g.font = `700 15px ${SANS}`;
-  const w = Math.round(g.measureText(s).width) + 18, h = 28, bx = side === 'right' ? ax + 4 : ax - 4 - w, by = ay - 12 - h;
+  g.save();
+  const w = pixMask(s, '#141417').adv + 16, h = 22, bx = side === 'right' ? ax + 4 : ax - 4 - w, by = ay - 12 - h;
   g.fillStyle = INK; g.beginPath(); g.roundRect(bx, by, w, h, 7); g.fill();
   const tx = side === 'right' ? bx + 8 : bx + w - 8;
   g.beginPath(); g.moveTo(tx, by + h - 1); g.lineTo(tx + (side === 'right' ? 12 : -12), by + h - 1); g.lineTo(ax, ay); g.fill();
-  g.fillStyle = '#141417'; g.textBaseline = 'middle'; g.fillText(s, bx + 9, by + h / 2 + 1);
   g.restore();
+  pix(s, bx + 8, by + 15, { color: '#141417' });
 }
 const pop = (t, at, until = Infinity) => t < at || t > until ? 0 : Math.min(P(t, at, at + 120), P(t, until + 120, until));
 function diff(a, b) {
@@ -107,7 +138,7 @@ function grid(t, labels, appear = Infinity) {
     const x = x0 + (i % 6) * (size + gap), y = y0 + ((i / 6) | 0) * (size + 30);
     alpha(appear === Infinity ? 1 : P(t, i * 40, i * 40 + 160), () => {
       spr(frameAt(D.anim[a], t + PHASE[a]), x, y, k, true);
-      if (labels) text(NAMES[a] || a, x + size / 2, y + size + 16, { size: 11, color: MUTED, align: 'center' });
+      if (labels) pix(NAMES[a] || a, x + size / 2, y + size + 16, { color: MUTED, align: 'center' });
     });
   });
 }
@@ -159,10 +190,10 @@ const scenes = [
       if (y >= Y0 && y <= Y0 + S) { g.beginPath(); g.moveTo(X0, y); g.lineTo(X0 + S, y); g.stroke(); }
     }
     g.restore();
-    if (t >= 2200 && t < 3000) text('1 block = 1 pixel', X0 + S + 14, Y0 + 40, { color: ACCENT, size: 13 });
+    if (t >= 2200 && t < 3000) pix('1 block = 1 pixel', X0 + S + 14, Y0 + 40, { color: ACCENT });
   } },
   { name: 'Pixels', enter: 'match', dur: 4000, cap: [[300, () => `${(N * N).toLocaleString('en')} pixels.`]], draw(t) {
-    if (t >= 1800) { spr(D.k.native, X0, Y0); text(`${N} × ${N}`, X0 + S + 14, Y0 + S - 4, { color: MUTED }); return; }
+    if (t >= 1800) { spr(D.k.native, X0, Y0); pix(`${N} × ${N}`, X0 + S + 14, Y0 + S - 4, { color: MUTED }); return; }
     g.drawImage(I[D.k.orig], X0, Y0, S, S);
     const px = PX[D.k.native], c = S / N, lim = P(t, 200, 1800) * (2 * N + 2);
     for (let j = 0; j < N; j++) for (let i = 0; i < N && i + j <= lim; i++) {
@@ -215,13 +246,13 @@ const scenes = [
     const n = D.checks.length, y0 = 58, at = i => 300 + i * 300;
     D.checks.forEach(([name, msg], i) => {
       const y = y0 + i * 26, on = t >= at(i);
-      text(on ? '✓' : '·', 60, y, { size: 15, color: on ? GREEN : LINE, font: SANS, weight: 700 });
+      text(on ? '✓' : '·', 60, y, { size: 15, color: on ? GREEN : LINE });
       text(name, 82, y, { size: 14, color: on ? INK : '#55555c' });
       if (on) text(msg, 200, y, { size: 10, color: MUTED, weight: 400 });
     });
     const done = D.checks.filter((_, i) => t >= at(i)).length;
-    text(`${done} / ${n}`, 82, y0 + n * 26 + 22, { size: 26, color: done === n ? GREEN : MUTED, font: SANS, weight: 750 });
-    text('pixme check', 82 + 92, y0 + n * 26 + 18, { size: 11, color: MUTED, weight: 400 });
+    const w = text(`${done} / ${n}`, 82, y0 + n * 26 + 22, { size: 26, color: done === n ? GREEN : MUTED, font: SANS, weight: 700 });
+    text('pixme check', 82 + Math.max(w, 76) + 14, y0 + n * 26 + 18, { size: 11, color: MUTED, weight: 400 });
   } },
   { name: 'Few pixels change', enter: 'zoom', dur: 4000, cap: [[200, () => `A blink changes ${diff(D.k.base, closedKey()).length} pixels.`], [2000, 'The head moves. The body stays.']], draw(t) {
     const c = S / N;
@@ -238,7 +269,7 @@ const scenes = [
     g.drawImage(I[D.k.base], 0, 0, N, hr, X0, Y0 - gap, S, hr * c);
     g.drawImage(I[D.k.base], 0, hr, N, N - hr, X0, Y0 + hr * c, S, (N - hr) * c);
     g.restore();
-    if (gap >= 8) { text('head', X0 - 16, Y0 + 80 - gap, { color: ACCENT, align: 'right', size: 13 }); text('body', X0 - 16, Y0 + hr * c + 40, { color: MUTED, align: 'right', size: 13 }); }
+    if (gap >= 8) { pix('head', X0 - 16, Y0 + 80 - gap, { color: ACCENT, align: 'right' }); pix('body', X0 - 16, Y0 + hr * c + 40, { color: MUTED, align: 'right' }); }
   } },
   { name: 'Timing', enter: 'fade', dur: 4000, cap: [[200, 'Every frame has its own time.']], draw(t) {
     const a = D.anim.idle, tot = total(a), tx = 40, tw = W - 80, ty = 226, th = 22, at = t % tot;
@@ -247,11 +278,11 @@ const scenes = [
     for (const [, ms] of a.frames) {
       const w = tw * ms / tot;
       rect(Math.round(x) + 1, ty, Math.round(x + w) - Math.round(x) - 2, th, ms < 300 ? ACCENT : '#2c2c31');
-      if (w > 44) text(`${ms} ms`, x + w / 2, ty + 15, { size: 10, color: SOFT, align: 'center' });
+      if (w > 44) text(`${ms} ms`, x + w / 2, ty + 15, { size: 10, color: SOFT, align: 'center', font: SANS });
       x += w;
     }
     rect(Math.round(tx + tw * at / tot) - 1, ty - 6, 2, th + 12, INK);
-    text(`idle · ${a.frames.length} frames · ${(tot / 1000).toFixed(1)} s`, W / 2, ty + th + 22, { size: 11, color: MUTED, align: 'center', weight: 400 });
+    text(`idle · ${a.frames.length} frames · ${(tot / 1000).toFixed(1)} s`, W / 2, ty + th + 22, { size: 11, color: MUTED, align: 'center', font: SANS });
   } },
   { name: 'Many moves', enter: 'fade', dur: 6000, cap: [[300, 'One picture. Many moves.']], draw(t) { grid(t, true, 0); } },
   { name: 'Everywhere', enter: 'slide', dur: 5000, cap: [[400, 'Use it anywhere.']], draw(t) {
@@ -264,7 +295,7 @@ const scenes = [
       }],
       ['Slack', (x, y) => {
         rect(x + 10, y + 12, 22, 22, '#3a3a40');
-        rect(x + 40, y + 14, 46, 6, MUTED); text('shipped it', x + 40, y + 34, { size: 11, color: INK, font: SANS, weight: 500 });
+        rect(x + 40, y + 14, 46, 6, MUTED); text('shipped it', x + 40, y + 34, { size: 11, color: INK, font: SANS });
         spr(frameAt(D.anim.celebrate, t + 300), x + 40, y + 48, 1, true);
       }],
       ['Discord', (x, y) => {
@@ -295,14 +326,14 @@ const scenes = [
       const x = x0 + (i % 3) * (cw + gap), y = 20 + ((i / 3) | 0) * (ch + 30);
       alpha(P(t, i * 120, i * 120 + 200), () => {
         rect(x, y, cw, ch, PANEL); fn(x, y);
-        text(name, x + cw / 2, y + ch + 17, { size: 12, color: MUTED, align: 'center' });
+        text(name, x + cw / 2, y + ch + 17, { size: 12, color: MUTED, align: 'center', font: SANS });
       });
     });
   } },
   { name: 'End card', enter: 'fade', dur: 3000, cap: [], draw(t) {
     const sx = 150, sy = 104;
     spr(t < 800 ? D.k.base : frameAt(D.anim.camera, t - 800, 1e9), sx, sy, 2);
-    text('pixme', 310, 160, { size: 56, color: INK, font: SANS, weight: 800 });
+    pix('pixme', 310, 160, { n: 4, color: INK });
     rect(310, 180, 222, 32, PANEL);
     text('/plugin install pixme', 322, 201, { size: 15, color: INK });
     alpha(pop(t, 500), () => bubble('your turn', sx + 34, sy + 30, 'left'));
@@ -334,7 +365,7 @@ function caption(s, t) {
   if (k < 0 || !s.cap[k][1]) return;
   const at = s.cap[k][0], end = k + 1 < s.cap.length ? s.cap[k + 1][0] : s.dur, p = P(t, at, at + 250);
   const str = typeof s.cap[k][1] === 'function' ? s.cap[k][1]() : s.cap[k][1];
-  alpha(Math.min(p, P(t, end, end - 200)), () => text(str, W / 2, 330 + Math.round(6 * (1 - ease(p))), { size: 26, color: INK, align: 'center', font: SANS, weight: 750 }));
+  alpha(Math.min(p, P(t, end, end - 200)), () => text(str, W / 2, 330 + Math.round(6 * (1 - ease(p))), { size: 26, color: INK, align: 'center', font: SANS, weight: 700 }));
 }
 function sceneAt(T) { let i = 0; while (i + 1 < scenes.length && T >= scenes[i + 1].start - scenes[i + 1].tr) i++; return i; }
 function renderAt(T) {
@@ -371,7 +402,12 @@ addEventListener('keydown', e => {
 // ---------- load ----------
 // Record mode: ?record=1&scale=2&fps=30&start=0&end=55 (seconds). window.rec.step() draws the next frame and returns
 // false after the end; nothing runs on real timers.
-window.ready = Promise.all(Object.entries(D.img).map(([k, src]) => new Promise(res => { const im = new Image(); im.onload = () => { I[k] = im; res(); }; im.src = src; }))).then(() => {
+const FACES = [`16px ${PIXEL}`, `600 16px ${SANS}`, `700 16px ${SANS}`, `400 16px ${MONO}`, `600 16px ${MONO}`];
+const fonts = Promise.all(FACES.map(f => document.fonts.load(f))).then(r => {
+  const missing = FACES.filter((f, i) => !r[i].length);
+  if (missing.length) throw new Error(`fonts did not load: ${missing.join(', ')}`);
+});
+window.ready = Promise.all([fonts, ...Object.entries(D.img).map(([k, src]) => new Promise(res => { const im = new Image(); im.onload = () => { I[k] = im; res(); }; im.src = src; }))]).then(() => {
   const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true });
   for (const [k, im] of Object.entries(I)) { if (im.width !== N) continue; x.clearRect(0, 0, N, N); x.drawImage(im, 0, 0); PX[k] = x.getImageData(0, 0, N, N).data; }
   flood();

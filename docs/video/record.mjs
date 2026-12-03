@@ -18,6 +18,7 @@ const FRAMES = arg('--frames', join(tmpdir(), 'pixme-video-frames'));
 const ONLY = arg('--only', '');
 const PORT = 9300 + Math.floor(Math.random() * 500);
 // The README GIF: [scene, from s, to s] in each scene's own time; hard cuts between them.
+const GIF_FPS = 30;
 const GIF_CUT = [[0, 0, 2], [3, 0, 2.2], [5, 0, 4], [9, 0, 1.8], [11, 0, 2]];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -91,13 +92,13 @@ try {
   }
   if (ONLY !== 'mp4') {
     const dir = join(FRAMES, 'gif'); mkdirSync(dir, { recursive: true });
-    const { scenes } = await record(cdp, { scale: 1, fps: 20, end: 0, dir });   // end 0: only read the scene times
+    const { scenes } = await record(cdp, { scale: 1, fps: GIF_FPS, end: 0, dir });   // end 0: only read the scene times
     let n = 0;
-    for (const [i, a, b] of GIF_CUT) n += (await record(cdp, { scale: 1, fps: 20, start: scenes[i].start / 1000 + a, end: scenes[i].start / 1000 + b, dir, first: n })).frames;
+    for (const [i, a, b] of GIF_CUT) n += (await record(cdp, { scale: 1, fps: GIF_FPS, start: scenes[i].start / 1000 + a, end: scenes[i].start / 1000 + b, dir, first: n })).frames;
     const out = join(HERE, 'pixme.gif');
-    ffmpeg('-framerate', '20', '-i', join(dir, '%05d.png'), '-vf',
+    ffmpeg('-framerate', String(GIF_FPS), '-i', join(dir, '%05d.png'), '-vf',
       'split[a][b];[a]palettegen=stats_mode=full:reserve_transparent=0[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', out);
-    console.log(`${out}: ${n} frames, ${(n / 20).toFixed(1)} s, ${size(out)}`);
+    console.log(`${out}: ${n} frames, ${(n / GIF_FPS).toFixed(1)} s, ${size(out)}`);
   }
   cdp.close();
 } finally {
