@@ -11,8 +11,9 @@ Every animation is drawn on this base, so get it right before you animate.
 
 If the picture is a photo or smooth art, not pixel art (no even square blocks, hundreds of colours), do not run
 `pixme init` on it: pixme keeps pixels, it does not draw them. Tell the user, and offer the three ways in
-[docs/pixel-avatar.md](https://github.com/henilptel/pixme/blob/main/docs/pixel-avatar.md): draw it by hand, convert
-it with a pixelate tool and clean it up, or use an image model and then check the grid.
+[docs/pixel-avatar.md](https://github.com/henilptel/pixme/blob/main/docs/pixel-avatar.md): the easiest is an image
+model with the ready prompt there (then check the grid); the others are drawing it by hand, or a pixelate tool plus
+cleanup.
 
 ## Run pixme
 

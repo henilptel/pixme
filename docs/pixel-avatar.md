@@ -11,10 +11,36 @@ pixel art itself. Make the pixel avatar first with one of the options below, the
 - **A small native size:** about 40 to 80 pixels wide works best for animation.
 - **A picture you have the right to use.** Use your own photo or art, or a picture whose owner agrees.
 
-## Option 1: draw it by hand (best result)
+## Option 1: ask an image model (easiest)
 
-Put your photo on a layer under the canvas, trace the main shapes, then clean up by eye. This gives the clearest
-face and the easiest animation later.
+Use any image model that takes a photo: ChatGPT image generation, Google Gemini, Adobe Firefly, or pixel-art
+services such as PixelLab and Retro Diffusion. Give it a clear, well-lit, front-facing photo of your face (a flat,
+evenly lit photo turns into a beige blob), then paste this prompt:
+
+```text
+Turn the person in this photo into a pixel art avatar.
+
+- Head and shoulders, facing the front, centred.
+- Keep the likeness: the same face shape, hair, skin tone, eyes and glasses.
+- Real pixel art on a 64 x 64 grid: every pixel a hard square block, no anti-aliasing,
+  no blur, no gradients, no dithering.
+- 16 to 24 colours in total, a 1-pixel dark outline around the figure.
+- One flat, solid background colour that is not used anywhere in the figure.
+- No text, no frame, no shadow on the background.
+```
+
+Then check two things:
+
+- **The grid.** Models often draw uneven "fake" pixels, and some ignore the grid size. Zoom in: the blocks must be
+  even squares with no soft halos. If they are not, ask again ("make every pixel an even hard square on a 64 x 64
+  grid"), fix it in an editor below, or pass `--cell` to `pixme init` with the real block size.
+- **The likeness and the rights.** The model changes details on every run; generate a few and keep the one that
+  looks most like you. Read the tool's terms for what you may do with the result.
+
+## Option 2: draw it by hand (best result)
+
+Put your photo on a layer under the canvas, trace the main shapes, then clean up by eye. This takes longer, but it
+gives the clearest face and the easiest animation later. It is also the best way to clean up a result from option 1.
 
 | Editor | Cost | Notes |
 | --- | --- | --- |
@@ -26,30 +52,15 @@ face and the easiest animation later.
 Tips: start on a 48 × 48 or 64 × 64 canvas, keep to about 16 to 32 colours (palettes on
 [Lospec](https://lospec.com/palette-list)), and draw the eyes and the mouth with care; they carry the expression.
 
-## Option 2: convert a photo, then clean up
+## Option 3: convert a photo with a pixelate tool, then clean up
 
-These tools pixelate a photo automatically. Faces usually come out muddy, so treat the result as a first draft and
-fix the eyes, mouth and outline by hand in one of the editors above.
+These tools pixelate a photo with fixed rules, with no AI. Faces usually come out muddy, so treat the result as a
+first draft and fix the eyes, mouth and outline by hand.
 
 | Tool | Kind | Notes |
 | --- | --- | --- |
 | [Pyxelate](https://github.com/sedthh/pyxelate) | Python, MIT | Picks pixel colours from edge directions and builds a small palette; slow on big images |
 | [Pixel It](https://github.com/giventofly/pixelit) | JavaScript, MIT | Runs in the browser; has an online demo |
-
-## Option 3: an AI image model, then check the grid
-
-Image models can redraw a photo as pixel art: for example ChatGPT image generation, Google Gemini, Adobe Firefly,
-or pixel-art services such as PixelLab and Retro Diffusion. A prompt that works well:
-
-> A 16-bit pixel art portrait of the person in this photo, head and shoulders, facing the front. Keep the face,
-> hair and glasses the same. Flat pixel blocks, a limited colour palette, dark outline, plain background.
-
-Then check two things before `pixme init`:
-
-- **The grid.** Models often draw "fake" pixels of uneven size. Zoom in: if the blocks are not even, fix them in an
-  editor, or pass `--cell` to `pixme init` with the real block size.
-- **The likeness and the rights.** The model changes details on every run; pick the version that looks like you.
-  Read the tool's terms for what you may do with the result.
 
 ## Then
 
