@@ -1,0 +1,2 @@
+# One style for the whole repo: the engine settings (line length 140, Python 3.11).
+extend = "packages/pixme/pyproject.toml"

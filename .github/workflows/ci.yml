@@ -19,6 +19,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e "packages/pixme[dev]"
-      - run: ruff check packages
-      - run: ruff format --check packages
+      - run: ruff check .
+      - run: ruff format --check .
       - run: pytest packages/pixme -q

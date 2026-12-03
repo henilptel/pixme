@@ -7,9 +7,10 @@ It may import only `pixme.sdk` and `math`, `itertools`, `functools`, `collection
 ```python
 from pixme.sdk import Action
 
+
 def build(s):
-    a = Action("blink")            # the name must match the file name
-    a.hold(s.base, 120)            # frame, ms
+    a = Action("blink")  # the name must match the file name
+    a.hold(s.base, 120)  # frame, ms
     ...
     return a
 ```
@@ -76,7 +77,7 @@ Mutating methods change the frame in place and return it, so calls chain.
 
 ```python
 x, y, w, h = s.hints["eyes"][0]
-skin = s.color(x + w // 2, y + h + 1)                         # the cheek just below the eye
+skin = s.color(x + w // 2, y + h + 1)  # the cheek just below the eye
 half = s.base.copy().paste(s.base, (x, y, w, 1), dy=1).fill((x, y, w, 1), skin)
 closed = s.base.copy().fill((x, y, w, h), skin).paste(s.base, (x, y, w, 1), dy=h - 2)
 ```
@@ -86,11 +87,12 @@ closed = s.base.copy().fill((x, y, w, h), skin).paste(s.base, (x, y, w, 1), dy=h
 ```python
 from pixme.sdk import Action, Frame, lag
 
+
 def build(s):
     head, body = s.base.split(s.hints["head"])
     nx, ny, nw, nh = s.hints["neck"]
-    body.backfill((nx, ny, nw, nh), ny + nh)        # skin behind the chin
-    _, face = head.split(s.rows(0, 16))              # the head without its crown (pick the row from the sprite)
+    body.backfill((nx, ny, nw, nh), ny + nh)  # skin behind the chin
+    _, face = head.split(s.rows(0, 16))  # the head without its crown (pick the row from the sprite)
     offsets = [(0, 0), (0, -1), (0, 1), (0, 1), (0, 0), (0, 0)]
     a = Action("nod")
     for (dx, dy), (hx, hy), ms in zip(offsets, lag(offsets), [100, 80, 90, 160, 90, 200]):
@@ -103,6 +105,6 @@ def build(s):
 
 ```python
 Z = ["###", "..#", ".#.", "#..", "###"]
-ink = s.accents[0] if s.accents else min(s.palette, key=sum)   # the accent, or the darkest sprite colour
-f = s.base.copy().stamp(48, 4, Z, {"#": ink})                  # place it inside hints.visible
+ink = s.accents[0] if s.accents else min(s.palette, key=sum)  # the accent, or the darkest sprite colour
+f = s.base.copy().stamp(48, 4, Z, {"#": ink})  # place it inside hints.visible
 ```
