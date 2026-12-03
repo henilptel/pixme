@@ -1,0 +1,72 @@
+import json
+from pathlib import Path
+
+from PIL import Image
+
+from pixme import manifest
+from pixme.cli import main
+from pixme.grid import detect_grid, picture_to_base
+from pixme.sdk import Frame
+
+FIX = Path(__file__).parent / "fixtures"
+PICTURE = FIX / "original-github-avatar.png"
+
+
+def _inv_mac_gamma(c):
+    # The reference PNGs came out of macOS with a ~1.8 -> 2.2 gamma conversion; pixme copies raw bytes.
+    # Undo that conversion before comparing colours.
+    return tuple(round(255 * (v / 255) ** (2.2 / 1.8)) for v in c[:3])
+
+
+def _compare(f, ref):
+    assert (f.width, f.height) == (ref.width, ref.height) == (61, 61)
+    mask = sum((f[x, y][3] > 0) != (ref[x, y][3] > 0) for y in range(61) for x in range(61))
+    off = [
+        (x, y)
+        for y in range(61)
+        for x in range(61)
+        if f[x, y][3] and ref[x, y][3] and max(abs(a - b) for a, b in zip(f[x, y][:3], _inv_mac_gamma(ref[x, y]), strict=True)) > 16
+    ]
+    return mask, off
+
+
+def test_init_given_grid_matches_reference():
+    f, used = picture_to_base(PICTURE, cell=7.5, offset=(2, 0.5))  # the grid tools/remake.swift measured
+    mask, off = _compare(f, Frame.open(FIX / "me-native-transparent.png"))
+    print(f"given grid {used}: transparency differs at {mask} px, colour off by >16 at {len(off)} px {off}")
+    assert mask == 0
+    assert len(off) <= 10  # median of the cell's middle vs. Swift's single centre pixel
+
+
+def test_init_with_background_reference_has_same_colours():
+    ref = Frame.open(FIX / "me-native.png")  # the version with the plum background
+    f, _ = picture_to_base(PICTURE, cell=7.5, offset=(2, 0.5))
+    opaque = [(x, y) for y in range(61) for x in range(61) if f[x, y][3]]
+    off = [p for p in opaque if max(abs(a - b) for a, b in zip(f[p][:3], _inv_mac_gamma(ref[p]), strict=True)) > 16]
+    assert len(off) <= 10
+
+
+def test_detect_grid_on_demo():
+    with Image.open(PICTURE) as im:
+        cell, ox, oy = detect_grid(im)
+    assert abs(cell - 7.5) < 0.02
+    assert abs(ox - 2) < 0.5 and abs(oy - 0.5) < 0.5
+    f, _ = picture_to_base(PICTURE)
+    mask, off = _compare(f, Frame.open(FIX / "me-native-transparent.png"))
+    print(f"detected grid ({cell}, {ox}, {oy}): transparency differs at {mask} px, colour off at {len(off)} px")
+    assert mask == 0 and len(off) <= 10
+
+
+def test_raise_matches_demo_base():
+    f, _ = picture_to_base(PICTURE, raise_by=3)
+    ref = Frame.open(FIX / "me-raised.png")
+    assert all((f[x, y][3] > 0) == (ref[x, y][3] > 0) for y in range(61) for x in range(61))
+
+
+def test_cli_init_writes_base_and_manifest(tmp_path, capsys):
+    assert main(["init", str(PICTURE), "--cell", "7.5", "--offset", "2,0.5", "--out", str(tmp_path)]) == 0
+    assert "cell 7.5" in capsys.readouterr().out
+    assert Frame.open(tmp_path / "base.png").width == 61
+    m = json.loads((tmp_path / "sprite.json").read_text())
+    assert manifest.validate(m) == [] and m["size"] == [61, 61] and m["actions"] == {}
+    assert main(["init", str(PICTURE), "--out", str(tmp_path)]) == 1  # refuses to overwrite without --force

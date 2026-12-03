@@ -1,0 +1,156 @@
+"""Picture -> native pixel grid: find the cell size, take one colour per cell, merge near colours,
+clear the background from the edges, optionally raise the sprite."""
+
+from __future__ import annotations
+
+import cmath
+import math
+from statistics import median
+
+from PIL import Image
+
+from .sdk import Frame
+
+RGB = tuple[int, int, int]
+
+
+def _dist(a: RGB, b: RGB) -> int:
+    return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
+
+
+def _edge_profiles(im: Image.Image) -> tuple[list[float], list[float]]:
+    """Colour change between neighbouring columns (and rows), summed: index x = the edge left of column x."""
+    w, h = im.size
+    px = im.load()
+    cols, rows = [0.0] * w, [0.0] * h
+    for y in range(h):
+        for x in range(w):
+            p = px[x, y]
+            if x:
+                cols[x] += _dist(p, px[x - 1, y])
+            if y:
+                rows[y] += _dist(p, px[x, y - 1])
+    return cols, rows
+
+
+def _coherence(profile: list[float], period: float) -> tuple[float, float]:
+    """How strongly the edges line up on a grid of this period (0..1), and that grid's offset."""
+    total = sum(profile)
+    if not total:
+        return 0.0, 0.0
+    k = 2j * math.pi / period
+    z = sum(w * cmath.exp(k * x) for x, w in enumerate(profile) if w)
+    return abs(z) / total, (cmath.phase(z) / (2 * math.pi) * period) % period
+
+
+def detect_grid(im: Image.Image, min_cell: float = 2.0) -> tuple[float, float, float]:
+    """(cell, offset_x, offset_y) of an upscaled pixel-art picture, from the periodicity of its colour edges.
+
+    The edges of an upscaled sprite sit on a regular grid; the period whose phases agree best wins.
+    Multiples of the true period score low (their phases cancel), so the best score is the cell size.
+    """
+    # ponytail: pure-Python scan, about a second for 460 px; numpy FFT if pictures get big.
+    im = im.convert("RGB")
+    cols, rows = _edge_profiles(im)
+    n = max(len(cols), len(rows))
+    both = [(cols[i] if i < len(cols) else 0) + (rows[i] if i < len(rows) else 0) for i in range(n)]
+    max_cell = min(im.size) / 8  # at least 8 cells per side
+    best, cell = -1.0, min_cell
+    p = min_cell
+    while p <= max_cell:  # coarse pass
+        r, _ = _coherence(both, p)
+        if r > best:
+            best, cell = r, p
+        p += 0.05
+    lo = cell - 0.05
+    for i in range(11):  # fine pass, 0.01 steps
+        p = round(lo + i * 0.01, 2)
+        r, _ = _coherence(both, p)
+        if r > best:
+            best, cell = r, p
+    cell = round(cell, 2)
+    return cell, round(_coherence(cols, cell)[1], 2), round(_coherence(rows, cell)[1], 2)
+
+
+def to_grid(im: Image.Image, cell: float, offset_x: float, offset_y: float) -> list[list[RGB]]:
+    """One colour per cell: the per-channel median of the cell's middle half (edges blur, the middle does not)."""
+    im = im.convert("RGB")
+    w, h = im.size
+    px = im.load()
+    nx, ny = int((w - offset_x) / cell), int((h - offset_y) / cell)
+    half = max(cell / 4, 0.5)
+    grid = []
+    for j in range(ny):
+        row = []
+        cy = offset_y + (j + 0.5) * cell
+        for i in range(nx):
+            cx = offset_x + (i + 0.5) * cell
+            xs = range(max(int(cx - half + 0.5), 0), min(int(cx + half + 0.5), w)) or [min(int(cx), w - 1)]
+            ys = range(max(int(cy - half + 0.5), 0), min(int(cy + half + 0.5), h)) or [min(int(cy), h - 1)]
+            ps = [px[x, y] for y in ys for x in xs]
+            row.append(tuple(int(median(p[c] for p in ps)) for c in range(3)))
+        grid.append(row)
+    return grid
+
+
+def merge_colors(grid: list[list[RGB]], threshold: int = 16) -> list[list[RGB]]:
+    """Snap near colours together (keeps the artist's flat colours, drops noise). First seen wins."""
+    palette: list[RGB] = []
+    for row in grid:
+        for p in row:
+            if not any(_dist(q, p) < threshold for q in palette):
+                palette.append(p)
+    return [[min(palette, key=lambda q: _dist(q, p)) for p in row] for row in grid]
+
+
+def clear_background(grid: list[list[RGB]], tolerance: int = 40) -> Frame:
+    """An RGBA frame: cells connected to the edges and close to the corner colour become CLEAR."""
+    ny, nx = len(grid), len(grid[0])
+    bg = grid[0][0]
+    clear = [[False] * nx for _ in range(ny)]
+    stack = [(i, 0) for i in range(nx)] + [(i, ny - 1) for i in range(nx)]
+    stack += [(0, j) for j in range(ny)] + [(nx - 1, j) for j in range(ny)]
+    while stack:
+        i, j = stack.pop()
+        if 0 <= i < nx and 0 <= j < ny and not clear[j][i] and _dist(grid[j][i], bg) <= tolerance:
+            clear[j][i] = True
+            stack += [(i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)]
+    f = Frame(nx, ny)
+    for j in range(ny):
+        for i in range(nx):
+            if not clear[j][i]:
+                f[i, j] = (*grid[j][i], 255)
+    return f
+
+
+def raise_rows(f: Frame, n: int) -> Frame:
+    """Move the sprite up n rows; the bottom row repeats into the gap."""
+    out = Frame(f.width, f.height)
+    for y in range(f.height):
+        for x in range(f.width):
+            out[x, y] = f[x, min(y + n, f.height - 1)]
+    return out
+
+
+def picture_to_base(
+    path,
+    cell: float | None = None,
+    offset: tuple[float, float] | None = None,
+    merge: int = 16,
+    bg_tolerance: int = 40,
+    raise_by: int = 0,
+) -> tuple[Frame, tuple[float, float, float]]:
+    """The whole init pipeline. Returns (base frame, (cell, offset_x, offset_y) used)."""
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        if cell is None:
+            cell, ox, oy = detect_grid(im)
+            if offset is not None:
+                ox, oy = offset
+        else:
+            ox, oy = offset if offset is not None else (0.0, 0.0)
+        grid = to_grid(im, cell, ox, oy)
+    f = clear_background(merge_colors(grid, merge), bg_tolerance)
+    if raise_by:
+        f = raise_rows(f, raise_by)
+    return f, (cell, ox, oy)
