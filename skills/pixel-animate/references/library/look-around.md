@@ -1,6 +1,6 @@
 # look-around
 
-**Intent:** curious or waiting: the eyes look left, then right, then back. **Type:** loop, 4-6 s.
+**Intent:** curious or waiting: the eyes look left, then right, then back. **Type:** loop, about 3.3 s.
 
 ## Key poses
 1. Base, eyes centre (hold).

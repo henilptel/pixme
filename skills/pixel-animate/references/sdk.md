@@ -77,11 +77,25 @@ Mutating methods change the frame in place and return it, so calls chain.
 
 ### Close an eye (from `hints.eyes`)
 
+Look at the eye in `pixme map` first. When the top row of the eye box is a lash line (one dark colour across
+the eye), move that line down:
+
 ```python
 x, y, w, h = s.hints["eyes"][0]
 skin = s.color(x + w // 2, y + h + 1)  # the cheek just below the eye
 half = s.base.copy().paste(s.base, (x, y, w, 1), dy=1).fill((x, y, w, 1), skin)
 closed = s.base.copy().fill((x, y, w, h), skin).paste(s.base, (x, y, w, 1), dy=h - 2)
+```
+
+When the eye has no lash line (the top row is the pupil, the iris or the white), close it to one line in the
+darkest colour of the eye. The half frame keeps the lower half of the eye, so it differs from the closed one:
+
+```python
+x, y, w, h = s.hints["eyes"][0]
+skin = s.color(x + w // 2, y + h + 1)  # the cheek just below the eye
+dark = min((s.base[i, j] for j in range(y, y + h) for i in range(x, x + w) if s.base[i, j][3]), key=sum)
+half = s.base.copy().fill((x, y, w, h // 2), skin)  # the lid covers the top half
+closed = s.base.copy().fill((x, y, w, h), skin).line(x, y + h - 1, x + w - 1, y + h - 1, dark)
 ```
 
 ### Close both eyes with one template
