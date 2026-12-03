@@ -1,4 +1,9 @@
-<h1 align="center">pixme</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/title-dark.png">
+    <img src="docs/readme/title-light.png" alt="pixme" width="148" height="48">
+  </picture>
+</h1>
 
 <p align="center">Turn a pixel-art avatar into a full set of animations, drawn by your coding agent.</p>
 
