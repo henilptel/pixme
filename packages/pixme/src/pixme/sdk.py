@@ -1,0 +1,341 @@
+"""The API that action generators use.
+
+An action is a short Python file in ``actions/<name>.py`` with a ``build(s)`` function.
+``s`` is a :class:`Sprite` (the base picture plus what the manifest says about it);
+``build`` returns an :class:`Action` (a list of frames, each held for some ms).
+
+    from pixme.sdk import Action
+
+    def build(s):
+        a = Action("blink", loop=False)
+        a.hold(s.base, 120)
+        f = s.base.copy().fill((19, 24, 10, 3), s.color(25, 29))
+        a.hold(f, 90)
+        a.hold(s.base, 200)
+        return a
+
+Rules the engine relies on:
+- Pixels are exact RGBA tuples. Nothing here converts colours.
+- Coordinates are whole pixels, x from the left, y from the top. A box is (x, y, w, h).
+- Writing a pixel outside the canvas raises :class:`OutsideCanvas`. Moving a whole layer
+  (:meth:`Frame.shift`) clips at the canvas edge instead, like a camera.
+- Layers are composited without blending: a pixel with alpha > 0 replaces what is under it.
+"""
+
+from __future__ import annotations
+
+import io
+import math
+import random as _random
+
+Color = tuple[int, int, int, int]
+Box = tuple[int, int, int, int]
+
+CLEAR: Color = (0, 0, 0, 0)
+
+__all__ = [
+    "CLEAR",
+    "Action",
+    "Frame",
+    "OutsideCanvas",
+    "Sprite",
+    "ease_in",
+    "ease_in_out",
+    "ease_out",
+    "hexstr",
+    "lag",
+    "linear",
+    "rgba",
+    "tween",
+]
+
+
+class OutsideCanvas(IndexError):
+    """A pixel was written outside the canvas."""
+
+
+def rgba(value: str | tuple) -> Color:
+    """'#RRGGBB' or '#RRGGBBAA' (or a 3/4-tuple) -> an (r, g, b, a) tuple."""
+    if isinstance(value, tuple):
+        return value if len(value) == 4 else (*value, 255)
+    h = value.lstrip("#")
+    if len(h) not in (6, 8):
+        raise ValueError(f"not a colour: {value!r}")
+    c = tuple(int(h[i : i + 2], 16) for i in range(0, len(h), 2))
+    return c if len(c) == 4 else (*c, 255)
+
+
+def hexstr(c: Color) -> str:
+    """(r, g, b, a) -> '#RRGGBB' (or '#RRGGBBAA' when not fully opaque)."""
+    s = "#{:02X}{:02X}{:02X}".format(*c[:3])
+    return s if c[3] == 255 else s + f"{c[3]:02X}"
+
+
+class Frame:
+    """A width x height RGBA picture. Mutating methods change it in place and return it."""
+
+    def __init__(self, width: int, height: int, data: bytes | None = None):
+        self.width, self.height = width, height
+        self._px = bytearray(data) if data is not None else bytearray(width * height * 4)
+        if len(self._px) != width * height * 4:
+            raise ValueError("data does not match the size")
+
+    # ---- files (used by the engine; actions get their base from the Sprite) ----
+    @classmethod
+    def open(cls, path) -> Frame:
+        """Load a PNG as exact RGBA bytes (no colour management). Pixels with alpha 0 become CLEAR."""
+        from PIL import Image
+
+        with Image.open(path) as im:
+            im = im.convert("RGBA")
+            f = cls(im.width, im.height, im.tobytes())
+        for i in range(3, len(f._px), 4):
+            if f._px[i] == 0:
+                f._px[i - 3 : i] = b"\0\0\0"
+        return f
+
+    def png(self) -> bytes:
+        """The frame as PNG bytes (same pixels -> same bytes)."""
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.frombytes("RGBA", (self.width, self.height), bytes(self._px)).save(buf, "PNG")
+        return buf.getvalue()
+
+    def tobytes(self) -> bytes:
+        return bytes(self._px)
+
+    # ---- pixels ----
+    def __getitem__(self, xy) -> Color:
+        """f[x, y] -> colour. Outside the canvas reads CLEAR, so neighbour reads need no bounds checks."""
+        x, y = xy
+        if 0 <= x < self.width and 0 <= y < self.height:
+            i = (y * self.width + x) * 4
+            return tuple(self._px[i : i + 4])
+        return CLEAR
+
+    def __setitem__(self, xy, color) -> None:
+        """f[x, y] = colour. Raises OutsideCanvas outside the canvas."""
+        x, y = xy
+        if not (0 <= x < self.width and 0 <= y < self.height):
+            raise OutsideCanvas(f"pixel ({x}, {y}) is outside the {self.width}x{self.height} canvas")
+        i = (y * self.width + x) * 4
+        self._px[i : i + 4] = bytes(rgba(color))
+
+    def __eq__(self, other) -> bool:
+        return isinstance(other, Frame) and (self.width, self.height, self._px) == (other.width, other.height, other._px)
+
+    def __hash__(self) -> int:
+        return hash((self.width, self.height, bytes(self._px)))
+
+    def copy(self) -> Frame:
+        return Frame(self.width, self.height, self._px)
+
+    def colors(self) -> set[Color]:
+        """Every colour with alpha > 0 in the frame."""
+        return {c for c in self._iter_colors() if c[3]}
+
+    def _iter_colors(self):
+        p = self._px
+        for i in range(0, len(p), 4):
+            yield (p[i], p[i + 1], p[i + 2], p[i + 3])
+
+    # ---- drawing ----
+    def fill(self, box: Box, color) -> Frame:
+        """Fill the box (x, y, w, h) with one colour."""
+        x0, y0, w, h = box
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                self[x, y] = color
+        return self
+
+    def line(self, x0: int, y0: int, x1: int, y1: int, color) -> Frame:
+        """A 1 px line from (x0, y0) to (x1, y1), both ends included (Bresenham)."""
+        dx, dy = abs(x1 - x0), -abs(y1 - y0)
+        sx, sy = (1 if x1 > x0 else -1), (1 if y1 > y0 else -1)
+        err = dx + dy
+        while True:
+            self[x0, y0] = color
+            if (x0, y0) == (x1, y1):
+                return self
+            e2 = 2 * err
+            if e2 >= dy:
+                err, x0 = err + dy, x0 + sx
+            if e2 <= dx:
+                err, y0 = err + dx, y0 + sy
+
+    def stamp(self, x: int, y: int, art: list[str], colors: dict) -> Frame:
+        """Draw ASCII art with its top-left at (x, y). Characters not in ``colors`` (e.g. '.') are skipped.
+
+        f.stamp(48, 4, ["###", "..#", "###"], {"#": s.color(20, 26)})
+        """
+        for j, row in enumerate(art):
+            for i, ch in enumerate(row):
+                if ch in colors:
+                    self[x + i, y + j] = colors[ch]
+        return self
+
+    def paste(self, src: Frame, box: Box | None = None, dx: int = 0, dy: int = 0) -> Frame:
+        """Copy the pixels of ``src`` inside ``box`` (default: all) here, moved by (dx, dy). Copies CLEAR too."""
+        x0, y0, w, h = box or (0, 0, src.width, src.height)
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                self[x + dx, y + dy] = src[x, y]
+        return self
+
+    def backfill(self, box: Box, from_row: int) -> Frame:
+        """Inside ``box``, every CLEAR pixel takes the colour at (x, from_row).
+
+        Use it to put the neck behind the head, so a moved head never leaves a hole.
+        """
+        x0, y0, w, h = box
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                if self[x, y][3] == 0:
+                    self[x, y] = self[x, from_row]
+        return self
+
+    # ---- layers ----
+    def split(self, *boxes: Box) -> tuple[Frame, Frame]:
+        """(inside, outside): two layers, the pixels inside any of the boxes and the rest.
+
+        head, body = s.base.split(s.rows(0, 40), (26, 40, 11, 1))
+        """
+        inside, outside = Frame(self.width, self.height), self.copy()
+        for x0, y0, w, h in boxes:
+            for y in range(max(y0, 0), min(y0 + h, self.height)):
+                for x in range(max(x0, 0), min(x0 + w, self.width)):
+                    inside[x, y] = self[x, y]
+                    outside[x, y] = CLEAR
+        return inside, outside
+
+    def shift(self, dx: int = 0, dy: int = 0, fill: bool = False) -> Frame:
+        """A new frame with the content moved by (dx, dy); content moved past the canvas edge is cut.
+
+        fill=True: rows or columns that the move leaves empty inside the layer's own span repeat
+        the layer's edge row or column (the body moves up 1 and its bottom row repeats; a hair layer
+        moves up 1 and its last row stretches into the gap).
+        """
+        out = Frame(self.width, self.height)
+        if fill:
+            top, bottom, left, right = self._span()
+        for y in range(self.height):
+            sy = y - dy
+            if fill and top <= y <= bottom:
+                sy = min(max(sy, top), bottom)
+            for x in range(self.width):
+                sx = x - dx
+                if fill and left <= x <= right:
+                    sx = min(max(sx, left), right)
+                if 0 <= sx < self.width and 0 <= sy < self.height:
+                    i, j = (y * self.width + x) * 4, (sy * self.width + sx) * 4
+                    out._px[i : i + 4] = self._px[j : j + 4]
+        return out
+
+    def _span(self) -> tuple[int, int, int, int]:
+        """(top, bottom, left, right) of the opaque pixels; an empty frame gives an empty span."""
+        ys, xs = [], []
+        for y in range(self.height):
+            for x in range(self.width):
+                if self._px[(y * self.width + x) * 4 + 3]:
+                    ys.append(y)
+                    xs.append(x)
+        if not ys:
+            return (0, -1, 0, -1)
+        return (min(ys), max(ys), min(xs), max(xs))
+
+    @staticmethod
+    def stack(*layers: Frame) -> Frame:
+        """Composite layers bottom to top. A pixel with alpha > 0 replaces the one below (no blending)."""
+        out = layers[0].copy()
+        for layer in layers[1:]:
+            p, q = out._px, layer._px
+            for i in range(0, len(q), 4):
+                if q[i + 3]:
+                    p[i : i + 4] = q[i : i + 4]
+        return out
+
+
+class Sprite:
+    """What an action's ``build(s)`` gets: the base frame and facts from sprite.json.
+
+    s.base      a fresh copy of base.png for this action (copy it before editing a frame you keep)
+    s.width, s.height
+    s.palette   the allowed colours (from the base when the manifest says "auto")
+    s.accents   the extra colours the manifest declares
+    s.hints     the manifest's hints dict (eye and mouth boxes, the visible box, ...), may be empty
+    """
+
+    def __init__(self, base: Frame, palette: list[Color], accents: list[Color], hints: dict, action: str = ""):
+        self.base = base
+        self.width, self.height = base.width, base.height
+        self.palette, self.accents, self.hints = palette, accents, hints
+        self.action = action
+
+    def color(self, x: int, y: int, expect: str | None = None) -> Color:
+        """The base colour at (x, y). With ``expect='#F0E6DD'`` a changed base fails loudly instead of drifting."""
+        c = self.base[x, y]
+        if expect is not None and c != rgba(expect):
+            raise ValueError(f"base colour at ({x}, {y}) is {hexstr(c)}, expected {expect}")
+        return c
+
+    def rows(self, y0: int, y1: int) -> Box:
+        """The box covering rows y0 .. y1-1, full width."""
+        return (0, y0, self.width, y1 - y0)
+
+    def random(self, seed: int = 0) -> _random.Random:
+        """A seeded RNG: the same action and seed always give the same numbers."""
+        return _random.Random(f"{self.action}:{seed}")
+
+
+class Action:
+    """An animation: frames in order, each held for some ms."""
+
+    def __init__(self, name: str, loop: bool = False, notes: str = ""):
+        self.name, self.loop, self.notes = name, loop, notes
+        self.frames: list[tuple[Frame, int]] = []
+
+    def hold(self, frame: Frame, ms: int) -> Action:
+        """Append a snapshot of ``frame``, shown for ``ms`` milliseconds."""
+        self.frames.append((frame.copy(), ms))
+        return self
+
+
+# ---- timing ----
+def linear(t: float) -> float:
+    return t
+
+
+def ease_in(t: float) -> float:
+    return t * t
+
+
+def ease_out(t: float) -> float:
+    return 1 - (1 - t) * (1 - t)
+
+
+def ease_in_out(t: float) -> float:
+    return (1 - math.cos(math.pi * t)) / 2
+
+
+def tween(a: int, b: int, n: int, ease=ease_in_out) -> list[int]:
+    """n whole-pixel values from a to b (both included), spaced by ``ease``. tween(0, 3, 4) -> [0, 1, 2, 3]."""
+    if n == 1:
+        return [b]
+    return [round(a + (b - a) * ease(i / (n - 1))) for i in range(n)]
+
+
+def lag(offsets: list[tuple[int, int]], loop: bool = False, start: tuple[int, int] = (0, 0), max_step: int = 1):
+    """Follow-through: each frame gets the previous frame's offset, kept within ``max_step`` px of its own.
+
+    Give it the head's (dx, dy) per frame; use the result for the hair. The first frame follows
+    ``start`` (one-shots) or the last frame (loops).
+
+    lag([(0, -1), (0, 0), (0, 1), (0, 2)]) -> [(0, 0), (0, -1), (0, 0), (0, 1)]
+    """
+    prev = offsets[-1] if loop and offsets else start
+    out = []
+    for dx, dy in offsets:
+        out.append((min(max(prev[0], dx - max_step), dx + max_step), min(max(prev[1], dy - max_step), dy + max_step)))
+        prev = (dx, dy)
+    return out
