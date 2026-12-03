@@ -11,21 +11,35 @@ Every action is drawn on this base, so get it right before you animate.
 
 ## Run pixme
 
-Use `pixme` if it is on PATH. Otherwise:
-- once pixme is published: `uvx pixme ...` or `pipx run pixme ...`
-- from a clone of the repo: `pip install -e packages/pixme` (in a venv), then `pixme ...`
+If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
+With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
+skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
+
+```sh
+git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+```
+
+Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
 
 ## Steps
 
-1. Run init on the picture, into a new folder:
+1. Run init on the picture, into a new folder (without `--out` it writes into the current folder):
    ```sh
    pixme init avatar.png --out me
    ```
    It prints what it found, for example
-   `grid detected: cell 7.5 px, offset 2.2,0.29 -> 61x61, 47 colours`.
-2. Look at the result big (step "Judge" below).
+   ```
+   grid detected: cell 7.5 px, offset 2.2,0.29 -> 61x61, 47 colours
+   opaque pixels: x 4..59, y 4..60 (box [4, 4, 56, 57])
+   wrote me/base.png and me/sprite.json
+   ```
+   The opaque box is where the sprite is on the canvas: a start for `hints.visible`.
+2. Look at the result big: `pixme sheet --base --dir me`, then open `me/sheets/_base.png` (step "Judge" below).
 3. If it is wrong, run again with `--force` and the options in the table.
 4. Add `hints` to `sprite.json` (see "Hints").
+
+Every command here is a `pixme` command, so a `Bash(pixme:*)` permission covers them all. Do not write
+temporary actions or scripts to look at the base.
 
 ## Options
 
@@ -51,14 +65,8 @@ Check these. If any fails, fix with the options above and run again.
 | The face | Every feature present, same as the picture | A missing eye pixel: lower `--merge` |
 | Position | The face where the target will show it | Too low: `--raise` |
 
-To see the base big, render a one-frame action, look at its sheet, then delete it:
-
-```sh
-cd me
-printf 'from pixme.sdk import Action\n\n\ndef build(s):\n    return Action("still").hold(s.base, 1000)\n' > actions/still.py
-pixme render still && pixme sheet still --scale 8    # look at sheets/still.png
-rm actions/still.py sheets/still.png && pixme render
-```
+To see the base big, `pixme sheet --base --dir me --scale 8` and open `me/sheets/_base.png`: the base at 8x on a
+grey checker, then at 32 px. It writes no action, so there is nothing to delete.
 
 ## Hints
 
@@ -76,28 +84,25 @@ rm actions/still.py sheets/still.png && pixme render
 }
 ```
 
-To read coordinates, print a character map of some rows (one letter per colour, `.` for clear), with the
-Python that has pixme installed:
+Read coordinates from the character map, never by guessing from the picture. Print the **whole** map first
+(one letter per colour, `.` for clear, column numbers on top, the row number on the left, the colour of each
+letter at the end):
 
 ```sh
-python - me/base.png 20 32 <<'EOF'
-import sys
-from pixme.sdk import Frame, hexstr
-f, y0, y1 = Frame.open(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
-keys, sym = {}, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-print("    " + "".join(str(x // 10) for x in range(f.width)))
-print("    " + "".join(str(x % 10) for x in range(f.width)))
-for y in range(y0, y1):
-    print(f"{y:3} " + "".join("." if not f[x, y][3] else keys.setdefault(f[x, y], sym[len(keys) % 62]) for x in range(f.width)))
-print(" ".join(f"{k}={hexstr(c)}" for c, k in keys.items()))
-EOF
+pixme map --dir me          # every row
+pixme map 20 32 --dir me    # rows 20 to 31 only, to look closer
 ```
 
-Then run `pixme render` (with no actions yet it only re-saves the manifest) to confirm `sprite.json` still
-loads. A bad hint shape fails with a clear message.
+The head box must hold every opaque pixel above the neck: the hair, the ears, the top of the head. Read the
+top row and the left and right ends of the hair from the full map, not from the face rows.
+
+Then run `pixme check --dir me` to confirm `sprite.json` still loads. A bad hint shape fails with a clear
+message. A note such as
+`NOTE  sprite.json      hints        hints.head misses 20 opaque pixel(s) above the neck (row 15), first at (6, 1)`
+means the head box leaves part of the head behind when it moves: widen it, or add a box, until the note goes.
 
 ## Done when
 
 - The base looks like the picture at native size, with a clear background.
-- `sprite.json` has the hints the planned actions need.
+- `sprite.json` has the hints the planned actions need, and `pixme check` prints no `hints` note.
 - Next: the `pixel-animate` skill.

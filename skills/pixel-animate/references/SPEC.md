@@ -96,9 +96,9 @@ The library briefs name what moves by hint. Loading `sprite.json` checks the sha
 | Hint | Shape | Meaning |
 | --- | --- | --- |
 | `visible` | box | The area the target shows. Effect pixels stay inside it (checked). |
-| `eyes` | list of boxes | Each eye: from the lash line (top row) to the lower lid (bottom row). |
+| `eyes` | list of boxes | Each eye: from its top row (the lash line, when the eye has one) to its bottom row (the lower lid). |
 | `mouth` | list of boxes | The mouth line. |
-| `head` | box or list of boxes | The head layer: hair, face, ears and jaw. Everything else is the body. `s.layers()` reads it. |
+| `head` | box or list of boxes | The head layer: hair, face, ears and jaw. Everything else is the body. `s.layers()` reads it. It must hold every opaque pixel above the top of `neck`; `pixme check` notes the ones it misses. |
 | `neck` | box | The area behind the chin to backfill when the head moves. It fills from the row just below the box. |
 | `brows` | list of boxes | The brow line (often the lower edge of the bangs). |
 | `cheeks` | list of boxes | Where a blush goes. |

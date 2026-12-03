@@ -9,6 +9,7 @@ me/
   actions/<name>.py  the source of each action
   frames/<name>/NN.png   build output (pixme render)
   sheets/<name>.png      contact sheets to look at (pixme sheet)
+  sheets/_base.png       the base, big (pixme sheet --base)
   preview.html           the preview page (pixme preview)
 ```
 
@@ -77,9 +78,9 @@ y from the top. `hints` is free-form, but these keys have a meaning:
 | Hint | Shape | Checked | Meaning |
 | --- | --- | --- | --- |
 | `visible` | box | shape + `pixme check` | The area the target shows. Effect pixels (colours the base does not have) must stay inside. |
-| `eyes` | list of boxes | shape | Each eye, from the lash line (top row) to the lower lid (bottom row). |
+| `eyes` | list of boxes | shape | Each eye, from its top row (the lash line, when the eye has one) to its bottom row (the lower lid). |
 | `mouth` | list of boxes | shape | The mouth. |
-| `head` | box or list of boxes | no | The head layer: hair, face, ears, jaw. The rest is the body. |
+| `head` | box or list of boxes | shape + a `pixme check` note | The head layer: hair, face, ears, jaw. The rest is the body. `pixme check` notes opaque pixels above the top of `neck` that no head box holds. |
 | `neck` | box | no | Behind the chin; backfilled from the row below it when the head moves. |
 | `brows` | list of boxes | no | The brow line. |
 | `cheeks` | list of boxes | no | Where a blush goes. |

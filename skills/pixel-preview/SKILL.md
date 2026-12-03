@@ -11,9 +11,19 @@ the way people will see it.
 
 ## Run pixme
 
-Use `pixme` if it is on PATH. Otherwise:
-- once pixme is published: `uvx pixme ...` or `pipx run pixme ...`
-- from a clone of the repo: `pip install -e packages/pixme` (in a venv), then `pixme ...`
+If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
+With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
+skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
+
+```sh
+git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+```
+
+Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
+
+The sprite folder is the folder that holds `sprite.json` and `base.png`. `pixme init` writes it to `--out`
+(default: the current folder), so look for `sprite.json` there or below it.
+Run the commands below inside it, or add `--dir <folder>`.
 
 ## Steps
 

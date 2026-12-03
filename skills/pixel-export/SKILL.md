@@ -11,9 +11,19 @@ license: MIT
 
 ## Run pixme
 
-Use `pixme` if it is on PATH. Otherwise:
-- once pixme is published: `uvx pixme ...` or `pipx run pixme ...`
-- from a clone of the repo: `pip install -e packages/pixme` (in a venv), then `pixme ...`
+If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
+With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
+skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
+
+```sh
+git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+```
+
+Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
+
+The sprite folder is the folder that holds `sprite.json` and `base.png`. `pixme init` writes it to `--out`
+(default: the current folder), so look for `sprite.json` there or below it.
+Run the commands below inside it, or add `--dir <folder>`.
 
 ## Steps
 
@@ -31,8 +41,12 @@ Use `pixme` if it is on PATH. Otherwise:
 3. Name actions to export only those: `pixme export slack idle happy`. The default is every action.
 4. Read the output: one line per file with its size. Lines that start with `<action>: over ...` say how a
    file was made smaller to fit its budget. Tell the user about them.
-5. Give the user the folder (`export/<target>/` in the sprite folder, or `--out DIR`) and open one file for
-   them to look at.
+5. Look at the result yourself before you reply: read one exported file as an image (a GIF shows its first
+   frame), and run `pixme sheet <action>` and look at `sheets/<action>.png` for every frame. Say what you saw.
+6. Build the preview too: `pixme preview`, which prints `preview.html`. It plays every action at real speed.
+   When the user asks to "see it" or for "a preview", this page is what they mean.
+7. Give the user the folder (`export/<target>/` in the sprite folder, or `--out DIR`) and the path of
+   `preview.html`, and open both for them (`open` on macOS, `xdg-open` on Linux, `start` on Windows).
 
 ## Options
 

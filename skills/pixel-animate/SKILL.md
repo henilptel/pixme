@@ -11,10 +11,18 @@ output. The engine renders, checks and shows them; you write the source and judg
 
 ## Run pixme
 
-Use `pixme` if it is on PATH. Otherwise:
-- once pixme is published: `uvx pixme ...` or `pipx run pixme ...`
-- from a clone of the repo: `pip install -e packages/pixme` (in a venv), then `pixme ...`
+If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
+With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
+skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
 
+```sh
+git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+```
+
+Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
+
+The sprite folder is the folder that holds `sprite.json` and `base.png`. `pixme init` writes it to `--out`
+(default: the current folder), so look for `sprite.json` there or below it.
 All commands below run inside the sprite folder (or add `--dir <folder>`).
 
 ## Before you write
@@ -31,7 +39,7 @@ All commands below run inside the sprite folder (or add `--dir <folder>`).
 | [blink](references/library/blink.md) | one-shot | 0.5 s |
 | [nod](references/library/nod.md) | one-shot | 1 s |
 | [shake-no](references/library/shake-no.md) | one-shot | 1 s |
-| [look-around](references/library/look-around.md) | loop | 4-6 s |
+| [look-around](references/library/look-around.md) | loop | 3.3 s |
 | [happy](references/library/happy.md) | one-shot | 2 s |
 | [sad](references/library/sad.md) | one-shot | 3-4 s |
 | [surprised](references/library/surprised.md) | one-shot | 1.3 s |
@@ -48,10 +56,15 @@ All commands below run inside the sprite folder (or add `--dir <folder>`).
 4. **Look**: `pixme sheet <name>`, then open `sheets/<name>.png` and look at it. The top shows every frame big
    with its index and ms; the bottom strip shows every frame at 32 px. Use `--small 48` (or the target's size)
    when you know it.
-5. **Judge** with the checklist below. On any "no", fix the source and go back to 2.
+5. **Judge** with the checklist below, and with the brief's own "Check" list. On any "no", fix the source and go
+   back to 2.
 
-Retry limit: **5 rounds** of fix and render for one action. If it still fails, stop, keep the best version,
-and tell the user what is still wrong and what you tried. Do not loosen a check to pass it.
+One pass is rarely enough. If you would list any problem in your answer to the user ("the hand is small", "the
+half blink looks like the closed one"), you are not done: fix it and go round again before you reply. Do not
+report a check, from the brief or the checklist, as passed unless you opened the sheet and saw it in the frames.
+
+Retry limit: **5 rounds** of fix and render for one action. If it still fails after 5, stop, keep the best
+version, and tell the user what is still wrong and what you tried. Do not loosen a check to pass it.
 
 ## Look checklist
 
@@ -68,6 +81,8 @@ and tell the user what is still wrong and what you tried. Do not loosen a check 
 ## Done when
 
 - `pixme check <name>` prints `0 failure(s)`.
-- The sheet passes the checklist, big and small.
+- Every row of the Look checklist is a yes on the sheet, big and small, and so is every line of the brief's
+  "Check". You looked at the frames for each one.
+- Your answer to the user lists no problem you could still fix. If it does, you are not done (up to 5 rounds).
 - `notes` in the `Action` says what happens, in one sentence.
 - Next: the `pixel-preview` skill to watch it at real speed.

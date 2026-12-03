@@ -11,7 +11,8 @@ you from.
 | `pixme init` | The engine, in Python. | The picture you name. | `base.png`, `sprite.json`, an empty `actions/` in `--out`. |
 | `pixme render` | The engine, plus each `actions/*.py` **in the same process**. | The sprite folder. | `frames/`, `sprite.json`. |
 | `pixme check` | The same as render (it builds each action twice). | The sprite folder. | Nothing. |
-| `pixme sheet` | The engine. | `sprite.json`, `frames/`. | `sheets/`. |
+| `pixme sheet` | The engine. | `sprite.json`, `frames/` (with `--base`: `base.png`). | `sheets/`. |
+| `pixme map` | The engine. | `sprite.json`, `base.png`. | Nothing; it prints. |
 | `pixme preview` | The engine. | `sprite.json`, `frames/`. | `preview.html`. |
 | `preview.html` | Your browser. Plain JS, no network requests; the frames are inlined. | — | — |
 

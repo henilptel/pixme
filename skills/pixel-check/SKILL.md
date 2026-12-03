@@ -10,9 +10,19 @@ The gate every action must pass. The checks cannot be skipped; fix the source, n
 
 ## Run pixme
 
-Use `pixme` if it is on PATH. Otherwise:
-- once pixme is published: `uvx pixme ...` or `pipx run pixme ...`
-- from a clone of the repo: `pip install -e packages/pixme` (in a venv), then `pixme ...`
+If `pixme` is not found (`command not found`), the engine is not installed: the skills do not bring it.
+With the user's OK, install it once (Python 3.11 or later), then use `~/pixme/.venv/bin/pixme` wherever this
+skill says `pixme`, or ask the user to put `~/pixme/.venv/bin` on PATH (the README's quick start):
+
+```sh
+git clone https://github.com/henilptel/pixme ~/pixme && python3 -m venv ~/pixme/.venv && ~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+```
+
+Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a clone.
+
+The sprite folder is the folder that holds `sprite.json` and `base.png`. `pixme init` writes it to `--out`
+(default: the current folder), so look for `sprite.json` there or below it.
+Run the commands below inside it, or add `--dir <folder>`.
 
 ## Run it
 
@@ -46,6 +56,7 @@ the failures. The exit code is 1 on any failure, so CI can use it.
 | --- | --- |
 | `loop: the last frame equals the first` | The seam pose plays twice in a row, so it holds for both frame times. Fine if you meant it; otherwise drop the last frame or shorten one of the two times. |
 | `built: not rendered yet` | The source passes but nothing is on disk. Run `pixme render`. |
+| `sprite.json hints: hints.head misses N opaque pixel(s) above the neck` | Part of the head (often the top of the hair or an ear) is outside every `hints.head` box, above the top row of `hints.neck`. An action that moves the head leaves those pixels behind. Widen the head box or add one; `pixme map` shows the rows. |
 
 ## Also
 

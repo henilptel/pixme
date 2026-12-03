@@ -24,7 +24,7 @@ _The character in these images is all rights reserved and not covered by the MIT
 | Layer | What it is |
 | --- | --- |
 | **Skills** (`skills/`) | What the agent knows: `pixel-init`, `pixel-animate`, `pixel-check`, `pixel-preview`, `pixel-export`, the animation rules and 10 action briefs. Instructions only; they call the CLI. |
-| **Engine** (`packages/pixme/`) | A deterministic Python library and CLI: `pixme init`, `render`, `check`, `sheet`, `preview`, `export`, plus the SDK that actions are written in. |
+| **Engine** (`packages/pixme/`) | A deterministic Python library and CLI: `pixme init`, `render`, `check`, `sheet`, `map`, `preview`, `export`, plus the SDK that actions are written in. |
 | **Format** (`schema/`) | `sprite.json` (versioned, with a JSON Schema), `actions/<name>.py` (source), `frames/` (build output). |
 | **Targets** | A preview page, and `pixme export`: README GIF, Slack and Discord emoji, sprite sheet, animated PNG. |
 
@@ -40,12 +40,27 @@ One rule: an action is source code. Frames are build output. The same source giv
 ```
 
 On Claude Code 2.1.275 or later, one line does both: `/plugin install pixme --marketplace henilptel/pixme`.
-Then ask: "make my avatar a sprite and make it blink". The skills show up as `/pixme:pixel-init` and so on.
+The skills show up as `/pixme:pixel-init` and so on.
+
+The plugin gives Claude the skills, not the engine. Install the `pixme` command once, in a terminal
+(Python 3.11 or later), until pixme is on PyPI:
+
+```sh
+git clone https://github.com/henilptel/pixme ~/pixme
+python3 -m venv ~/pixme/.venv
+~/pixme/.venv/bin/pip install -e ~/pixme/packages/pixme
+export PATH="$HOME/pixme/.venv/bin:$PATH"   # add this line to your shell profile too
+pixme --version
+```
+
+Start Claude Code from that shell, so it finds `pixme`. Allow `Bash(pixme:*)`: it covers every command the
+skills run, so only file edits (the actions and `sprite.json`) ask. Then ask: "make my avatar a sprite and make it blink".
 
 ### Other agents (Codex, Cursor / Grok Build, and any agent that reads Agent Skills)
 
-Copy the five folders in `skills/` into the agent's skills folder. Copy them together: `pixel-init` and
-`pixel-check` point to the rules in `pixel-animate/references/`.
+Install the engine first, as in the Claude Code steps above. Then copy the five folders in `skills/` into the
+agent's skills folder. Copy them together: `pixel-init` and `pixel-check` point to the rules in
+`pixel-animate/references/`.
 
 | Agent | For one repo | For you, in every repo |
 | --- | --- | --- |
@@ -68,7 +83,9 @@ These products change fast: if the skills do not show up, check your agent's doc
 pip install -e packages/pixme       # from a clone, in a venv (Python 3.11+)
 # once published: uvx pixme ...  or  pipx run pixme ...
 
-pixme init avatar.png --out me      # picture -> me/base.png + me/sprite.json
+pixme init avatar.png --out me      # picture -> me/base.png + me/sprite.json (default --out: here)
+pixme sheet --base --dir me         # me/sheets/_base.png: the base big, to judge it
+pixme map --dir me                  # the base as text, with row and column numbers, to write hints
 # write me/actions/blink.py against pixme.sdk (see docs/writing-actions.md)
 pixme render --dir me               # frames/<action>/NN.png + manifest entries
 pixme check --dir me                # machine checks; exit 1 on any failure
