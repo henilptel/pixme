@@ -47,7 +47,8 @@ def detect_grid(im: Image.Image, min_cell: float = 2.0) -> tuple[float, float, f
     """(cell, offset_x, offset_y) of an upscaled pixel-art picture, from the periodicity of its colour edges.
 
     The edges of an upscaled sprite sit on a regular grid; the period whose phases agree best wins.
-    Multiples of the true period score low (their phases cancel), so the best score is the cell size.
+    Multiples of the true period score low (their phases cancel). Divisors of it (4 for a cell of 8) line up
+    with every edge too and score the same, so among the periods within 2% of the best score the largest wins.
     """
     # ponytail: pure-Python scan, about a second for 460 px; numpy FFT if pictures get big.
     im = im.convert("RGB")
@@ -55,13 +56,14 @@ def detect_grid(im: Image.Image, min_cell: float = 2.0) -> tuple[float, float, f
     n = max(len(cols), len(rows))
     both = [(cols[i] if i < len(cols) else 0) + (rows[i] if i < len(rows) else 0) for i in range(n)]
     max_cell = min(im.size) / 8  # at least 8 cells per side
-    best, cell = -1.0, min_cell
-    p = min_cell
-    while p <= max_cell:  # coarse pass
-        r, _ = _coherence(both, p)
-        if r > best:
-            best, cell = r, p
-        p += 0.05
+    scan = []  # coarse pass, 0.05 steps
+    for i in range(int((max_cell - min_cell) / 0.05) + 1):
+        p = round(min_cell + i * 0.05, 2)
+        scan.append((_coherence(both, p)[0], p))
+    best = max(r for r, _ in scan)
+    top = max(p for r, p in scan if r >= 0.98 * best)
+    # The peak's own maximum: within 2% the peak is flat, so its largest period sits off the true cell.
+    best, cell = max((r, p) for r, p in scan if 0.9 * top <= p <= top)
     lo = cell - 0.05
     for i in range(11):  # fine pass, 0.01 steps
         p = round(lo + i * 0.01, 2)
@@ -69,7 +71,8 @@ def detect_grid(im: Image.Image, min_cell: float = 2.0) -> tuple[float, float, f
         if r > best:
             best, cell = r, p
     cell = round(cell, 2)
-    return cell, round(_coherence(cols, cell)[1], 2), round(_coherence(rows, cell)[1], 2)
+    # A phase of -0.0 wraps to a whole cell, which would drop the first row: fold it back to 0.
+    return cell, round(_coherence(cols, cell)[1], 2) % cell, round(_coherence(rows, cell)[1], 2) % cell
 
 
 def to_grid(im: Image.Image, cell: float, offset_x: float, offset_y: float) -> list[list[RGB]]:

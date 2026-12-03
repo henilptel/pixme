@@ -1,6 +1,8 @@
 import json
+import random
 from pathlib import Path
 
+import pytest
 from PIL import Image
 
 from pixme import manifest
@@ -70,3 +72,61 @@ def test_cli_init_writes_base_and_manifest(tmp_path, capsys):
     m = json.loads((tmp_path / "sprite.json").read_text())
     assert manifest.validate(m) == [] and m["size"] == [61, 61] and m["actions"] == {}
     assert main(["init", str(PICTURE), "--out", str(tmp_path)]) == 1  # refuses to overwrite without --force
+
+
+# A simple original face (not the demo character): outline, hair, two eyes, a nose and a smile on a flat background.
+FACE = [
+    "....................",
+    "......oooooooo......",
+    "....oohhhhhhhhoo....",
+    "...ohhhhhhhhhhhho...",
+    "..ohhhhhhhhhhhhhho..",
+    "..ohssssssssssssho..",
+    ".ohsssssssssssssssho",
+    ".osssssssssssssssso.",
+    ".osssEEsssssEEsssso.",
+    ".osssEwsssssEwsssso.",
+    ".ossssssssssssssssso",
+    ".osssssssnnsssssssso",
+    ".osssssssssssssssso.",
+    ".ossmssssssssssmsso.",
+    "..ossmmmmmmmmmmsso..",
+    "..osssssssssssssso..",
+    "...osssssssssssso...",
+    "....oossssssssoo....",
+    "......oooooooo......",
+    "....................",
+]
+FACE_COLORS = {
+    ".": (40, 60, 120),
+    "o": (30, 20, 20),
+    "h": (90, 50, 30),
+    "s": (240, 200, 170),
+    "E": (20, 20, 40),
+    "w": (250, 250, 250),
+    "n": (200, 150, 130),
+    "m": (150, 40, 50),
+}
+
+
+def _face(scale, noise=0):
+    """FACE upscaled by nearest neighbour; with noise, every cell's colour moves by up to +-noise per channel."""
+    rnd = random.Random(7)
+    im = Image.new("RGB", (len(FACE[0]), len(FACE)))
+    for y, row in enumerate(FACE):
+        for x, ch in enumerate(row):
+            im.putpixel((x, y), tuple(min(255, max(0, v + rnd.randint(-noise, noise))) for v in FACE_COLORS[ch]))
+    return im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+
+
+@pytest.mark.parametrize("noise", [0, 4])
+@pytest.mark.parametrize("scale", [4, 8, 10])
+def test_detect_grid_on_clean_upscale(tmp_path, scale, noise):
+    # A divisor of the cell (2 or 4 for 8x) lines up with every edge as well; the cell itself must win.
+    im = _face(scale, noise)
+    cell, ox, oy = detect_grid(im)
+    assert cell == scale
+    im.save(tmp_path / "face.png")
+    f, _ = picture_to_base(tmp_path / "face.png")
+    assert (f.width, f.height) == (20, 20)
+    assert f[0, 0][3] == 0 and f[10, 10][3] == 255  # background cleared, the face kept
