@@ -1,7 +1,7 @@
 """Build docs/video/index.html: the pixme product video (HTML, CSS, JS), from one picture to many moves.
 
-Reads the test fixtures and examples/demo/sprite.json. Scene 5 renders the fixture blink (actions/blink.py) on the
-demo base and scene 6 shows its real `pixme check` results, so this needs the engine: run it with the repo venv,
+Reads the test fixtures and examples/demo/sprite.json. The start card and scene 6 render the fixture blink (actions/blink.py)
+on the demo base and scene 7 shows its real `pixme check` results, so this needs the engine: run it with the repo venv,
 .venv/bin/python docs/video/build.py. Every image and every font in fonts/ is embedded as a data URI, so the page works
 offline, its canvas may read the pixels, and every rebuild draws with the same type. docs/video/record.mjs turns the
 page into pixme.mp4 and pixme.gif.
@@ -22,7 +22,7 @@ ROOT = HERE.parent.parent
 FIXTURES = ROOT / "packages/pixme/tests/fixtures"
 SPRITE = ROOT / "examples/demo/sprite.json"
 BLINK = FIXTURES / "actions/blink.py"
-# The lines of blink.py that scene 5 types in. "…" marks a cut; the rest is copied as it is.
+# The lines of blink.py that scene 6 types in. "…" marks a cut; the rest is copied as it is.
 SNIPPET = [
     "def build(s):",
     "    half, closed = s.base.copy(), s.base.copy()",

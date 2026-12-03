@@ -11,9 +11,9 @@
 @font-face { font-family: "Sora"; font-weight: 700; src: url("fonts/sora/Sora-Bold.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("fonts/jetbrainsmono/JetBrainsMono-Regular.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url("fonts/jetbrainsmono/JetBrainsMono-SemiBold.woff2") format("woff2"); }
-:root { --bg: #f4f3ef; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddcd6; --accent: #d97757; --stage: #0d0d10; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0a0a0c; --ink: #ececee; --muted: #93939b; --line: #2a2a2f; --accent: #e08a6c; } }
-:root[data-theme="dark"] { --bg: #0a0a0c; --ink: #ececee; --muted: #93939b; --line: #2a2a2f; --accent: #e08a6c; }
+:root { --bg: #f4f3ef; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddcd6; --accent: #6b6b70; --stage: #0d0d10; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0a0a0c; --ink: #ececee; --muted: #93939b; --line: #2a2a2f; --accent: #c8c8ce; } }
+:root[data-theme="dark"] { --bg: #0a0a0c; --ink: #ececee; --muted: #93939b; --line: #2a2a2f; --accent: #c8c8ce; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 600 15px/1.5 Sora, sans-serif; }
 main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 48px; }
@@ -50,9 +50,11 @@ const W = 640, H = 360, N = 61;   // logical size. Sprites use whole multiples o
                                   // sharp at 1x (the GIF, 640 x 360) and 2x (the MP4, 1280 x 720).
 const Q = new URLSearchParams(location.search), RECORD = Q.has('record');
 const R = RECORD ? +(Q.get('scale') || 2) : Math.max(2, Math.round(devicePixelRatio || 1));
-const SANS = 'Sora, sans-serif', MONO = '"JetBrains Mono", monospace', PIXEL = '"Jersey 10", sans-serif';
+const SANS = 'Sora, "JetBrains Mono", sans-serif', MONO = '"JetBrains Mono", monospace', PIXEL = '"Jersey 10", sans-serif';   // Sora has no →; JetBrains Mono draws it
 const JPX = 1400 / 75;   // Jersey 10 draws on a 75-unit grid in a 1400-unit em: at JPX px, 1 font pixel = 1 canvas unit
-const BG = '#0d0d10', PANEL = '#17171b', LINE = '#2a2a2f', INK = '#f2f2f4', SOFT = '#c8c8ce', MUTED = '#9a9aa3', ACCENT = '#e08a6c', GREEN = '#3fb950';
+const BG = '#0d0d10', PANEL = '#17171b', LINE = '#2a2a2f', INK = '#f2f2f4', SOFT = '#c8c8ce', MUTED = '#9a9aa3', GREEN = '#3fb950';
+// Accents: silver, or the sprite's own colours (its skin and a hoodie grey). The green is the sprite's "approved" tick.
+const SILVER = '#dcdce2', SKIN = '#f0e6dd', HOODIE = '#727272';
 const $ = id => document.getElementById(id);
 const cv = $('cv');
 cv.width = W * R; cv.height = H * R;
@@ -129,13 +131,15 @@ function frameAt(a, t, rest = 1200) {   // the frame of animation a at time t; a
 
 // ---------- layout ----------
 const S = 4 * N, X0 = (W - S) / 2 | 0, Y0 = 28;   // the main picture: 244 x 244
-const GALLERY = ['idle', 'nod', 'look', 'happy', 'sad', 'surprised', 'thinking', 'celebrate', 'camera', 'approved', 'sleep', 'wake'];
+// All 14 demo animations, 7 x 2. Tiles are 96 wide on an 88 pitch: they overlap only in transparent margins, and this
+// order keeps the props that reach a tile's edge (arms, the camera, the z's) away from the neighbour's.
+const GALLERY = ['idle', 'look', 'nod', 'happy', 'sad', 'surprised', 'thinking', 'celebrate', 'approved', 'typing', 'searching', 'camera', 'sleep', 'wake'];
 const NAMES = { camera: 'wink' };   // the label under a tile, when it differs from the action's name
 const PHASE = {};                   // per action: start each one near its most telling frame, so the grid moves at once
 function grid(t, labels, appear = Infinity) {
-  const k = 2, size = D.visible[2] * k, gap = 8, x0 = (W - 6 * size - 5 * gap) / 2, y0 = labels ? 28 : 36;
+  const k = 2, size = D.visible[2] * k, pitch = 88, cols = 7, x0 = (W - (cols - 1) * pitch - size) / 2, y0 = labels ? 28 : 36;
   GALLERY.forEach((a, i) => {
-    const x = x0 + (i % 6) * (size + gap), y = y0 + ((i / 6) | 0) * (size + 30);
+    const x = x0 + (i % cols) * pitch, y = y0 + ((i / cols) | 0) * (size + 30);
     alpha(appear === Infinity ? 1 : P(t, i * 40, i * 40 + 160), () => {
       spr(frameAt(D.anim[a], t + PHASE[a]), x, y, k, true);
       if (labels) pix(NAMES[a] || a, x + size / 2, y + size + 16, { color: MUTED, align: 'center' });
@@ -163,14 +167,25 @@ const closedKey = () => blinkKeys().reduce((a, b) => diff(D.k.base, b).length > 
 // Each scene: how it enters (match, fade, zoom, slide), its length, draw(t) for its frame at t ms, and its captions
 // [[at, text], ...] (text null ends the caption early). A transition blends the real last frame of the scene before
 // with draw(0) of the next. "match" means those two frames are the same picture, so it just cuts.
+// The start and end cards are twins: the same sprite, title and line places, so the loop from the end card back to the
+// start card is a match cut where only the bubble and the line change.
+function card(key, say, line, a = 1) {
+  spr(key, 150, 104, 2);
+  pix('pixme', 310, 160, { n: 4, color: INK });
+  line();
+  alpha(a, () => bubble(say, 184, 134, 'left'));
+}
 const scenes = [
-  { name: 'Cold open', enter: 'match', dur: 2000, cap: [[100, () => `One picture. ${Object.keys(D.anim).length} animations.`], [1450, null]], draw(t) {
+  { name: 'Start card', enter: 'match', dur: 1500, cap: [], draw(t) {
+    card(t < 400 ? D.k.base : frameAt(D.blink, t - 400, 1e9), 'watch this', () => text('One picture → many animations', 310, 201, { size: 15, color: INK, font: SANS }));
+  } },
+  { name: 'Cold open', enter: 'fade', dur: 2000, cap: [[100, () => `One picture. ${Object.keys(D.anim).length} animations.`], [1450, null]], draw(t) {
     grid(t, false);
     if (t < 1500) return;
     const e = ease(P(t, 1500, 1950)), x = Math.round(W * (1 - e));   // rewind: the picture wipes back in from the right
-    g.save(); g.beginPath(); g.rect(x, 0, W - x, H); g.clip(); clear(); scenes[1].draw(0); g.restore();
-    rect(x - 2, 0, 2, H, ACCENT);
-    g.fillStyle = ACCENT;
+    g.save(); g.beginPath(); g.rect(x, 0, W - x, H); g.clip(); clear(); scenes[2].draw(0); g.restore();
+    rect(x - 2, 0, 2, H, SILVER);
+    g.fillStyle = SILVER;
     for (const dx of [-30, -16]) { g.beginPath(); g.moveTo(x + dx, H / 2); g.lineTo(x + dx + 12, H / 2 - 9); g.lineTo(x + dx + 12, H / 2 + 9); g.fill(); }
   } },
   { name: 'Picture', enter: 'match', dur: 3000, cap: [[300, 'One picture.']], draw(t) {
@@ -190,24 +205,36 @@ const scenes = [
       if (y >= Y0 && y <= Y0 + S) { g.beginPath(); g.moveTo(X0, y); g.lineTo(X0 + S, y); g.stroke(); }
     }
     g.restore();
-    if (t >= 2200 && t < 3000) pix('1 block = 1 pixel', X0 + S + 14, Y0 + 40, { color: ACCENT });
+    if (t >= 2200 && t < 3000) pix('1 block = 1 pixel', X0 + S + 14, Y0 + 40, { color: SILVER });
   } },
-  { name: 'Pixels', enter: 'match', dur: 4000, cap: [[300, () => `${(N * N).toLocaleString('en')} pixels.`]], draw(t) {
-    if (t >= 1800) { spr(D.k.native, X0, Y0); pix(`${N} × ${N}`, X0 + S + 14, Y0 + S - 4, { color: MUTED }); return; }
-    g.drawImage(I[D.k.orig], X0, Y0, S, S);
-    const px = PX[D.k.native], c = S / N, lim = P(t, 200, 1800) * (2 * N + 2);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N && i + j <= lim; i++) {
-      const o = (j * N + i) * 4;
-      rect(X0 + i * c, Y0 + j * c, c, c, i + j > lim - 2 ? ACCENT : `rgb(${px[o]},${px[o + 1]},${px[o + 2]})`);   // the front in the accent
-    }
+  // A close-up of one eye: the photo's soft, noisy blocks (nearest neighbour, 4 px per photo pixel) on the left, the
+  // base's flat pixels (30 px each) on the right. The base sits 3 rows above the photo's grid (the clothes get them).
+  { name: 'Pixels', enter: 'match', dur: 4000, cap: [[600, 'Soft blocks → clean pixels.']], draw(t) {
+    const [c0, r0, cw, ch] = [18, 21, 12, 8], k = 30, bw = cw * k, bh = ch * k, bx = (W - bw) / 2, by = 36;
+    const src = [2 + 7.5 * c0, 2 + 7.5 * (r0 + 3), 7.5 * cw, 7.5 * ch];   // the same pixels in the photo: 7.5 per block, from 2
+    const e = ease(P(t, 0, 800)), s = Math.exp(lerp(Math.log(S / 460), Math.log(k / 7.5), e));   // canvas units per photo pixel
+    const box = [lerp(X0, bx, e), lerp(Y0, by, e), lerp(S, bw, e), lerp(S, bh, e)];   // zoom from the whole picture (scene 3's last frame)
+    const fx = lerp(230, src[0] + src[2] / 2, e), fy = lerp(230, src[1] + src[3] / 2, e);
+    g.save(); g.imageSmoothingEnabled = s < 1; g.imageSmoothingQuality = 'high';
+    g.drawImage(I[D.k.orig], fx - box[2] / 2 / s, fy - box[3] / 2 / s, box[2] / s, box[3] / s, ...box);
+    g.restore();
+    if (t < 1100) return;
+    const x = Math.round(lerp(bx + bw, bx + bw / 2, ease(P(t, 1100, 2300))));   // the line sweeps in and stops at the middle
+    g.save(); g.beginPath(); g.rect(x, by, bx + bw - x, bh); g.clip(); g.imageSmoothingEnabled = false;
+    g.drawImage(I[D.k.base], c0, r0, cw, ch, bx, by, bw, bh); g.restore();
+    rect(x - 1, by - 8, 2, bh + 16, SILVER);
+    alpha(P(t, 2300, 2500), () => {
+      pix('photo', bx + bw / 4, by + bh + 22, { color: SOFT, align: 'center' });
+      pix('pixme', bx + 3 * bw / 4, by + bh + 22, { color: SOFT, align: 'center' });
+    });
   } },
-  { name: 'Clean base', enter: 'match', dur: 3000, cap: [[200, 'A clean sprite.']], draw(t) {
+  { name: 'Clean base', enter: 'zoom', dur: 3000, cap: [[200, 'A clean sprite.']], draw(t) {
     const c = S / N;
-    if (t < 1300) {   // the background colour goes, from the edges inward; the front is drawn in the accent
+    if (t < 1300) {   // the background colour goes, from the edges inward; the front is drawn in silver
       const lim = P(t, 100, 1300) * (FLOOD.max + 2), px = PX[D.k.native];
       for (let i = 0; i < N * N; i++) {
         const x = X0 + (i % N) * c, y = Y0 + ((i / N) | 0) * c, o = i * 4;
-        if (FLOOD[i] >= 0 && FLOOD[i] < lim) { if (FLOOD[i] > lim - 2) rect(x, y, c, c, ACCENT); continue; }
+        if (FLOOD[i] >= 0 && FLOOD[i] < lim) { if (FLOOD[i] > lim - 2) rect(x, y, c, c, SILVER); continue; }
         rect(x, y, c, c, `rgb(${px[o]},${px[o + 1]},${px[o + 2]})`);
       }
       return;
@@ -216,31 +243,35 @@ const scenes = [
     spr(D.k.clear, X0, Y0 - 3 * c);
     alpha(P(t, 2100, 2300), () => spr(D.k.base, X0, Y0));   // the clothes get the 3 rows back
   } },
-  { name: 'Agent writes an animation', enter: 'slide', dur: 6000, cap: [[1000, 'Your agent writes each animation as code.']], draw(t) {
+  // Right side: the frames arrive one at a time (350 ms each), the blink plays once at half speed, once at real speed,
+  // then holds.
+  { name: 'Agent writes an animation', enter: 'slide', dur: 5600, cap: [[1000, 'Your agent writes each animation as code.']], draw(t) {
     rect(24, 28, 316, 264, PANEL);
     const prompt = '› make it blink', n = Math.floor(P(t, 150, 750) * prompt.length);
     text(prompt.slice(0, n), 40, 58, { size: 15, color: INK });
-    if (t >= 150 && t < 900 && Math.floor(t / 250) % 2 === 0) rect(40 + 9 * n, 46, 8, 15, ACCENT);
+    if (t >= 150 && t < 900 && Math.floor(t / 250) % 2 === 0) rect(40 + 9 * n, 46, 8, 15, SKIN);
     if (t >= 800) { rect(40, 72, 284, 1, LINE); text('actions/blink.py', 40, 90, { size: 10, color: MUTED, weight: 400 }); }
     const all = D.code.join('\n').length;
-    let left = Math.floor(P(t, 900, 2700) * all);
+    let left = Math.floor(P(t, 900, 2100) * all);
     D.code.forEach((line, i) => {
       if (left <= 0) return;
       text(line.slice(0, left), 40, 112 + i * 17, { size: 10, color: SOFT, weight: 400 });
       left -= line.length + 1;
     });
-    const keys = blinkKeys(), bx = 396, by = 52;
-    if (t < 2700) return;
-    const shown = t < 3400 ? D.k.base : frameAt(D.blink, t - 3400, 700);
+    const keys = blinkKeys(), bx = 396, by = 52, step = 350, slow = 3200, real = slow + 2 * total(D.blink) + 200;
+    if (t < 2100) return;
+    const at = t < 2100 + keys.length * step ? keys[Math.floor((t - 2100) / step)]
+      : t < real - 200 ? frameAt(D.blink, (t - slow) / 2, 1e9) : frameAt(D.blink, t - real, 1e9);
+    const shown = at === D.k.base ? keys[0] : at;   // between plays: the blink's own first frame, so it stays marked
     spr(shown, bx, by, 3);
     keys.forEach((k, i) => {
       const x = 384 + i * 73, y = 244;
-      alpha(P(t, 2700 + i * 200, 2820 + i * 200), () => {
+      alpha(P(t, 2100 + i * step, 2220 + i * step), () => {
         spr(k, x, y, 1);
-        if (k === shown && t >= 3400) { g.strokeStyle = ACCENT; g.lineWidth = 1; g.strokeRect(x - 2.5, y - 2.5, N + 5, N + 5); }
+        if (k === shown) { g.strokeStyle = SILVER; g.lineWidth = 1; g.strokeRect(x - 2.5, y - 2.5, N + 5, N + 5); }
       });
     });
-    alpha(pop(t, 3000, 5400), () => bubble('hold still…', bx + 36, by + 46, 'left'));
+    alpha(pop(t, slow, real + total(D.blink)), () => bubble('hold still…', bx + 36, by + 46, 'left'));
   } },
   { name: 'Checks', enter: 'fade', dur: 4000, cap: [[200, 'Every animation is checked.']], draw(t) {
     const n = D.checks.length, y0 = 58, at = i => 300 + i * 300;
@@ -259,7 +290,7 @@ const scenes = [
     if (t < 2000) {
       const k = closedKey();
       spr(k, X0, Y0);
-      g.save(); g.strokeStyle = ACCENT; g.lineWidth = 1;
+      g.save(); g.strokeStyle = SILVER; g.lineWidth = 1;
       for (const i of diff(D.k.base, k)) g.strokeRect(X0 + (i % N) * c + .5, Y0 + ((i / N) | 0) * c + .5, c - 1, c - 1);
       g.restore();
       return;
@@ -269,7 +300,7 @@ const scenes = [
     g.drawImage(I[D.k.base], 0, 0, N, hr, X0, Y0 - gap, S, hr * c);
     g.drawImage(I[D.k.base], 0, hr, N, N - hr, X0, Y0 + hr * c, S, (N - hr) * c);
     g.restore();
-    if (gap >= 8) { pix('head', X0 - 16, Y0 + 80 - gap, { color: ACCENT, align: 'right' }); pix('body', X0 - 16, Y0 + hr * c + 40, { color: MUTED, align: 'right' }); }
+    if (gap >= 8) { pix('head', X0 - 16, Y0 + 80 - gap, { color: SILVER, align: 'right' }); pix('body', X0 - 16, Y0 + hr * c + 40, { color: MUTED, align: 'right' }); }
   } },
   { name: 'Timing', enter: 'fade', dur: 4000, cap: [[200, 'Every frame has its own time.']], draw(t) {
     const a = D.anim.idle, tot = total(a), tx = 40, tw = W - 80, ty = 226, th = 22, at = t % tot;
@@ -277,7 +308,7 @@ const scenes = [
     let x = tx;
     for (const [, ms] of a.frames) {
       const w = tw * ms / tot;
-      rect(Math.round(x) + 1, ty, Math.round(x + w) - Math.round(x) - 2, th, ms < 300 ? ACCENT : '#2c2c31');
+      rect(Math.round(x) + 1, ty, Math.round(x + w) - Math.round(x) - 2, th, ms < 300 ? HOODIE : '#2c2c31');
       if (w > 44) text(`${ms} ms`, x + w / 2, ty + 15, { size: 10, color: SOFT, align: 'center', font: SANS });
       x += w;
     }
@@ -306,7 +337,7 @@ const scenes = [
         text('3', x + 104, y + 80, { size: 13, color: INK, font: SANS, weight: 700 });
       }],
       ['<pixel-sprite>', (x, y) => {
-        text('<pixel-sprite', x + 10, y + 20, { size: 11, color: ACCENT });
+        text('<pixel-sprite', x + 10, y + 20, { size: 11, color: SKIN });
         text('  src="sprite.json">', x + 10, y + 34, { size: 11, color: SOFT, weight: 400 });
         spr(frameAt(D.anim.look, t + 500), x + cw - N - 12, y + ch - N - 6, 1);
       }],
@@ -314,7 +345,7 @@ const scenes = [
         const fr = [...new Set(D.anim.nod.frames.map(f => f[0]))].slice(0, 6), w = D.visible[2], sx = x + (cw - 3 * w) / 2, sy = y + (ch - 2 * w) / 2;
         fr.forEach((f, i) => spr(f, sx + (i % 3) * w, sy + ((i / 3) | 0) * w, 1, true));
         const i = Math.floor(t / 160) % fr.length;
-        g.strokeStyle = ACCENT; g.lineWidth = 1; g.strokeRect(sx + (i % 3) * w + .5, sy + ((i / 3) | 0) * w + .5, w - 1, w - 1);
+        g.strokeStyle = SILVER; g.lineWidth = 1; g.strokeRect(sx + (i % 3) * w + .5, sy + ((i / 3) | 0) * w + .5, w - 1, w - 1);
       }],
       ['APNG', (x, y) => {
         const s = 2 * D.visible[2], sx = x + (cw - s) / 2, sy = y + (ch - s) / 2;
@@ -331,12 +362,10 @@ const scenes = [
     });
   } },
   { name: 'End card', enter: 'fade', dur: 3000, cap: [], draw(t) {
-    const sx = 150, sy = 104;
-    spr(t < 800 ? D.k.base : frameAt(D.anim.camera, t - 800, 1e9), sx, sy, 2);
-    pix('pixme', 310, 160, { n: 4, color: INK });
-    rect(310, 180, 222, 32, PANEL);
-    text('/plugin install pixme', 322, 201, { size: 15, color: INK });
-    alpha(pop(t, 500), () => bubble('your turn', sx + 34, sy + 30, 'left'));
+    card(t < 800 ? D.k.base : frameAt(D.anim.camera, t - 800, 1e9), 'your turn', () => {
+      rect(310, 180, 222, 32, PANEL);
+      text('/plugin install pixme', 322, 201, { size: 15, color: INK });
+    }, pop(t, 500));
   } },
 ];
 
@@ -411,6 +440,7 @@ window.ready = Promise.all([fonts, ...Object.entries(D.img).map(([k, src]) => ne
   const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true });
   for (const [k, im] of Object.entries(I)) { if (im.width !== N) continue; x.clearRect(0, 0, N, N); x.drawImage(im, 0, 0); PX[k] = x.getImageData(0, 0, N, N).data; }
   flood();
+  if (GALLERY.length !== Object.keys(D.anim).length) throw new Error('GALLERY should list every demo animation');
   for (const a of GALLERY) {   // the start time of the frame that differs most from the base, less 600 ms
     let best = 0, at = 0, n = 0;
     for (const [k, ms] of D.anim[a].frames) { const d = diff(D.k.base, k).length; if (d > best) { best = d; at = n; } n += ms; }

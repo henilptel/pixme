@@ -1,4 +1,4 @@
-// Record docs/video/index.html to docs/video/pixme.mp4 (the full video) and docs/video/pixme.gif (the 12 s README cut).
+// Record docs/video/index.html to docs/video/pixme.mp4 (the full video) and docs/video/pixme.gif (the 16 s README cut).
 //
 // Node 24, no npm packages: starts headless Chrome, drives it over the DevTools protocol with the built-in WebSocket,
 // steps the page's record mode (?record=1) one frame at a time, saves each canvas as a PNG, then runs ffmpeg.
@@ -19,7 +19,8 @@ const ONLY = arg('--only', '');
 const PORT = 9300 + Math.floor(Math.random() * 500);
 // The README GIF: [scene, from s, to s] in each scene's own time; hard cuts between them.
 const GIF_FPS = 30;
-const GIF_CUT = [[0, 0, 2], [3, 0, 2.2], [5, 0, 4], [9, 0, 1.8], [11, 0, 2]];
+// start card, cold open, the eye close-up, the agent writes the blink, many animations, end card (loops to the start card)
+const GIF_CUT = [[0, 0, 1.5], [1, 0, 2], [4, 0, 3.5], [6, 0.4, 5.6], [10, 0, 1.8], [12, 0, 2]];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
