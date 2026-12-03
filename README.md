@@ -38,15 +38,10 @@ No pixel avatar yet? See [docs/pixel-avatar.md](docs/pixel-avatar.md). For Codex
 
 ## <img src="docs/readme/how-it-works.gif" width="32" height="32" align="absmiddle" alt=""> How it works
 
-<p align="center">
-  <img src="docs/readme/picture.png" width="61" height="61" alt="The picture">
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/readme/sprite.png" width="61" height="61" alt="The sprite pixme makes from it">
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/readme/animations.gif" width="61" height="61" alt="One of its animations">
-  <br>
-  <sub>picture &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; sprite &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; animations</sub>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/loop-dark.png">
+  <img src="docs/readme/loop-light.png" width="976" alt="The agent's loop: brief, write the source, render, check, look, done. A failed check or a wrong look goes back to write, up to 5 rounds.">
+</picture>
 
 ## <img src="docs/readme/learn-more.gif" width="32" height="32" align="absmiddle" alt=""> Learn more
 
