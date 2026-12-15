@@ -153,9 +153,7 @@ Links are relative to this folder. Example: {order[0]}.gif
     ]
     block = (
         "// DATA:BEGIN (written by pixme hub from sprite.json and hub-dates.json; edit those, not this)\n"
-        f"const PX = {px}, BIG = {big}, FILES_DIR = {json.dumps(files_dir)};\nconst DATA = [\n "
-        + ",\n ".join(rows)
-        + "\n// DATA:END\n"
+        f"const PX = {px}, BIG = {big}, FILES_DIR = {json.dumps(files_dir)};\nconst DATA = [\n " + ",\n ".join(rows) + "\n// DATA:END\n"
     )
     page = (PAGE / "index.html").read_text()
     page = re.sub(r"// DATA:BEGIN.*?// DATA:END\n", lambda _: block, page, flags=re.S).replace("{{title}}", html.escape(title))
