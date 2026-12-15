@@ -113,10 +113,10 @@ def cmd_sheet(args) -> int:
         doc = root / "outfits" / args.outfit / "outfit.json"
         names = args.actions or (list(json.loads(doc.read_text())["actions"]) if doc.is_file() else [])
         for name in names:
-            print(sheet(root, name, args.scale, args.small, outfit=args.outfit, crop=args.crop))
+            print(sheet(root, name, args.scale, args.small, outfit=args.outfit, crop=args.crop, frame=args.frame))
         return 0
     for name in args.actions or list(mf.load(root / "sprite.json")["actions"]):
-        print(sheet(root, name, args.scale, args.small, crop=args.crop, parts=args.parts))
+        print(sheet(root, name, args.scale, args.small, crop=args.crop, parts=args.parts, frame=args.frame))
     return 0
 
 
@@ -134,7 +134,16 @@ def cmd_map(args) -> int:
     if len(args.rows) not in (0, 2):
         raise ValueError("give two rows, Y0 Y1, or none for every row")
     root = Path(args.dir)
-    print(char_map(Frame.open(root / mf.load(root / "sprite.json")["base"]), *args.rows))
+    m = mf.load(root / "sprite.json")
+    if args.parts:
+        from .look import parts_map
+        from .maps import base_frame
+        from .outfit import tagged
+
+        f = tagged(root, m["actions"][args.action]["frames"][args.frame][0]) if args.action else base_frame(root, m["base"])
+        print(parts_map(f, *args.rows))
+    else:
+        print(char_map(Frame.open(root / m["base"]), *args.rows))
     return 0
 
 
@@ -183,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--outfit", help="sheets/<action>.<outfit>.png: each frame plain and as this outfit dresses it")
             s.add_argument("--all", action="store_true", help="sheets/_all.N.png (with --outfit: _all.<outfit>.N.png): every action")
             s.add_argument("--parts", action="store_true", help="sheets/<action>.parts.png: each frame beside its parts")
+            s.add_argument("--frame", type=int, help="only this frame (play order), big: sheets/<action>.fN.png")
             s.add_argument("--crop", type=_box, help="x,y,w,h: only that part of each frame, to see single pixels (use --scale 12)")
             s.add_argument("--scale", type=int, default=6, help="zoom for the big frames (default 6)")
             s.add_argument("--small", type=int, default=32, help="size of the small strip in px (default 32)")
@@ -194,6 +204,9 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("map", help="print the base as text: one letter per colour, with row and column numbers")
     s.add_argument("rows", nargs="*", type=int, metavar="Y", help="Y0 Y1: only rows Y0 .. Y1-1 (default: all rows)")
+    s.add_argument("--parts", action="store_true", help="one letter per part instead of per colour (the base's parts)")
+    s.add_argument("--action", help="with --parts: a frame of this action instead of the base")
+    s.add_argument("--frame", type=int, default=0, help="with --action: which frame, in play order (default 0)")
     s.add_argument("--dir", default=".", help="sprite folder (default: here)")
     s.set_defaults(fn=cmd_map)
 

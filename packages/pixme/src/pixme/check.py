@@ -79,7 +79,10 @@ def _lint(tree: ast.AST) -> list[str]:
         for mod in mods:
             if mod not in ALLOWED_IMPORTS and not HELPER.match(mod):
                 allowed = ", ".join(sorted(ALLOWED_IMPORTS - {"pixme.sdk"}))
-                problems.append(f"line {node.lineno}: imports {mod}; may import only pixme.sdk, {allowed} and actions/_*.py helpers")
+                problems.append(
+                    f"line {node.lineno}: imports {mod}; may import only pixme.sdk, {allowed} and actions/_*.py helpers "
+                    "(a frame must come out the same on every machine and run: no files, clocks or system calls)"
+                )
     return problems
 
 

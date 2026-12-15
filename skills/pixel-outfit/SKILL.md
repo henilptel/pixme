@@ -32,14 +32,28 @@ Run `pixme --version` first. If `command not found`, install pixme as [docs/inst
    knit and ribbed neck.
 3. **Give the garment its own silhouette.** The base's outline belongs to its old garment: a hood behind the neck
    makes wide, stepped, bulky shoulders. Unless the new garment has a hood or a big collar too, start from
-   `s.torso()`: the shoulders sloping out from the neck to the arms. Where your garment is clear, the under-layer
-   shows (bare neck and shoulders), and outside it the background.
+   `s.torso()`: the shoulders sloping out from the neck to the arms. It starts at the neck's foot (row
+   `hints.neck` y + 2 * height - 1; print `min(y for _, y in s.torso())`), as wide as the neck; `s.torso(top=row)`
+   starts it elsewhere. Where your garment is clear, the under-layer shows (bare neck and shoulders), and outside it
+   the background.
+   **What a garment can paint:** the body (the pixels `pixme map --parts` marks `g` garment and `n` neck) and
+   anything beyond the base, which moves with the body. It never paints the head: the jaw, the chin and the face
+   (`o`, `s`) stay as they are, so a collar drawn over them is lost. Draw collars on body rows; a standing collar
+   goes up the neck, not over the chin.
 4. **Keep the neck.** Where the neckline shows neck, copy the base's own neck pixels
    (`garment.paste(s.base, (x, y, 1, 1))`): its outline and skin then meet the jaw cleanly, with its curve out at
    its foot. Colours of your own there show a seam.
 5. **Hats sit on the hair.** A hat must cover the hair it should hide at rest; hair under it stays under it in every
    frame, however the hair moves. A hat cannot go above the canvas: for a tall cone on a sprite whose hair nearly
    touches the top, make it narrower and set `hide_hair` to its brim's row.
+
+Tools to look before and while you draw:
+- `pixme map --parts [Y0 Y1]`: the rest pose as text, one letter per part (key at the end); `--action A --frame N`
+  shows a frame of an action instead. `pixme map` gives the colours.
+- `print(...)` inside `build(s)` prints while `pixme outfit` runs: print `s.torso()`'s rows, `s.base.tag(x, y)`,
+  `s.hints` (the head, neck and crown boxes).
+- The parts maps beside frames are PNGs: R the part id (`pixme.parts.PARTS`), G and B the rest pixel's x + 1 and
+  y + 1 (0: drawn by the action), A 255 - extra (a sleeve's shade, a side).
 
 ## Write it
 
@@ -64,7 +78,7 @@ def build(s):
         tee[x, top] = LINE if x in (nx - 1, nx + nw) else RIB
     for y in range(ny, top):  # above it, the neck as the base has it
         for x in range(nx, nx + nw):
-            if s.base.tag(x, y)[0] in ("neck", "garment"):
+            if s.base.tag(x, y)[0] == "neck":  # only neck: the old garment's pixels here would show
                 tee.paste(s.base, (x, y, 1, 1))
     return Outfit(
         "tee",  # the name must equal the file name
@@ -81,26 +95,31 @@ def build(s):
 | `Outfit(...)` | What it is |
 | --- | --- |
 | `garment` | A Frame on the rest pose: the new clothes in their own shape, with any neck their neckline shows. Every frame's garment and neck pixels take its colour at the rest pixel they show (a screen's glow on them carries over). Where it is clear, the under-layer shows. Pixels beyond the base's body (a wider coat, a collar over the hair's ends) move with the body. |
-| `sleeves` | An arm's clothes, which actions draw and tag with a shade. Simplest: `[light, mid, dark, outline]`. A pattern: a function `(x, y, shade) -> colour` (stripes follow the frame's rows: `lambda x, y, shade: LINE if shade == 3 else NAVY if y % 3 == 0 else WHITE`). Or `{old colour: new}` to map the colours the actions drew (`pixme parts` lists them by shade). |
+| `sleeves` | An arm's clothes, which actions draw and tag with a shade (0 light, 1 mid, 2 dark, 3 outline or cuff). Simplest: `[light, mid, dark, outline]`. A pattern: a function `(x, y, shade) -> colour` (stripes follow the frame's rows: `lambda x, y, shade: LINE if shade == 3 else NAVY if y % 3 == 0 else WHITE`). Or `{old colour: new colour or such a function}` to map the colours the actions drew (`pixme parts` lists them by shade); colours not in it stay. Actions draw arms long: short sleeves are a function that gives skin colours away from where the arm enters the canvas (arms come in from the bottom edge, so: sleeve near the bottom, skin above). |
 | `hat` | A Frame on the rest pose. It moves with the hair just under its lower edge, so it follows a tilt and not a lagging crown; it goes over hair, skin and the garment, behind hands, props, effects and face wear. |
-| `swing` | `{offset: Frame}` for -2..2: the hat as it swings after the head moves (a pompom). The offset is `2 * (moved left) + (moved up)`, clamped; draw the swinging part the other way. Missing offsets use `hat`. |
+| `swing` | `{offset: Frame}` for -2..2: the hat as it swings for one frame after the head moves (a pompom, a tassel). The offset is `2 * dx + dy` of the head's move since the last frame, where dx > 0 is a move to the left and dy > 0 a move up, clamped to -2..2: +2 or +1 after a move left or up, -2 or -1 after a move right or down. Draw the swinging part lagging behind the move (after a move left, the pompom hangs to the right of its rest place). Keep every variant on the canvas. Missing offsets use `hat`. |
 | `hide_hair` | A rest-pose row: hair above it is hidden too where the hat does not cover it (a narrow hat). |
 | `worn` | `"under"` (default): things worn on the head (headphones) go under the hat; `"over"`: over it. |
 | `leave_out` | `{action: why}`: actions not shown with this outfit. |
 
 An outfit file may import only `pixme.sdk`, the stdlib modules actions may, and `outfits/_name.py` helpers.
+A worked example on a real sprite: the studio's Santa, `studio/outfits/santa.py` and `_santa.py` in the pixme repo
+(a coat that keeps the hood's shape, a fur collar, a hat with a swinging pompom).
+
 An action drawn already wearing an outfit says `Action("ho-ho", outfits=["santa"])`: shown only with that outfit.
 
 ## The loop
 
 1. **Write** `outfits/<name>.py`.
 2. **Render**: `pixme outfit <name>` writes `outfits/<name>/frames/` and `outfits/<name>/outfit.json`.
-3. **Check**: `pixme check` re-dresses every frame and compares; it must pass.
+3. **Check**: `pixme check` re-dresses every frame and compares; it must pass. Its NOTE lines about seams or a
+   floating hand are about the animations, not your outfit: leave them.
 4. **Look**, every action, before you show anything:
    - `pixme sheet --all --outfit <name>`: every action, a row each (`sheets/_all.<name>.N.png`, 11 to an image).
    - `pixme sheet <action> --outfit <name>`: each frame plain and dressed side by side, big. Open it for every
      action with an arm, a prop, a tilt or a lifted head.
-   - `pixme sheet <action> --outfit <name> --crop x,y,w,h --scale 12` to see single pixels.
+   - `pixme sheet <action> --outfit <name> --frame N --scale 10` (one frame, big, plain beside dressed; add
+     `--crop x,y,w,h` to see single pixels). These get their own file names.
 5. **Judge** with the checklist. Fix the outfit (or `leave_out` an action, with why) and go round again, up to 5
    rounds. Judge it yourself first: would someone name the garment at a glance?
 

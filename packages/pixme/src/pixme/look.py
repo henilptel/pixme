@@ -27,12 +27,30 @@ def _checker(w: int, h: int, step: int) -> Image.Image:
 
 
 def sheet(
-    root: Path, name: str, scale: int = 6, small: int = 32, columns: int = 8, outfit: str | None = None, crop=None, parts: bool = False
+    root: Path,
+    name: str,
+    scale: int = 6,
+    small: int = 32,
+    columns: int = 8,
+    outfit: str | None = None,
+    crop=None,
+    parts: bool = False,
+    frame: int | None = None,
 ) -> Path:
     """sheets/<name>.png: every frame at ``scale`` x (nearest neighbour, on a mid-grey checkerboard, labelled with
     index and ms), then a strip of every frame at ``small`` px, smoothed the way a small target shows it.
     With ``outfit``: each frame plain and dressed side by side, sheets/<name>.<outfit>.png. ``crop`` (x, y, w, h):
-    only that part of every frame, to look at a few pixels closely."""
+    only that part of every frame, to look at a few pixels closely. ``frame``: only that frame (play order), big.
+    A crop or a single frame gets its own file name (.crop, .fN), so it never overwrites the whole sheet."""
+    sfx = (f".f{frame}" if frame is not None else "") + (".crop" if crop else "")
+
+    def pick(items):
+        if frame is None:
+            return list(items)
+        items = list(items)
+        if not -len(items) <= frame < len(items):
+            raise ValueError(f"{name} has {len(items)} frames; there is no frame {frame}")
+        return [items[frame]]
 
     def open_(f):
         im = Image.open(root / f).convert("RGBA")
@@ -49,24 +67,24 @@ def sheet(
             raise ValueError(f"{name} is not shown with {outfit}: {why}")
         plain = mf.load(root / "sprite.json")["actions"][name]["frames"]
         frames = []
-        for (pf, ms), (df, _) in zip(plain, entry["frames"], strict=True):  # plain on the left, dressed on the right
+        for (pf, ms), (df, _) in pick(zip(plain, entry["frames"], strict=True)):  # plain left, dressed right
             a, b = open_(pf), open_(df)
             pair = Image.new("RGBA", (a.width * 2 + 1, a.height), (0, 0, 0, 0))
             pair.paste(a, (0, 0))
             pair.paste(b, (a.width + 1, 0))
             frames.append((pair, ms))
         title = f"{name}, plain | in {outfit}: {len(frames)} frames, {sum(ms for _, ms in frames)} ms"
-        return _contact(frames, title, root / "sheets" / f"{name}.{outfit}.png", scale, small, max(1, columns // 2))
+        return _contact(frames, title, root / "sheets" / f"{name}.{outfit}{sfx}.png", scale, small, max(1, columns // 2))
     m = mf.load(root / "sprite.json")
     entry = m["actions"].get(name)
     if entry is None:
         raise ValueError(f"{name} is not rendered yet (run pixme render {name})")
     if parts:
-        return _parts_sheet(root, name, entry, open_, crop, scale, small, columns)
-    frames = [(open_(f), ms) for f, ms in entry["frames"]]
+        return _parts_sheet(root, name, pick(entry["frames"]), open_, crop, scale, small, columns, sfx)
+    frames = [(open_(f), ms) for f, ms in pick(entry["frames"])]
     total = sum(ms for _, ms in frames)
     title = f"{name}: {len(frames)} frames, {total} ms, {'loop' if entry['loop'] else 'once'}"
-    return _contact(frames, title, root / "sheets" / f"{name}.png", scale, small, columns)
+    return _contact(frames, title, root / "sheets" / f"{name}{sfx}.png", scale, small, columns)
 
 
 def overview(root: Path, outfit: str | None = None, scale: int = 2, per_page: int = 11) -> list[Path]:
@@ -149,23 +167,26 @@ def parts(root: Path) -> str:
             for y in range(t.height):
                 for x in range(t.width):
                     part, _, extra = t.tag(x, y)
-                    if part in ("garment", "neck", "sleeve"):
+                    if part in ("garment", "neck", "sleeve", "prop", "effect", "worn", "overlay"):
                         key = f"sleeve, shade {extra}" if part == "sleeve" else part
                         counts.setdefault(key, Counter())[hexstr(t[x, y])] += 1
-    lines.append(f"colours of the parts an outfit replaces, over {len(seen)} frames (most used first):")
+    if not lines:
+        lines.append(f"{BASE_PARTS} and {UNDER} are there (delete one to propose it again)")
+    lines.append(f"colours by part over {len(seen)} frames, most used first: an outfit replaces garment, neck and sleeve;")
+    lines.append("keep its colours apart from the prop, effect, worn and overlay ones, or those get lost against it")
     for key in sorted(counts):
         top = ", ".join(c for c, _ in counts[key].most_common(8))
         lines.append(f"  {key:16s} {top}")
     return "\n".join(lines)
 
 
-def _parts_sheet(root: Path, name: str, entry: dict, open_, crop, scale: int, small: int, columns: int) -> Path:
+def _parts_sheet(root: Path, name: str, frames_in: list, open_, crop, scale: int, small: int, columns: int, sfx: str) -> Path:
     """sheets/<name>.parts.png: each frame beside its parts, in the colours of pixme.parts.SHOW."""
     from .outfit import tagged
     from .parts import SHOW
 
     frames = []
-    for f, ms in entry["frames"]:
+    for f, ms in frames_in:
         t = tagged(root, f)
         pic = Image.new("RGBA", (t.width, t.height), SHOW["none"])
         for y in range(t.height):
@@ -180,7 +201,7 @@ def _parts_sheet(root: Path, name: str, entry: dict, open_, crop, scale: int, sm
         pair.paste(pic, (a.width + 1, 0))
         frames.append((pair, ms))
     title = f"{name}: each frame and its parts"
-    return _contact(frames, title, root / "sheets" / f"{name}.parts.png", scale, small, max(1, columns // 2))
+    return _contact(frames, title, root / "sheets" / f"{name}.parts{sfx}.png", scale, small, max(1, columns // 2))
 
 
 def sheet_base(root: Path, scale: int = 6, small: int = 32) -> Path:
@@ -233,6 +254,27 @@ def char_map(f: Frame, y0: int = 0, y1: int | None = None) -> str:
         row = "".join("." if not f[x, y][3] else keys.setdefault(f[x, y], SYMBOLS[len(keys) % 62]) for x in range(f.width))
         lines.append(f"{y:3} {row}")
     lines.append(" ".join(f"{k}={hexstr(c)}" for c, k in keys.items()))
+    return "\n".join(lines)
+
+
+PART_LETTERS = {"skin": "s", "ear": "e", "neck": "n", "hair": "h", "outline": "o", "feature": "f", "eye": "y", "brow": "b",
+                "mouth": "m", "overlay": "v", "garment": "g", "garment_back": "k", "sleeve": "l", "hand": "a", "prop": "p",
+                "effect": "x", "worn": "w", "face_wear": "z", "behind": "d"}  # fmt: skip
+
+
+def parts_map(f: Frame, y0: int = 0, y1: int | None = None) -> str:
+    """Rows y0 .. y1-1 of a tagged frame as text, one letter per part (the key below), ``.`` for clear."""
+    y1 = f.height if y1 is None else min(y1, f.height)
+    lines = ["    " + "".join(str(x // 10 % 10) for x in range(f.width)), "    " + "".join(str(x % 10) for x in range(f.width))]
+    used = set()
+    for y in range(max(y0, 0), y1):
+        row = ""
+        for x in range(f.width):
+            part = f.tag(x, y)[0] if f[x, y][3] else None
+            row += "." if part is None else PART_LETTERS.get(part, "?")
+            used.add(part)
+        lines.append(f"{y:3} {row}")
+    lines.append(" ".join(f"{k}={p}" for p, k in PART_LETTERS.items() if p in used))
     return "\n".join(lines)
 
 
