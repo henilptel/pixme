@@ -36,11 +36,17 @@ Run `pixme --version` first. If `command not found`, install pixme as [docs/inst
    base pixel outside `hints.head`, so it includes the neck and any skin in the neckline. Leave those clear in
    `clothes` unless the garment covers them. Where the new neckline shows more neck than the base did, copy the
    base's own neck pixels down (`s.base[x, y]`): its outline and skin then match the jaw's, where colours of your
-   own would show a seam.
+   own would show a seam. Keep the neck's shape too: if the base's neck curves out at its foot into the shoulders,
+   the new neck curves out the same way above the neckline, not straight down into it.
 4. Check the headroom for a hat: `pixme map` shows how close the hair is to the top. A hat cannot go above the
    canvas. To make it narrower than the hair (a tall cone), set `hide_hair` to the brim's row: the hair above it that
    the hat does not cover is hidden.
-5. Get the brief. **New clothes must change the garment, not just its colour.** A recoloured hoodie is still a
+5. **The base's outline is the old garment's, not the body's.** A hood behind the neck makes wide, stepped, bulky
+   shoulders; a coat's fur collar does too. Unless the new garment has the same thing (a hood, a big collar), give it
+   its own silhouette: `s.torso()` is one (the neck, then shoulders that slope out to the arms, worked out from
+   `hints.neck` and the base), and put the old shape that sticks out in `remove`. Painting the new garment into the old outline gives a suit or a t-shirt with hoodie
+   shoulders.
+6. Get the brief. **New clothes must change the garment, not just its colour.** A recoloured hoodie is still a
    hoodie: paint the new garment from scratch over the body's outline (flat fill, an outline, a few shades), then
    add what makes it that garment: a t-shirt's round neck, a coat's fur collar, a shirt's collar and placket, a
    sweater's knit and ribbed neck.
@@ -52,22 +58,36 @@ Run `pixme --version` first. If `command not found`, install pixme as [docs/inst
 from pixme.sdk import Frame, Outfit
 
 WHITE, SHADE, LINE = "#F2F2EE", "#C9CBD1", "#5A5F6B"
-SLEEVES = {"#6C6C6C": WHITE, "#727272": WHITE, "#666162": SHADE, "#5B595A": SHADE}  # the old top's fill shades
+SLEEVES = {"#7A7A7A": WHITE, "#6C6C6C": WHITE, "#727272": WHITE, "#666162": SHADE, "#5B595A": SHADE,  # the old
+           "#4F4F4F": SHADE, "#424242": SHADE}  # top's fill shades, from pixme colors (this sprite's)
 
 
 def build(s):
     head = {(x, y) for bx, by, bw, bh in s.hints["head"] for y in range(by, by + bh) for x in range(bx, bx + bw)}
     skin = s.color(30, 33)  # the skin colour: read a face pixel's place off pixme map
-    body = {(x, y) for y in range(s.height) for x in range(s.width) if s.base[x, y][3] and (x, y) not in head}
+    nx, ny, nw, nh = s.hints["neck"]
+    neck = {(x, y) for y in range(ny, ny + 2 * nh - 1) for x in range(nx, nx + nw) if (x, y) not in head}
+    body = s.torso()  # the tee's own silhouette: shoulders sloping from the neck, not the hood's bulk
+    right = max(x for x, _ in body)
     tee = Frame(s.width, s.height)
-    for x, y in body:  # the new garment, painted over the whole body's outline
-        edge = any((x + i, y + j) not in body for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= y + j < s.height)
-        tee[x, y] = LINE if edge else SHADE if x > 44 else WHITE
-    # ...then the details that make it a t-shirt: a round neck with a rib band, skin showing above it, a fold
+    for x, y in body:  # the new garment, painted in its own shape
+        edge = any((x + i, y + j) not in body and (x + i, y + j) not in neck
+                   for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= y + j < s.height)
+        tee[x, y] = LINE if edge else SHADE if x > right - 12 else WHITE
+    # ...then the details that make it a t-shirt: a round neck with a rib band, skin showing above it, a fold.
+    # Where the neckline shows more neck than the base did, copy the base's own neck pixels (s.base[x, y]) down to
+    # it, keeping the neck's curve out at its foot, so it meets the jaw cleanly.
+    gone = Frame(s.width, s.height)  # the old garment's shape the tee does not have (the hood's bulk)
+    for y in range(s.height):
+        for x in range(s.width):
+            q = (x, y)
+            if s.base[q][3] and q not in head and q not in neck and not tee[q][3]:
+                gone[q] = "#000000"
     return Outfit(
         "tee",  # the name must equal the file name
         notes="A white crew-neck t-shirt.",
         clothes=tee,
+        remove=gone,
         recolor=SLEEVES,
         skin=[skin],
     )
@@ -126,6 +146,7 @@ outfit, and copied as it is.
 | --- | --- |
 | Does the hat stay on the head? | It lags, floats, or slides as the head moves; hair tufts poke out past it |
 | Is anything in front still in front? | A hand, a prop or an effect covered by the hat or the clothes |
+| Is the silhouette the new garment's? | Wide, stepped, bulky shoulders from the old hood or collar on a garment that has none |
 | Is it a different garment? | It reads as the old top in a new colour (the hood, the zip, the drawstrings still there) |
 | Any holes? | The background showing through: a neck cut off from the jaw, a gap `remove` left (the `note` lists them) |
 | Any leftovers? | Old-top colours on a sleeve, at the neck or at an edge (the `note` lists where); new clothes on a hand or a prop |

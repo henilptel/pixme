@@ -165,3 +165,15 @@ def test_a_hole_the_outfit_cuts_is_noted(sprite):
     src = src.replace("    return Outfit(", "    cut = Frame(s.width, s.height).fill((0, 50, 61, 1), BLUE)\n    return Outfit(")
     (sprite / "outfits/cap.py").write_text(src.replace('Outfit("cap",', 'Outfit("cap", remove=cut,'))
     assert "holes the outfit made" in render_outfit(sprite, "cap")
+
+
+def test_torso_slopes_from_the_neck_to_the_arms():
+    from pixme.sdk import Sprite
+
+    m = json.loads((DEMO / "sprite.json").read_text())
+    s = Sprite(Frame.open(DEMO / "base.png"), [], [], m["hints"])
+    t = s.torso()
+    nx, ny, nw, nh = m["hints"]["neck"]
+    widths = [sum(1 for x, yy in t if yy == y) for y in range(ny + 2 * nh - 1, 53)]
+    assert widths[0] == nw  # it starts as wide as the neck
+    assert widths == sorted(widths) and widths[-1] > 3 * nw  # and widens, row by row, out to the arms

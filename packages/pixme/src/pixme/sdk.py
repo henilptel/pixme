@@ -279,6 +279,7 @@ class Sprite:
     s.palette   the allowed colours (from the base when the manifest says "auto")
     s.accents   the extra colours the manifest declares
     s.hints     the manifest's hints dict (eye and mouth boxes, the visible box, ...), may be empty
+    s.torso()   a plain top's silhouette (for outfits): shoulders sloping from the neck, not the old garment's shape
     """
 
     def __init__(self, base: Frame, palette: list[Color], accents: list[Color], hints: dict, action: str = "", poses=None):
@@ -323,6 +324,32 @@ class Sprite:
         b = body_l.shift(*body, fill="y") if body != (0, 0) else body_l
         out = Frame.stack(b, whole.shift(*crown), face_l.shift(*head), top.shift(*crown))
         out.anchors = (tuple(head), tuple(crown), tuple(body))
+        return out
+
+    def torso(self, top: int | None = None) -> set[tuple[int, int]]:
+        """The pixels of a plain top's silhouette, from row ``top`` down: shoulders that slope out from the neck
+        (``hints.neck``) to the arms, then as wide as the base. Not the base's own outline, which is the old
+        garment's (a hood makes wide, bulky shoulders). ``top`` defaults to the neck's foot, one neck-height below
+        the neck box. Paint a garment inside it and remove the base's body outside it."""
+        if "neck" not in self.hints:
+            raise ValueError("torso needs hints.neck in sprite.json")
+        nx, ny, nw, nh = self.hints["neck"]
+        top = ny + 2 * nh - 1 if top is None else top
+        rows = {}
+        for y in range(top, self.height):
+            xs = [x for x in range(self.width) if self.base[x, y][3]]
+            if xs:
+                rows[y] = (min(xs), max(xs))
+        widest = max(hi - lo for lo, hi in rows.values())
+        arm = next((y for y in sorted(rows) if y >= top + 3 and rows[y][1] - rows[y][0] >= 0.85 * widest), top + 3)
+        out = set()
+        for y, (lo, hi) in rows.items():
+            if y < arm:  # the shoulders: fast out from the neck, then rounding into the arm (ease out)
+                t = (y - top) / (arm - top)
+                e = 1 - (1 - t) ** 2
+                lo = round(nx - e * (nx - rows.get(arm, (lo, hi))[0]))
+                hi = round(nx + nw - 1 + e * (rows.get(arm, (lo, hi))[1] - (nx + nw - 1)))
+            out |= {(x, y) for x in range(lo, hi + 1)}
         return out
 
     def color(self, x: int, y: int, expect: str | None = None) -> Color:
