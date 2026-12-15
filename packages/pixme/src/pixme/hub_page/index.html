@@ -109,7 +109,12 @@ header .mark { flex:none; }
   .days { overflow:visible; padding-bottom:0; }
 }
 .daygrid { display:grid; }
-.none-found { grid-column:1 / -1; margin:0; padding:2px 0 4px; color:var(--ink-2); font-size:15px; }
+.none-found { grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; gap:10px; padding:min(12vh, 96px) 0 40px; text-align:center; }
+.none-found canvas { width:122px; height:122px; image-rendering:pixelated; }
+.none-found p { margin:0; color:var(--ink-2); max-width:min(90vw, 520px); overflow-wrap:anywhere; }
+.none-found b { color:var(--ink); font-weight:500; }
+.none-found button { font-size:14px; color:var(--ink); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--line); }
+.none-found button:hover { text-decoration-color:var(--ink); }
 .daygrid, #found { grid-template-columns:repeat(auto-fill, minmax(var(--s, 132px), 1fr)); gap:16px 10px; }
 .daygrid .fig img, #found .fig img { width:100%; height:auto; aspect-ratio:1; }
 .daygrid .fig .nm, #found .fig .nm { width:100%; }
@@ -117,6 +122,7 @@ header .mark { flex:none; }
 /* ---------- the card (the parade card) ---------- */
 .scrim { position:fixed; inset:0; z-index:8; background:rgba(0,0,0,.32); opacity:0; pointer-events:none; transition:opacity .3s var(--out); }
 .scrim.open { opacity:1; pointer-events:auto; }
+.scrim.lit { background:transparent; }   /* over the wall the lights go out in the wall itself */
 .card { position:fixed; z-index:9; left:50%; bottom:22px; width:min(880px, calc(100% - 24px)); transform:translate(-50%, calc(100% + 40px));
   transition:transform .5s var(--drawer); background:var(--card); color:var(--ink); border-radius:20px; padding:16px;
   display:grid; grid-template-columns:auto 1fr; gap:26px; max-height:calc(100vh - 44px); overflow:auto; box-shadow:0 24px 60px rgba(0,0,0,.28); }
@@ -282,6 +288,7 @@ function fig(it, size) {
 // dozens of animated GIFs. Nothing on it moves or plays while the card is open or the tab is hidden.
 // Each animation appears once on screen: a row only loops when it is wider than the window.
 const parade = $("parade"), GAP = 10, NAME = 30;
+const PXV = PX;
 const wallGif = n => `${n}/${n}-1x.gif`;
 const ATLAS = new Image(); ATLAS.src = "wall-atlas.png";
 let META = null, SIZE = 124, cardOpen = false, lanes = [], clock = 0, lastT = 0, lastDraw = 0, C = {};
@@ -322,6 +329,7 @@ function draw(lane) {
   lane.items.forEach((it, i) => {
     const x = Math.round(xOf(lane, i) * dpr);
     if (x > cv.width || x + S < 0) return;
+    ctx.globalAlpha = cardOpen && cur && it.n !== cur.n ? 0.1 : 1;   // lights out: only the one you opened stays lit
     ctx.fillStyle = C["--ground-2"]; ctx.beginPath(); ctx.roundRect(x, 0, S, S, 4 * dpr); ctx.fill();
     ctx.drawImage(ATLAS, frameAt(it, clock) * PX, META[it.n].row * PX, PX, PX, x, 0, S, S);
     const on = lane.hover === i;
@@ -335,7 +343,7 @@ function draw(lane) {
     }
   });
 }
-function drawAll() { lanes.forEach(draw); }
+function drawAll() { lanes.forEach(draw); lanes.forEach(l => l.ctx.globalAlpha = 1); }
 function frozen() { return cardOpen || document.hidden || parade.style.display === "none" || $("diary").style.display === "grid"; }
 function tick(t) {
   const dt = Math.min(64, t - (lastT || t)); lastT = t;
@@ -381,13 +389,19 @@ $("q").addEventListener("input", e => { $("qClear").hidden = !e.target.value;
   const hits = [...byName, ...byNote];
   hits.forEach(it => f.appendChild(fig(it, SIZE)));
   if (hits.length) return;
-  // Nothing matched: one quiet line, then never a dead end — the closest names, or else everything, newest first.
-  const pairs = w => new Set([...w].map((c, i) => w.slice(i, i + 2)).filter(x => x.length === 2));
-  const qp = pairs(q), near = DATA.map(x => [x, [...pairs(x.n)].filter(p => qp.has(p)).length]).filter(([, k]) => k).sort((a, b) => b[1] - a[1]).map(([x]) => x);
-  const show = near.length ? near.slice(0, 8) : DATA;
-  const line = document.createElement("p"); line.className = "none-found";
-  line.textContent = `Nothing called “${e.target.value.trim()}”. ${near.length ? "Closest:" : "Here is everything."}`;
-  f.appendChild(line); show.forEach(it => f.appendChild(fig(it, SIZE)));
+  // Nothing matched: the character shrugs, one line, a way back. (Uses an action named like "shrug" if the sprite has one.)
+  const shrug = DATA.find(x => x.n === "shrug") || DATA.find(x => x.n.includes("shrug"));
+  const box = document.createElement("div"); box.className = "none-found";
+  box.innerHTML = `${shrug && META ? `<canvas width="${PXV * 2}" height="${PXV * 2}" aria-hidden="true"></canvas>` : ""}<p>No animation called <b></b></p><button type="button">Clear search</button>`;
+  // The shrug plays at two thirds speed, then holds still for 2 s, so it reads as a shrug, not a twitch.
+  const sc = box.querySelector("canvas");
+  if (sc) { const x = sc.getContext("2d"), m = META[shrug.n], slow = 1.5, play = m.total * slow, t0 = performance.now(); x.imageSmoothingEnabled = false;
+    const tick = t => { if (!sc.isConnected) return; const k = (t - t0) % (play + 2000), i = k < play ? frameAt(shrug, k / slow) : m.d.length - 1;
+      x.clearRect(0, 0, sc.width, sc.height); x.drawImage(ATLAS, i * PXV, m.row * PXV, PXV, PXV, 0, 0, sc.width, sc.height); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); }
+  box.querySelector("b").textContent = `“${e.target.value.trim()}”`;
+  box.querySelector("button").onclick = () => $("qClear").click();
+  f.appendChild(box);
 });
 
 // ---------- diary ----------
@@ -461,8 +475,17 @@ function paintPv() {
 }
 // GIF: built here, frame by frame from the atlas, with the size, background, speed and repeat you chose.
 // The preview is that file, and Download saves the same bytes.
+const gifWaiting = new Map();
 let gifTimer, gifJob = 0, worker, cardSettled = true;
-function queueGif() { clearTimeout(gifTimer); st.gifBlob = null; const f = $("gifInfo"); if (f) f.textContent = "Making the GIF..."; gifTimer = setTimeout(makeGif, cardSettled ? 180 : 560); }
+// While the GIF is being made, the preview holds its first frame still, so the animation plays once, from the start,
+// when the real file arrives (not once from a stand-in and again from the file).
+function holdStill() {
+  if (!META || !cur) return;
+  const r = render(parseInt(st.size), 0), cv = $("cCv");
+  cv.width = r.width; cv.height = r.height; cv.getContext("2d").drawImage(r, 0, 0);
+  cv.hidden = false; $("cImg").hidden = true;
+}
+function queueGif() { clearTimeout(gifTimer); gifJob++; st.gifBlob = null; holdStill(); const f = $("gifInfo"); if (f) f.textContent = "Making the GIF..."; gifTimer = setTimeout(makeGif, cardSettled ? 180 : 560); }
 // Frames are drawn here (cheap); the heavy colour and compression work runs in a worker.
 function makeGif() {
   if (!META || !cur) return Promise.resolve();
@@ -478,15 +501,19 @@ function makeGif() {
   const slow = setTimeout(() => job === gifJob && pv.classList.add("busy"), 250);
   pv.style.setProperty("--p", 0);
   return new Promise(ok => {
-    worker.onmessage = ({ data }) => {
-      if (data.job !== gifJob) return;
-      if (data.progress != null) { pv.style.setProperty("--p", data.progress); return; }
-      clearTimeout(slow); pv.classList.remove("busy");
+    gifWaiting.set(job, { ok, W, slow });
+    worker.onmessage ||= ({ data }) => {   // set once; everything it needs comes from the job it answers
+      const pv = $("pv"), e = gifWaiting.get(data.job);
+      if (data.progress != null) { if (data.job === gifJob) pv.style.setProperty("--p", data.progress); return; }
+      gifWaiting.delete(data.job); if (!e) return;
+      clearTimeout(e.slow);
+      if (data.job !== gifJob) { e.ok(); return; }   // stale: never shown, never saved under this card
+      pv.classList.remove("busy");
       st.gifBlob = new Blob([data.bytes], { type:"image/gif" });
       if (st.gifUrl) URL.revokeObjectURL(st.gifUrl);
-      st.gifUrl = URL.createObjectURL(st.gifBlob); $("cImg").src = st.gifUrl;
-      const f = $("gifInfo"); if (f) f.textContent = `${W} x ${W} px, ${Math.max(1, Math.round(st.gifBlob.size / 1024))} KB`;
-      ok();
+      st.gifUrl = URL.createObjectURL(st.gifBlob); $("cImg").src = st.gifUrl; $("cImg").hidden = false; $("cCv").hidden = true;
+      const f = $("gifInfo"); if (f) f.textContent = `${e.W} x ${e.W} px, ${Math.max(1, Math.round(st.gifBlob.size / 1024))} KB`;
+      e.ok();
     };
     worker.postMessage({ job, W, frames, delays, clear: st.bg === "clear", repeat: st.repeat === "once" ? -1 : 0 }, frames);
   });
@@ -565,6 +592,7 @@ function drawCardInner() {
 }
 function openCard(it) {
   cur = it; lastFocus = document.activeElement; cardOpen = true; document.body.classList.add("carding"); setInert(true);
+  $("scrim").classList.toggle("lit", parade.style.display !== "none" && lanes.length > 0); drawAll();
   $("cImg").src = wallGif(it.n); $("cName").textContent = it.n;   // the 28 KB copy shows at once; the real file replaces it
   cardSettled = false; setTimeout(() => cardSettled = true, 520);
   st.frame = META ? Math.floor(META[it.n].d.length / 2) : 0;
@@ -577,7 +605,7 @@ function openCard(it) {
 }
 function setInert(on) { document.querySelectorAll("body > header, #parade, #found, #diary, #srList").forEach(el => el.inert = on); }
 function closeCard() {
-  cardOpen = false; document.body.classList.remove("carding"); setInert(false);
+  cardOpen = false; document.body.classList.remove("carding"); setInert(false); drawAll();
   $("card").classList.remove("open"); $("scrim").classList.remove("open");
   setTimeout(() => { if (!cardOpen) $("card").hidden = true; }, 500);
   history.replaceState(null, "", location.pathname);

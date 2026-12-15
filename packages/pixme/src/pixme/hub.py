@@ -64,6 +64,13 @@ def hub(root: Path, out: Path | None = None, title: str | None = None, secret: b
         raise ValueError("no rendered actions yet (run pixme render)")
     out = out or root / "hub"
     title = title or root.resolve().name
+    # File names are <action><suffix>, so "wave" and "wave-anim" would overwrite each other's files.
+    clash = [n for n in names for s in FILES.values() if s.startswith("-") and n + s.rsplit(".", 1)[0] in names]
+    if clash:
+        raise ValueError(f"action names collide with file names: {', '.join(sorted(set(clash)))}; rename one of each pair")
+    # A rebuild replaces only the hub's own parts; it refuses a folder that holds something else.
+    if out.exists() and any(out.iterdir()) and not any((out / "files").glob("**/index.json")):
+        raise ValueError(f"{out} is not empty and is not a pixme hub; pick an empty folder")
     w, h = m["size"]
     px = max(w, h)
     scale = max(1, 1000 // px)  # the full files are about 1000 px, at a whole-number zoom
@@ -74,6 +81,7 @@ def hub(root: Path, out: Path | None = None, title: str | None = None, secret: b
     old, token = _old(out)
     dates_file = root / "hub-dates.json"
     made = json.loads(dates_file.read_text()) if dates_file.exists() else {}
+    made = {n: d for n, d in made.items() if isinstance(d, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", d)}  # bad entries: redo
     for n in names:
         if n not in made:
             if "made" in old.get(n, {}):
@@ -81,16 +89,13 @@ def hub(root: Path, out: Path | None = None, title: str | None = None, secret: b
             else:
                 t = max((root / f).stat().st_mtime for f, _ in m["actions"][n]["frames"])
                 made[n] = datetime.date.fromtimestamp(t).isoformat()
-    made = {n: made[n] for n in names}
-    dates_file.write_text(json.dumps(made, indent=1) + "\n")
+    dates_file.write_text(json.dumps(made, indent=1) + "\n")  # removed actions keep their day, should they return
     order = sorted(names, key=lambda n: made[n], reverse=True)  # newest day first; sprite.json order within a day
 
-    for name in OURS:
-        p = out / name
-        if p.is_dir():
-            shutil.rmtree(p)
-        else:
-            p.unlink(missing_ok=True)
+    # Build beside the old hub and swap at the end, so a failed build leaves the old one (and its links) intact.
+    final, out = out, out / ".pixme-hub-build"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
     files_dir = f"files/{token or secrets.token_urlsafe(18)}" if secret else "files"
     F = out / files_dir
     E = out / "export"
@@ -148,7 +153,9 @@ Links are relative to this folder. Example: {order[0]}.gif
 
     # The page, its encoder and its icons.
     rows = [
-        json.dumps([n, made[n], index[n]["ms"], int(bool(index[n]["loop"])), m["actions"][n].get("notes", "")[:240]], separators=(",", ":"))
+        json.dumps(
+            [n, made[n], index[n]["ms"], int(bool(index[n]["loop"])), m["actions"][n].get("notes", "")[:240]], separators=(",", ":")
+        ).replace("<", "\\u003c")  # a note holding "</script>" must not end the page's script
         for n in order
     ]
     block = (
@@ -183,6 +190,16 @@ Links are relative to this folder. Example: {order[0]}.gif
     # Keep the hub out of search engines (_headers is read by Cloudflare and Netlify).
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex, nofollow\n")
+    for name in OURS:
+        p = final / name
+        if p.is_dir():
+            shutil.rmtree(p)
+        else:
+            p.unlink(missing_ok=True)
+        if (out / name).exists():
+            (out / name).rename(p)
+    shutil.rmtree(out)
+    out = final
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     return f"{len(names)} animations, {size / 1e6:.1f} MB in {out} (files at {files_dir}/)"
 

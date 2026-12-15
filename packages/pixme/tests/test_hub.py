@@ -96,3 +96,23 @@ def test_hub_secret_path_is_kept_and_dates_stay(tmp_path):
     assert after["idle"] == "2020-01-02" and after["wake"] == "2021-03-04"
     assert json.loads(index.read_text())["wake"]["made"] == "2021-03-04"
     assert (out / "keep.txt").exists()
+
+
+def test_hub_is_careful_with_notes_folders_and_names(tmp_path):
+    sprite = tmp_path / "sprite"
+    shutil.copytree(FULL, sprite)
+    m = json.loads((sprite / "sprite.json").read_text())
+    m["actions"]["alert"]["notes"] = "hi </script><script>alert(1)</script>"
+    (sprite / "sprite.json").write_text(json.dumps(m))
+    assert main(["hub", "--dir", str(sprite)]) == 0
+    page = (sprite / "hub" / "index.html").read_text()
+    assert "<script>alert(1)" not in page and "\\u003c/script>" in page  # a note cannot end the page's script
+    assert not (sprite / "hub" / ".pixme-hub-build").exists()
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "notes.txt").write_text("mine")
+    assert main(["hub", "--dir", str(sprite), "--out", str(other)]) == 1  # not a hub: left alone
+    assert (other / "notes.txt").read_text() == "mine" and not (other / "files").exists()
+    m["actions"]["alert-anim"] = m["actions"]["alert"]
+    (sprite / "sprite.json").write_text(json.dumps(m))
+    assert main(["hub", "--dir", str(sprite)]) == 1  # alert-anim.png would be both alert's APNG and alert-anim's GIF

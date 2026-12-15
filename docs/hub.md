@@ -21,9 +21,9 @@ What is in the folder: `index.html`, the wall's frame atlas and small GIFs (`exp
 
 A rebuild replaces only those parts; anything else you put in the folder stays.
 
-**Dates.** The diary groups animations by the day they were made. The first build takes that day from the
-newest modification time of the action's frame files; after that it is kept in `files/index.json`, so later
-renders do not move it. To change a date, edit `made` there and rebuild.
+**Dates.** The diary groups animations by the day they were made. Those days live in `hub-dates.json` next to
+`sprite.json`, so commit it with your sprite. A new action gets the newest modification time of its frame files,
+once. To change a day, edit `hub-dates.json` and rebuild.
 
 ## Open it
 
