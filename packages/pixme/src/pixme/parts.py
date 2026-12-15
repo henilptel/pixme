@@ -5,8 +5,8 @@ Every frame carries a tag per pixel, made where the pixel is drawn (never guesse
     part   what it is: skin, hair, an eye, the garment, a sleeve, a hand, a prop, an effect, ... (``PARTS``)
     src    the rest pose's pixel it shows, for pixels copied from the base (moved, stretched or repeated), or
            none for pixels an action draws
-    extra  a small number whose meaning depends on the part: left/right for eyes, hands and sleeves, a sleeve
-           pixel's shade (0 light .. 3 outline)
+    extra  a small number: for drawn pixels, left/right (eyes, hands) or a sleeve pixel's shade (0 light .. 3
+           outline); for copied pixels, LIT when a light recoloured it (a screen's glow)
 
 Outfits look parts and sources up; checks test them. Stored beside each frame as ``NN.map.png`` (RGBA: R part,
 G src x + 1, B src y + 1, A 255 - extra), so canvases up to 254 px.
@@ -67,6 +67,7 @@ SHOW = {
     "behind": (90, 90, 100, 255),
 }
 
+LIT = 1  # the extra of a copied pixel (one with a source) recoloured by a light: Frame.light
 MAX_SIDE = 254  # src is stored as x + 1, y + 1 in 8 bits
 
 

@@ -2,8 +2,8 @@
 
 Failures (the map is wrong):
 - complete: every opaque pixel has a part.
-- honest copies: a pixel that says it shows rest pixel r has r's colour (or r's colour under a light, within LIGHT
-  per channel: a screen's glow) and r's part. A wrong source, or a relabelled region, shows up here.
+- honest copies: a pixel that says it shows rest pixel r has exactly r's colour (unless it is marked lit: a screen's
+  glow, Frame.light) and r's part. A wrong source, or a relabelled region, shows up here.
 
 Notes (about the drawing, for a person to look at):
 - seams: neighbouring pixels of one part (not hair: strands slide and part) that moved apart, though neither is a
@@ -15,10 +15,8 @@ Notes (about the drawing, for a person to look at):
 
 from __future__ import annotations
 
-from .parts import BODY
+from .parts import BODY, LIT
 from .sdk import Frame
-
-LIGHT = 60  # how far a lit copy may be from its rest colour, per channel
 
 
 def check_frame(f: Frame, base: Frame) -> tuple[list[str], list[str]]:
@@ -36,14 +34,14 @@ def check_frame(f: Frame, base: Frame) -> tuple[list[str], list[str]]:
             c = f[x, y]
             if not c[3]:
                 continue
-            part, r, _ = f.tag(x, y)
+            part, r, extra = f.tag(x, y)
             if part == "none":
                 untagged.append((x, y))
                 continue
             if r is None:
                 continue
             b = base[r]
-            if not b[3] or max(abs(c[i] - b[i]) for i in range(3)) > LIGHT:
+            if not b[3] or (extra != LIT and c != b):
                 wrong_colour.append((x, y))
             if base.tag(*r)[0] != part:
                 wrong_part.append((x, y))

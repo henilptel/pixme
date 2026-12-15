@@ -31,7 +31,7 @@ import io
 import math
 import random as _random
 
-from .parts import NAMES, part_id
+from .parts import LIT, NAMES, part_id
 
 Color = tuple[int, int, int, int]
 Box = tuple[int, int, int, int]
@@ -149,6 +149,12 @@ class Frame:
             return ("none", None, 0)
         p, sx, sy, e = self._tag[(y * self.width + x) * 4 : (y * self.width + x) * 4 + 4]
         return (NAMES.get(p, "none"), (sx - 1, sy - 1) if sx else None, e)
+
+    def light(self, x: int, y: int, color) -> Frame:
+        """Recolour a pixel by a light on it (a screen's glow): it keeps its part and source, marked lit, so an
+        outfit carries the same light onto its own colours there."""
+        part, src, extra = self.tag(x, y)
+        return self.put(x, y, color, part, src=src, extra=LIT if src is not None else extra)
 
     def retag(self, box: Box | None = None, part: str = "prop", only=None) -> Frame:
         """Tag the opaque pixels inside ``box`` (default: all) as ``part``, keeping their sources. ``only``: a
