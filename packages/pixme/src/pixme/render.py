@@ -16,7 +16,6 @@ import types
 from pathlib import Path
 
 from . import manifest as mf
-from .anchors import Matcher, flat, unflat
 from .maps import BASE_PARTS, base_frame, map_png
 from .sdk import Action, Frame, Sprite, rgba
 
@@ -127,11 +126,9 @@ def same_pixels(path: Path, png: bytes) -> bool:
     return path.is_file() and Frame.open(path) == Frame.open(io.BytesIO(png))
 
 
-def write(root: Path, m: dict, a: Action, matcher: Matcher | None = None) -> dict:
-    """Write frames/<name>/NN.png and return the manifest entry. A file whose pixels did not change is kept as it is.
-
-    The entry's anchors: the ones the action gave, and for the other frames the matcher's (kept from the last render
-    when the frames did not change, so a re-render costs nothing and never moves one)."""
+def write(root: Path, m: dict, a: Action) -> dict:
+    """Write frames/<name>/NN.png (and NN.map.png, its parts, for a sprite with parts) and return the manifest
+    entry. A file whose pixels did not change is kept as it is."""
     pngs, order, uniq = encode(a)
     out = root / "frames" / a.name
     out.mkdir(parents=True, exist_ok=True)
@@ -140,12 +137,10 @@ def write(root: Path, m: dict, a: Action, matcher: Matcher | None = None) -> dic
     for old in out.glob("*.png"):
         if old.name not in keep:
             old.unlink()
-    changed = False
     for i, data in enumerate(pngs):
         path = out / f"{i:02d}.png"
         if not same_pixels(path, data):
             path.write_bytes(data)
-            changed = True
         if maps:
             mp = out / f"{i:02d}.map.png"
             data = map_png(uniq[i])
@@ -158,37 +153,7 @@ def write(root: Path, m: dict, a: Action, matcher: Matcher | None = None) -> dic
         entry["after"] = a.after
     if a.outfits:
         entry["outfits"] = list(a.outfits)
-    if matcher is not None:
-        old = m["actions"].get(a.name, {})
-        entry["anchors"] = frame_anchors(a, pngs, order, matcher, None if changed or old.get("frames") != entry["frames"] else old)
     return entry
-
-
-def frame_anchors(a: Action, pngs: list[bytes], order: list, matcher: Matcher, old: dict | None = None) -> list[list]:
-    """[[head dx, dy, crown dx, dy, body dx, dy], ...] per frame: given by the action, else found by the matcher."""
-    given = [None if v is None else {"head": v[0], "crown": v[1], "body": v[2]} for v in a.anchors]
-    if old and old.get("anchors") and len(old["anchors"]) == len(given):
-        kept = [unflat(v) for v in old["anchors"]]
-        if all(g is None or g == k for g, k in zip(given, kept, strict=True)):
-            return [list(v) for v in old["anchors"]]
-    if all(g is not None for g in given):
-        return [flat(g) for g in given]
-    found, cache = [], {}
-    for g, (i, _) in zip(given, order, strict=True):
-        if g is None and i not in cache:
-            cache[i] = matcher.frame(pngs[i])
-        found.append(g if g is not None else cache[i])
-    return [flat(v) for v in matcher.settle(found)]
-
-
-def matcher_for(root: Path, m: dict) -> Matcher | None:
-    """A matcher for this sprite, or None when its hints do not name a head and a neck (no anchors then)."""
-    hints = m.get("hints", {})
-    if "head" not in hints or "neck" not in hints:
-        return None
-    from PIL import Image
-
-    return Matcher(Image.open(root / m["base"]), hints)
 
 
 def render(root: Path, names: list[str] | None = None) -> list[str]:
@@ -204,9 +169,8 @@ def render(root: Path, names: list[str] | None = None) -> list[str]:
     todo = names or available
     ctx = {"built": {}, "stack": []}
     built = [build(root, m, n, ctx) for n in todo]  # build all first: one bad action writes nothing
-    matcher = matcher_for(root, m)
     for a in built:
-        m["actions"][a.name] = write(root, m, a, matcher)
+        m["actions"][a.name] = write(root, m, a)
     if not names:
         for gone in set(m["actions"]) - set(available):
             del m["actions"][gone]

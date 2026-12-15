@@ -189,5 +189,5 @@ def play(s, name, notes, frames):
             draw_hand(o, ink, hand, cx, cy - 2, tilt)
         for x, y, ch in p["fx"]:
             o.put(x, y, ink[ch], "effect")
-        a.hold(o, p["ms"], head=(0, p["hy"]), crown=hair)
+        a.hold(o, p["ms"])
     return a

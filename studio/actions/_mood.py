@@ -157,5 +157,5 @@ def play(s, name, loop, notes, poses, accent=None):
             phones(o, k, p["hx"], p["hy"], accent)
         for x, y, fade in p["notes"]:
             o.stamp(x, y, NOTE, {"#": k["fade"][fade]}, part="effect")
-        a.hold(o, p["ms"], head=(p["hx"], p["hy"]), crown=hair, body=(0, p["by"]))
+        a.hold(o, p["ms"])
     return a

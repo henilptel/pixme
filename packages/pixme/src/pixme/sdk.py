@@ -179,10 +179,7 @@ class Frame:
         return hash((self.width, self.height, bytes(self._px)))
 
     def copy(self) -> Frame:
-        out = Frame(self.width, self.height, self._px, self._tag)
-        if hasattr(self, "anchors"):  # a frame from s.move keeps its anchors through copies and drawing on it
-            out.anchors = self.anchors
-        return out
+        return Frame(self.width, self.height, self._px, self._tag)
 
     def colors(self) -> set[Color]:
         """Every colour with alpha > 0 in the frame."""
@@ -369,16 +366,12 @@ class Sprite:
         """A frame with the head of ``face`` (default the base) moved by ``head``, the top of the hair (rows above
         ``hints.crown``) by ``crown`` (default: with the head; give the head's previous offset for hair that lands a
         frame late, see ``lag``) and the body by ``body``. Needs hints.head and hints.neck.
-
-        The frame remembers these offsets, so ``a.hold(frame, ms)`` records them as the frame's anchors, which
-        outfits use to dress it. A frame built another way can name them: ``a.hold(frame, ms, head=(0, 1))``.
         """
         crown = head if crown is None else crown
         whole, body_l, _ = self.layers(face)
         face_l, _, top = self.layers(face, crown=int(self.hints.get("crown", 0)))
         b = body_l.shift(*body, fill="y") if body != (0, 0) else body_l
         out = Frame.stack(b, whole.shift(*crown), face_l.shift(*head), top.shift(*crown))
-        out.anchors = (tuple(head), tuple(crown), tuple(body))
         return out
 
     def torso(self, top: int | None = None) -> set[tuple[int, int]]:
@@ -450,29 +443,10 @@ class Action:
         self.name, self.loop, self.notes, self.after = name, loop, notes, after
         self.outfits = list(outfits or [])
         self.frames: list[tuple[Frame, int]] = []
-        self.anchors: list[tuple | None] = []  # per frame: (head, crown, body) offsets, or None (pixme render finds them)
 
-    def hold(
-        self,
-        frame: Frame,
-        ms: int,
-        head: tuple[int, int] | None = None,
-        crown: tuple[int, int] | None = None,
-        body: tuple[int, int] | None = None,
-    ) -> Action:
-        """Append a snapshot of ``frame``, shown for ``ms`` milliseconds.
-
-        head, crown, body: where the head, the top of the hair and the body are in this frame, as offsets from the
-        base (the frame's anchors). A frame from ``s.move`` knows them; give them for a frame you moved another way;
-        leave them out and pixme render finds them. ``crown`` defaults to ``head``, ``body`` to (0, 0).
-        """
-        if head is None and crown is None and body is None:
-            known = getattr(frame, "anchors", None)
-        else:
-            h = head if head is not None else (0, 0)
-            known = (tuple(h), tuple(crown if crown is not None else h), tuple(body if body is not None else (0, 0)))
+    def hold(self, frame: Frame, ms: int) -> Action:
+        """Append a snapshot of ``frame`` (with its pixels' parts), shown for ``ms`` milliseconds."""
         self.frames.append((frame.copy(), ms))
-        self.anchors.append(known)
         return self
 
 
@@ -483,9 +457,9 @@ class Outfit:
     garment     a Frame on the rest pose: the clothes on the body, in their own shape (``s.torso()``), with any skin
                 their neckline shows. Where it is clear, the sprite's under-layer (base.under.png) shows: draw the whole
                 garment, not only what differs from the old one.
-    sleeves     {old colour: new colour}: an arm's clothes, by the colour the action drew them in. A new colour may be
-                a function (x, y, shade) -> colour of the frame pixel (a pattern: stripes); shade is 0 light .. 3
-                outline. Or one function (old, x, y, shade) -> colour or None (keep).
+    sleeves     an arm's clothes. Simplest: four colours by shade, [light, mid, dark, outline] (every action tags its
+                sleeve pixels with a shade). Or a function (x, y, shade) -> colour for a pattern (stripes), or
+                {old colour: new colour (or such a function)} to map the colours the actions drew exactly.
     hat         a Frame on the rest pose: the head piece. It moves with the head; hair it covers at rest stays under it.
     swing       {offset: Frame}: the hat as it swings after the head moves (offset -2..2: 2 * moved left + moved up;
                 draw the swinging part the other way). Missing offsets use ``hat``.
@@ -510,10 +484,15 @@ class Outfit:
             raise ValueError(f'worn must be "under" or "over", got {worn!r}')
         self.name, self.notes = name, notes
         self.garment = garment.copy() if garment is not None else None
+        self._ramp = self._fn = None
+        self.sleeves = {}
         if callable(sleeves):
-            self._sleeve_fn, self.sleeves = sleeves, True
+            self._fn = sleeves
+        elif isinstance(sleeves, list | tuple):
+            if len(sleeves) != 4:
+                raise ValueError("sleeves as a list are four colours: light, mid, dark, outline")
+            self._ramp = [rgba(c) for c in sleeves]
         else:
-            self._sleeve_fn = None
             self.sleeves = {rgba(k): v if callable(v) else rgba(v) for k, v in (sleeves or {}).items()}
         self.hat = hat.copy() if hat is not None else None
         self.swing = {int(k): v.copy() for k, v in (swing or {}).items()}
@@ -524,11 +503,16 @@ class Outfit:
     def hat_for(self, offset: int) -> Frame:
         return self.swing.get(offset, self.hat)
 
+    @property
+    def dresses_sleeves(self) -> bool:
+        return bool(self.sleeves) or self._ramp is not None or self._fn is not None
+
     def sleeve(self, old, x: int, y: int, shade: int = 0):
-        """The new colour of a sleeve pixel drawn in ``old`` at (x, y), or None to keep it."""
-        if self._sleeve_fn is not None:
-            v = self._sleeve_fn(old, x, y, shade)
-            return None if v is None else rgba(v)
+        """The new colour of a sleeve pixel drawn in ``old`` at (x, y) with ``shade``, or None to keep it."""
+        if self._ramp is not None:
+            return self._ramp[min(shade, 3)]
+        if self._fn is not None:
+            return rgba(self._fn(x, y, shade))
         v = self.sleeves.get(old)
         if v is None:
             return None

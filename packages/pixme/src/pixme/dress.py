@@ -77,7 +77,7 @@ def dress(f: Frame, base: Frame, under: Frame | None, o: Outfit, crown: int, swa
                     out.put(x, y, _lit(under[r], f[x, y], base[r]), "neck", src=r)
                 else:
                     out.put(x, y, CLEAR)
-            elif part == "sleeve" and o.sleeves:
+            elif part == "sleeve" and o.dresses_sleeves:
                 new = o.sleeve(f[x, y], x, y, extra)
                 if new is not None:
                     out.put(x, y, new, "sleeve", extra=extra)

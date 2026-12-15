@@ -146,22 +146,7 @@
         ["frames/alert/11.png", 80],
         ["frames/alert/00.png", 220]
       ],
-      "notes": "Eyes snap wide with small pupils and white above them and a 1 px startle, a sweat drop forms at the right temple and slides down beside the face on an arc, then the face settles.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Eyes snap wide with small pupils and white above them and a 1 px startle, a sweat drop forms at the right temple and slides down beside the face on an arc, then the face settles."
     },
     "approved": {
       "loop": false,
@@ -179,21 +164,7 @@
         ["frames/approved/10.png", 140],
         ["frames/approved/00.png", 160]
       ],
-      "notes": "Chin up, one firm 2 px nod with happy eyes and a closed smile; a green check pops at the top right, overshoots, dissolves; back to idle.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 2, 0, 1, 0, 0],
-        [0, 1, 0, 2, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Chin up, one firm 2 px nod with happy eyes and a closed smile; a green check pops at the top right, overshoots, dissolves; back to idle."
     },
     "bye": {
       "loop": false,
@@ -213,23 +184,7 @@
         ["frames/bye/08.png", 500],
         ["frames/bye/00.png", 120]
       ],
-      "notes": "Bye: a slower, lower wave at chin height with a closed smile, then the hand sinks away.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Bye: a slower, lower wave at chin height with a closed smile, then the hand sinks away."
     },
     "camera": {
       "loop": false,
@@ -245,19 +200,7 @@
         ["frames/camera/08.png", 160],
         ["frames/camera/00.png", 200]
       ],
-      "notes": "Wink at the camera: the right eye snaps shut into a curved line, the cheek lifts, a smirk and a 1 px lean toward the wink; the flash fires from the top-left corner while the eye is closed, then the eye opens and the face settles.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [1, 0, 0, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Wink at the camera: the right eye snaps shut into a curved line, the cheek lifts, a smirk and a 1 px lean toward the wink; the flash fires from the top-left corner while the eye is closed, then the eye opens and the face settles."
     },
     "celebrate": {
       "loop": false,
@@ -277,23 +220,7 @@
         ["frames/celebrate/12.png", 260],
         ["frames/celebrate/00.png", 200]
       ],
-      "notes": "Eyes close into happy arcs with a wide open smile and stronger blush, a 1 px dip and hop with squash and stretch and the hair a frame late, gold and white confetti bursts and flutters down; back to idle.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 2, 0, 1],
-        [0, -1, 0, 0, 0, 0],
-        [0, -1, 0, -1, 0, -1],
-        [0, -1, 0, -1, 0, -1],
-        [0, 0, 0, -1, 0, 0],
-        [0, 1, 0, 2, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Eyes close into happy arcs with a wide open smile and stronger blush, a 1 px dip and hop with squash and stretch and the hair a frame late, gold and white confetti bursts and flutters down; back to idle."
     },
     "coffee": {
       "loop": false,
@@ -320,30 +247,7 @@
         ["frames/coffee/19.png", 200],
         ["frames/coffee/00.png", 150]
       ],
-      "notes": "Coffee: a steaming red mug rises at the side, eyes drop to it, it arcs up to the mouth, eyes close and the head tips back 1 px to sip, then a content ahh as it lowers and the steam curls away.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Coffee: a steaming red mug rises at the side, eyes drop to it, it arcs up to the mouth, eyes close and the head tips back 1 px to sip, then a content ahh as it lowers and the steam curls away."
     },
     "facepalm": {
       "loop": false,
@@ -365,25 +269,7 @@
         ["frames/facepalm/14.png", 80],
         ["frames/facepalm/00.png", 120]
       ],
-      "notes": "Facepalm: eyes roll and shut, the hand slaps up over the eye and forehead and the head dips 1 px, a hold, then a slow drag down the face; deadpan lids and a pressed mouth.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Facepalm: eyes roll and shut, the hand slaps up over the eye and forehead and the head dips 1 px, a hold, then a slow drag down the face; deadpan lids and a pressed mouth."
     },
     "fidget": {
       "loop": false,
@@ -407,27 +293,7 @@
         ["frames/fidget/10.png", 50],
         ["frames/fidget/00.png", 250]
       ],
-      "notes": "Bored fidget: eyes glance left then right, lips press and the right cheek puffs in a 1 px shoulder shrug, a blink, back to idle.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, -1],
-        [0, -1, 0, 0, 0, -1],
-        [0, -1, 0, -1, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Bored fidget: eyes glance left then right, lips press and the right cheek puffs in a 1 px shoulder shrug, a blink, back to idle."
     },
     "glance-left": {
       "loop": false,
@@ -443,19 +309,7 @@
         ["frames/glance-left/08.png", 90],
         ["frames/glance-left/00.png", 180]
       ],
-      "notes": "Glance left: the eyes dart 2 px to the left, the head turns 1 px a frame later, a short look, then back.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [-1, 0, 0, 0, 0, 0],
-        [-1, 0, -2, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [0, 0, -1, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Glance left: the eyes dart 2 px to the left, the head turns 1 px a frame later, a short look, then back."
     },
     "glance-right": {
       "loop": false,
@@ -471,19 +325,7 @@
         ["frames/glance-right/08.png", 90],
         ["frames/glance-right/00.png", 180]
       ],
-      "notes": "Glance right: the eyes dart 2 px to the right, the head turns 1 px a frame later, a short look, then back.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [1, 0, 0, 0, 0, 0],
-        [1, 0, 2, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Glance right: the eyes dart 2 px to the right, the head turns 1 px a frame later, a short look, then back."
     },
     "happy": {
       "loop": false,
@@ -497,17 +339,7 @@
         ["frames/happy/06.png", 150],
         ["frames/happy/00.png", 200]
       ],
-      "notes": "Eyes curve into happy arcs and the mouth smiles after a small squint; settles back to neutral.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Eyes curve into happy arcs and the mouth smiles after a small squint; settles back to neutral."
     },
     "hello": {
       "loop": false,
@@ -530,26 +362,7 @@
         ["frames/hello/08.png", 260],
         ["frames/hello/00.png", 120]
       ],
-      "notes": "Hello: the forearm swings up from a low elbow, the open palm waves on an arc beside the cheek with a grin, then drops.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Hello: the forearm swings up from a low elbow, the open palm waves on an arc beside the cheek with a grin, then drops."
     },
     "idle": {
       "loop": true,
@@ -567,21 +380,7 @@
         ["frames/idle/04.png", 60],
         ["frames/idle/03.png", 1000]
       ],
-      "notes": "Neutral face: shoulders rise 1 px every 2.6 s, eyes blink every 2.4-2.8 s.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, -1],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, -1],
-        [0, 0, 0, 0, 0, -1],
-        [0, 0, 0, 0, 0, -1],
-        [0, 0, 0, 0, 0, -1],
-        [0, 0, 0, 0, 0, -1]
-      ]
+      "notes": "Neutral face: shoulders rise 1 px every 2.6 s, eyes blink every 2.4-2.8 s."
     },
     "look": {
       "loop": true,
@@ -602,24 +401,7 @@
         ["frames/look/12.png", 70],
         ["frames/look/11.png", 50]
       ],
-      "notes": "Waiting: eyes look left, the head leans 1 px after them, then right, back to centre and a blink.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [-1, 0, 0, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [0, 0, -1, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [1, 0, 0, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Waiting: eyes look left, the head leans 1 px after them, then right, back to centre and a blink."
     },
     "music": {
       "loop": true,
@@ -641,25 +423,7 @@
         ["frames/music/14.png", 120],
         ["frames/music/15.png", 240]
       ],
-      "notes": "Headphones on, eyes closed with a small smile; the head dips 1 px on every beat (100 bpm) swaying left and right with the hair landing late, eighth notes rise and fade on each side.",
-      "anchors": [
-        [-1, 1, 0, 0, 0, 0],
-        [-1, 1, -1, 1, 0, 0],
-        [-1, 0, -1, 1, 0, 0],
-        [0, 0, -1, 0, 0, 0],
-        [1, 1, 0, 0, 0, 0],
-        [1, 1, 1, 1, 0, 0],
-        [1, 0, 1, 1, 0, 0],
-        [0, 0, 1, 0, 0, 0],
-        [-1, 1, 0, 0, 0, 0],
-        [-1, 1, -1, 1, 0, 0],
-        [-1, 0, -1, 1, 0, 0],
-        [0, 0, -1, 0, 0, 0],
-        [1, 1, 0, 0, 0, 0],
-        [1, 1, 1, 1, 0, 0],
-        [1, 0, 1, 1, 0, 0],
-        [0, 0, 1, 0, 0, 0]
-      ]
+      "notes": "Headphones on, eyes closed with a small smile; the head dips 1 px on every beat (100 bpm) swaying left and right with the hair landing late, eighth notes rise and fade on each side."
     },
     "nod": {
       "loop": false,
@@ -676,20 +440,7 @@
         ["frames/nod/06.png", 100],
         ["frames/nod/00.png", 160]
       ],
-      "notes": "Yes nod: chin up 1 px, down 2 px, back, a smaller 1 px nod, settle; the crown of the hair lands a frame late.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 2, 0, 1, 0, 0],
-        [0, 1, 0, 2, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Yes nod: chin up 1 px, down 2 px, back, a smaller 1 px nod, settle; the crown of the hair lands a frame late."
     },
     "poke": {
       "loop": false,
@@ -706,20 +457,7 @@
         ["frames/poke/09.png", 120],
         ["frames/poke/00.png", 150]
       ],
-      "notes": "Poked: the head squashes 1 px, eyes squeeze shut >< with a small o, then a giggle with a 1 px bounce, hair follow-through and blush; back to idle.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Poked: the head squashes 1 px, eyes squeeze shut >< with a small o, then a giggle with a 1 px bounce, hair follow-through and blush; back to idle."
     },
     "sad": {
       "loop": false,
@@ -733,17 +471,7 @@
         ["frames/sad/01.png", 220],
         ["frames/sad/00.png", 300]
       ],
-      "notes": "Lids drop and the eyes look down, inner brows lift and the mouth turns down; slow, then back to neutral.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Lids drop and the eyes look down, inner brows lift and the mouth turns down; slow, then back to neutral."
     },
     "searching": {
       "loop": true,
@@ -770,30 +498,7 @@
         ["frames/searching/16.png", 90],
         ["frames/searching/00.png", 200]
       ],
-      "notes": "A magnifier with a blue lens swings on an arc along the left side of the head from the shoulder to the temple and back; the eyes and then the head track it, the glint flares at the top, one blink per loop.",
-      "anchors": [
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 1, 0, 1, 0, 0]
-      ]
+      "notes": "A magnifier with a blue lens swings on an arc along the left side of the head from the shoulder to the temple and back; the eyes and then the head track it, the glint flares at the top, one blink per loop."
     },
     "sending": {
       "loop": true,
@@ -814,24 +519,7 @@
         ["frames/sending/13.png", 80],
         ["frames/sending/14.png", 160]
       ],
-      "notes": "Sending: he raises a folded paper plane, looks at it with a small smile, winds back and throws; it climbs past his ear, banks over and glides left above the hair, shrinking out of the top-left with a short dotted trail, his eyes and head follow, then a pleased smile and a blink.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Sending: he raises a folded paper plane, looks at it with a small smile, winds back and throws; it climbs past his ear, banks over and glides left above the hair, shrinking out of the top-left with a short dotted trail, his eyes and head follow, then a pleased smile and a blink."
     },
     "shrug": {
       "loop": false,
@@ -846,18 +534,7 @@
         ["frames/shrug/07.png", 70],
         ["frames/shrug/00.png", 200]
       ],
-      "notes": "Shoulders dip then rise 2 px, the head sinks into them with a small tilt, brows arch, eyes look aside, wavy mouth; settles to idle.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 1],
-        [0, 0, 0, 0, 0, -1],
-        [0, 2, -1, 1, 0, -2],
-        [0, 2, -1, 2, 0, -2],
-        [0, 2, -1, 2, 0, -1],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Shoulders dip then rise 2 px, the head sinks into them with a small tilt, brows arch, eyes look aside, wavy mouth; settles to idle."
     },
     "sleep": {
       "loop": true,
@@ -872,18 +549,7 @@
         ["frames/sleep/07.png", 300],
         ["frames/sleep/00.png", 500]
       ],
-      "notes": "Asleep: eyes shut, head drooped 1 px, slow breath lifts the shoulders then the head, a small z floats up and fades.",
-      "anchors": [
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, -1],
-        [0, 0, 0, 1, 0, -1],
-        [0, 0, 0, 0, 0, -1],
-        [0, 0, 0, 0, 0, -1],
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 1, 0, 1, 0, 0]
-      ]
+      "notes": "Asleep: eyes shut, head drooped 1 px, slow breath lifts the shoulders then the head, a small z floats up and fades."
     },
     "surprised": {
       "loop": false,
@@ -897,17 +563,7 @@
         ["frames/surprised/06.png", 70],
         ["frames/surprised/00.png", 200]
       ],
-      "notes": "A quick squint and 1 px dip, then the head pops up 1 px (hair a frame late), the eyes open round with small irises, the brows arch up and the mouth makes an O; a hold, then it eases back to idle.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "A quick squint and 1 px dip, then the head pops up 1 px (hair a frame late), the eyes open round with small irises, the brows arch up and the mouth makes an O; a hold, then it eases back to idle."
     },
     "thinking": {
       "loop": true,
@@ -931,27 +587,7 @@
         ["frames/thinking/14.png", 100],
         ["frames/thinking/00.png", 130]
       ],
-      "notes": "Eyes glance up and to the right with one brow raised and a short hmm mouth, the head cocks 1 px up-right with the hair a frame late; a thought trail rises bubble by bubble, the cloud fills with three dots, one slow blink, then it drifts away and the face eases back.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [1, -1, 0, 0, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [1, -1, 1, -1, 0, 0],
-        [0, 0, 1, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Eyes glance up and to the right with one brow raised and a short hmm mouth, the head cocks 1 px up-right with the hair a frame late; a thought trail rises bubble by bubble, the cloud fills with three dots, one slow blink, then it drifts away and the face eases back."
     },
     "tired": {
       "loop": true,
@@ -967,19 +603,7 @@
         ["frames/tired/07.png", 150],
         ["frames/tired/00.png", 300]
       ],
-      "notes": "Tired: heavy lids and faint shading under the eyes, a slow breath, the eyes sink shut and the head droops 2 px, then catches itself.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, -1],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 2, 0, 1, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Tired: heavy lids and faint shading under the eyes, a slow breath, the eyes sink shut and the head droops 2 px, then catches itself."
     },
     "wake": {
       "loop": false,
@@ -999,22 +623,7 @@
         ["frames/wake/06.png", 200]
       ],
       "notes": "Wake: lids open slowly, a stretch lifts the shoulders and head 1 px, a blink, then the idle pose.",
-      "after": "sleep",
-      "anchors": [
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 0, 0, 1, 0, -1],
-        [0, -1, 0, 0, 0, -1],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "after": "sleep"
     },
     "working": {
       "loop": true,
@@ -1036,25 +645,7 @@
         ["frames/working/14.png", 100],
         ["frames/working/15.png", 90]
       ],
-      "notes": "Busy working at a laptop seen from the front: the lid hides the hands, eyes down on the screen, the shoulders dip as keys are pressed, one glance up with a blink; the screen light spills over the lid.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Busy working at a laptop seen from the front: the lid hides the hands, eyes down on the screen, the shoulders dip as keys are pressed, one glance up with a blink; the screen light spills over the lid."
     },
     "working-building": {
       "loop": true,
@@ -1077,26 +668,7 @@
         ["frames/working-building/15.png", 420],
         ["frames/working-building/00.png", 160]
       ],
-      "notes": "Waiting on a build: a green bar fills in chunks while the eyes follow its edge, stalls (lips press, a glance up, a blink), finishes with a white flash, a smile and a 1 px nod, then empties.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Waiting on a build: a green bar fills in chunks while the eyes follow its edge, stalls (lips press, a glance up, a blink), finishes with a white flash, a smile and a 1 px nod, then empties."
     },
     "working-coding": {
       "loop": true,
@@ -1118,25 +690,7 @@
         ["frames/working-coding/14.png", 110],
         ["frames/working-coding/01.png", 90]
       ],
-      "notes": "Coding with a small orange mascot on the laptop lid: it types along, hops with a sparkle, he looks at it and smiles, it looks back, then both get back to work.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Coding with a small orange mascot on the laptop lid: it types along, hops with a sparkle, he looks at it and smiles, it looks back, then both get back to work."
     },
     "working-reviewing": {
       "loop": true,
@@ -1161,28 +715,7 @@
         ["frames/working-reviewing/17.png", 90],
         ["frames/working-reviewing/18.png", 380]
       ],
-      "notes": "Reviewing: a three-item list writes in at the left, the head leans and the eyes read each item down the list while a green tick pops in, then a smiling 1 px nod, a blink, and the list clears.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [-1, 0, 0, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [-1, 0, -1, 0, 0, 0],
-        [-1, 1, -1, 0, 0, 0],
-        [-1, 1, -1, 1, 0, 0],
-        [-1, 1, -1, 1, 0, 0],
-        [0, 0, -1, 1, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Reviewing: a three-item list writes in at the left, the head leans and the eyes read each item down the list while a green tick pops in, then a smiling 1 px nod, a blink, and the list clears."
     },
     "working-typing": {
       "loop": true,
@@ -1208,29 +741,7 @@
         ["frames/working-typing/17.png", 60],
         ["frames/working-typing/18.png", 300]
       ],
-      "notes": "Typing at a laptop seen from the front: fast bursts of key presses in the shoulders, eyes following the caret, a pause to read, a glance up, a shorter burst.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 1, 0, 1, 0, 0],
-        [0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, -1, 0, 0, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, -1, 0, -1, 0, 0],
-        [0, 0, 0, -1, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Typing at a laptop seen from the front: fast bursts of key presses in the shoulders, eyes following the caret, a pause to read, a glance up, a shorter burst."
     },
     "yawn": {
       "loop": false,
@@ -1248,21 +759,7 @@
         ["frames/yawn/08.png", 300],
         ["frames/yawn/00.png", 300]
       ],
-      "notes": "Yawn: lids drop on the inhale, the mouth opens into a wide, soft yawn with the eyes squeezed shut, a tear, then a sleepy slow blink back to idle.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Yawn: lids drop on the inhale, the mouth opens into a wide, soft yawn with the eyes squeezed shut, a tear, then a sleepy slow blink back to idle."
     },
     "yawn-hand": {
       "loop": false,
@@ -1282,23 +779,7 @@
         ["frames/yawn-hand/10.png", 300],
         ["frames/yawn-hand/00.png", 300]
       ],
-      "notes": "Yawn with a hand: lids drop on the inhale, the hand comes up and covers the mouth for the yawn, lifts with the breath, drops, then a sleepy blink.",
-      "anchors": [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0]
-      ]
+      "notes": "Yawn with a hand: lids drop on the inhale, the hand comes up and covers the mouth for the yawn, lifts with the breath, drops, then a sleepy blink."
     }
   }
 }

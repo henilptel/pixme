@@ -36,11 +36,10 @@
         "eyes": { "type": "array", "items": { "$ref": "#/$defs/box" } },
         "mouth": { "type": "array", "items": { "$ref": "#/$defs/box" } },
         "crown": {
-          "description": "A row: the head's rows above it are the hair that lands a frame late (anchors and s.move use it).",
+          "description": "A row: the head's rows above it are the hair that lands a frame late (s.move and outfits use it).",
           "type": "integer",
           "minimum": 0
-        },
-        "body": { "description": "The body part anchors match; default: the rows below the neck.", "$ref": "#/$defs/box" }
+        }
       }
     },
     "actions": {
@@ -62,16 +61,6 @@
             "description": "An action drawn already wearing these outfits: shown only with them.",
             "type": "array",
             "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" }
-          },
-          "anchors": {
-            "description": "Per frame, written by pixme render: [head dx, dy, crown dx, dy, body dx, dy] from the base; null for a part out of the frame.",
-            "type": "array",
-            "items": {
-              "type": "array",
-              "items": { "type": ["integer", "null"] },
-              "minItems": 6,
-              "maxItems": 6
-            }
           },
           "frames": {
             "description": "[[file, ms], ...] in play order. Identical frames share one file.",

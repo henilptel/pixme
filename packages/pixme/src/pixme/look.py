@@ -106,55 +106,56 @@ def overview(root: Path, outfit: str | None = None, scale: int = 2, per_page: in
     return paths
 
 
-def colours(root: Path, everything: bool = False) -> str:
-    """The colours to know for an outfit: the body's (base, outside hints.head) and the ones actions add."""
+def parts(root: Path) -> str:
+    """The sprite's parts: proposes base.parts.png (from the hints and colours) and base.under.png (what is under
+    the clothes) when there are none, draws
+    sheets/_base.parts.png (the base beside its parts) to check it, and lists, over every rendered frame, the
+    colours of the parts an outfit replaces (garment, neck, sleeve by shade)."""
+    from collections import Counter
+
+    from .maps import BASE_PARTS, base_frame, map_png, propose, propose_under
+    from .outfit import UNDER, tagged
+    from .parts import SHOW
+
     m = mf.load(root / "sprite.json")
-    base = Frame.open(root / m["base"])
-    heads = m.get("hints", {}).get("head") or []
-    heads = heads if heads and isinstance(heads[0], list) else [heads] if heads else []
+    lines = []
+    if not (root / BASE_PARTS).is_file():
+        (root / BASE_PARTS).write_bytes(map_png(propose(Frame.open(root / m["base"]), m.get("hints", {}))))
+        lines.append(f"wrote {BASE_PARTS}, proposed from the hints: check it in sheets/_base.parts.png, then pixme render")
+    base = base_frame(root, m["base"])
+    if not (root / UNDER).is_file() and "neck" in m.get("hints", {}):
+        from .sdk import Sprite
 
-    def in_head(x, y):
-        return any(bx <= x < bx + bw and by <= y < by + bh for bx, by, bw, bh in heads)
-
-    body, head = {}, {}
+        under = propose_under(base, m["hints"], Sprite(base, [], [], m["hints"]).torso())
+        (root / UNDER).write_bytes(under.png())
+        lines.append(f"wrote {UNDER} (what is under the clothes: neck and bare shoulders), proposed: check it")
+    pic = Image.new("RGBA", (base.width, base.height), SHOW["none"])
     for y in range(base.height):
         for x in range(base.width):
-            c = base[x, y]
-            if c[3]:
-                (head if in_head(x, y) else body)[c] = (head if in_head(x, y) else body).get(c, 0) + 1
-    added, drawn = {}, {}  # drawn: {body colour: {action: px}} where an action draws it away from where the base has it
-    for n, a in m["actions"].items():
-        bodies = [v[4:6] if v and v[4] is not None else (0, 0) for v in a.get("anchors") or [None] * len(a["frames"])]
-        for f, (bx, by) in dict(zip((f for f, _ in a["frames"]), bodies, strict=True)).items():
-            fr = Frame.open(root / f)
-            for y in range(fr.height):
-                for x in range(fr.width):
-                    c = fr[x, y]
-                    q = (x - bx, y - by)
-                    at = base[q] if 0 <= q[0] < base.width and 0 <= q[1] < base.height else None
-                    if c in body and c not in head and c != at and not in_head(x, y):
-                        e = drawn.setdefault(c, {})
-                        e[n] = e.get(n, 0) + 1
-                    if c[3] and c not in body and c not in head:
-                        e = added.setdefault(c, {"px": 0, "actions": set()})
-                        e["px"] += 1
-                        e["actions"].add(n)
-    lines = ["The body (base pixels outside hints.head), most used first. The old clothes' fill shades are here:"]
-    for c, k in sorted(body.items(), key=lambda t: -t[1]):
-        note = "  (also in the head)" if c in head else ""
-        big = {n: v for n, v in drawn.get(c, {}).items() if v > max(60, 20 * k)}
-        if big:  # far more of it in an action than on the body: a prop's colour too
-            top = sorted(big.items(), key=lambda t: -t[1])[:3]
-            note += "  PROP? an action draws far more: " + ", ".join(f"{n} {v} px" for n, v in top)
-        lines.append(f"  {hexstr(c)}  {k:4d} px{note}")
-    lines.append("  A PROP? colour in recolor recolours that prop: leave it out, or list the prop's other colours in props.")
-    lines.append("Colours the actions add (not in the base), most used first: a sleeve's own shades, props, a tint:")
-    rows = sorted(added.items(), key=lambda t: -t[1]["px"])
-    for c, e in rows if everything else rows[:25]:
-        acts = sorted(e["actions"])
-        lines.append(f"  {hexstr(c)}  {e['px']:5d} px in {len(acts)} action(s): {', '.join(acts[:6])}{' ...' if len(acts) > 6 else ''}")
-    if len(rows) > 25 and not everything:
-        lines.append(f"  ... and {len(rows) - 25} more, each under {rows[25][1]['px'] + 1} px (pixme colors --all lists them)")
+            if base[x, y][3]:
+                pic.putpixel((x, y), SHOW[base.tag(x, y)[0]])
+    im = Image.frombytes("RGBA", (base.width, base.height), base.tobytes())
+    pair = Image.new("RGBA", (base.width * 2 + 1, base.height), (0, 0, 0, 0))
+    pair.paste(im, (0, 0))
+    pair.paste(pic, (base.width + 1, 0))
+    _contact([(pair, None)], "base and its parts", root / "sheets" / "_base.parts.png", 6, 32, 1)
+    seen, counts = set(), {}
+    for a in m["actions"].values():
+        for f in a["frames"]:
+            if f[0] in seen or not (root / (f[0][:-4] + ".map.png")).is_file():
+                continue
+            seen.add(f[0])
+            t = tagged(root, f[0])
+            for y in range(t.height):
+                for x in range(t.width):
+                    part, _, extra = t.tag(x, y)
+                    if part in ("garment", "neck", "sleeve"):
+                        key = f"sleeve, shade {extra}" if part == "sleeve" else part
+                        counts.setdefault(key, Counter())[hexstr(t[x, y])] += 1
+    lines.append(f"colours of the parts an outfit replaces, over {len(seen)} frames (most used first):")
+    for key in sorted(counts):
+        top = ", ".join(c for c, _ in counts[key].most_common(8))
+        lines.append(f"  {key:16s} {top}")
     return "\n".join(lines)
 
 

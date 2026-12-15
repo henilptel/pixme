@@ -121,3 +121,48 @@ def propose(base: Frame, hints: dict) -> Frame:
             part = "garment"
         out.put(q[0], q[1], c, part, src=q)
     return out
+
+
+def propose_under(base: Frame, hints: dict, torso: set) -> Frame:
+    """What is under the clothes, proposed for a person to check once: the head as it is, the neck (the base's own
+    pixels in hints.neck) curving out at its foot, then bare shoulders filling ``torso`` (Sprite.torso), outlined,
+    the left half mirrored onto the right so both shoulders match."""
+    W, H = base.width, base.height
+    nx, ny, nw, nh = hints["neck"]
+    foot = ny + nh  # the first row below the neck box
+    mid2 = 2 * nx + nw - 1  # twice the neck's middle column: x mirrors to mid2 - x
+    out = Frame(W, H)
+    for y in range(H):
+        for x in range(W):
+            part = base.tag(x, y)[0]
+            if base[x, y][3] and part not in ("garment", "garment_back") and (y < foot + 3 or part != "neck"):
+                out.paste(base, (x, y, 1, 1))
+    skin = next((base[x, y] for y in range(foot, H) for x in range(nx, nx + nw) if base.tag(x, y)[0] == "neck"), None)
+    line = base[nx, foot - 1] if base[nx, foot - 1][3] else (0, 0, 0, 255)
+    if skin is None:
+        return out
+    top = min(y for _, y in torso)
+    neck = set()
+    for y in range(foot - 1, top + 1):  # the neck below its box, down to the shoulders, curving out for its last 2 rows
+        flare = max(0, y - (top - 2))
+        for x in range(nx - flare, nx + nw + flare):
+            neck.add((x, y))
+            if x in (nx - flare, nx + nw - 1 + flare):
+                out.put(x, y, line, "neck")
+            elif base.tag(x, y)[0] == "neck":
+                out.paste(base, (x, y, 1, 1))  # the base's own neck skin and its shading
+            else:
+                out.put(x, y, skin, "neck")
+    for x, y in torso:
+        if (x, y) in neck and y <= top:
+            continue
+        edge = any((x + i, y + j) not in torso and (x + i, y + j) not in neck for i, j in ((1, 0), (-1, 0), (0, -1)) if 0 <= y + j < H)
+        out.put(x, y, line if edge else skin, "neck")
+    for y in range(foot, H):  # the right half: the left mirrored
+        for x in range(W):
+            if 2 * x > mid2 and 0 <= mid2 - x < W:
+                if out[mid2 - x, y][3]:
+                    out.paste(out, (mid2 - x, y, 1, 1), 2 * x - mid2, 0)
+                else:
+                    out.put(x, y, (0, 0, 0, 0))
+    return out

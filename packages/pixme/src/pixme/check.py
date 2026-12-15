@@ -207,8 +207,6 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
             if disk_ok
             else r("built", "fail", "frames on disk are stale: run pixme render")
         )
-        if disk_ok and "head" in s.hints and "neck" in s.hints:
-            out.append(_check_anchors(r, a, entry))
         if disk_ok and (root / BASE_PARTS).is_file():
             out += _check_parts(r, root, s, entry)
     return out
@@ -226,18 +224,6 @@ def _check_parts(r, root: Path, s, entry) -> list[Result]:
             return [r("parts", "fail", f"{f}: " + "; ".join(problems))]
         notes += [f"{f}: {n}" for n in said]
     return [r("parts", "pass", "every pixel's part and source check out")] + [r("parts", "note", n) for n in notes[:3]]
-
-
-def _check_anchors(r, a, entry) -> Result:
-    """Every frame has anchors in sprite.json, and the ones the action gives are the ones stored."""
-    stored = entry.get("anchors")
-    if not stored or len(stored) != len(a.frames):
-        return r("anchors", "fail", "sprite.json has no anchors for every frame: run pixme render")
-    for i, (given, v) in enumerate(zip(a.anchors, stored, strict=True)):
-        if given is not None and [n for t in given for n in t] != v:
-            return r("anchors", "fail", f"frame {i}: the action says {given}, sprite.json has {v}: run pixme render")
-    told = sum(g is not None for g in a.anchors)
-    return r("anchors", "pass", f"{told} given by the action, {len(stored) - told} found by matching")
 
 
 def check_hints(base: Frame, hints: dict) -> list[Result]:

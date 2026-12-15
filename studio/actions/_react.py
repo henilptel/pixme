@@ -170,5 +170,5 @@ def play(s, name, notes, poses):
         o = compose_tilt(f, body, p["hx"], p["hy"], crown, p["by"], p["tilt"])
         for x, y, c in p["fx"]:
             o.put(x, y, c, "effect")
-        a.hold(o, p["ms"], head=(p["hx"], p["hy"]), crown=crown, body=(0, p["by"]))
+        a.hold(o, p["ms"])
     return a

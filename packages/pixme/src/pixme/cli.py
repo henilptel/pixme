@@ -89,10 +89,10 @@ def cmd_outfit(args) -> int:
     return 0
 
 
-def cmd_colors(args) -> int:
-    from .look import colours
+def cmd_parts(args) -> int:
+    from .look import parts
 
-    print(colours(Path(args.dir), args.all))
+    print(parts(Path(args.dir)))
     return 0
 
 
@@ -208,10 +208,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--max-kb", type=int, help="size budget in KiB (default: slack 128, discord 256, gif none)")
     s.set_defaults(fn=cmd_export)
 
-    s = sub.add_parser("colors", help="the body's colours and the ones actions add: what an outfit needs to know")
-    s.add_argument("--all", action="store_true", help="list every added colour, not only the 25 most used")
+    s = sub.add_parser("parts", help="the sprite's parts: propose base.parts.png, sheets/_base.parts.png, part colours")
     s.add_argument("--dir", default=".", help="sprite folder (default: here)")
-    s.set_defaults(fn=cmd_colors)
+    s.set_defaults(fn=cmd_parts)
 
     s = sub.add_parser("outfit", help="dress every action in outfits/<name>.py: write outfits/<name>/frames and outfit.json")
     s.add_argument("outfits", nargs="*", metavar="OUTFIT", help="default: all")
