@@ -56,7 +56,7 @@ Mutating methods change the frame in place and return it, so calls chain.
 | `f.colors()` | The set of colours with alpha > 0. |
 | `f.fill(box, c)` | Fill a box with one colour. |
 | `f.line(x0, y0, x1, y1, c)` | A 1 px line, both ends included. |
-| `f.stamp(x, y, art, colors, mirror=None)` | Draw ASCII art (list of strings) with its top left at (x, y). Characters not in `colors` are skipped. A `colors` value may be a function `(x, y) -> colour` of the pixel it lands on. `mirror=30.5` flips the art around that x. |
+| `f.stamp(x, y, art, colors, mirror=None)` | Draw ASCII art (list of strings) with its top left at (x, y). Characters not in `colors` are skipped. A `colors` value may be a function `(x, y) -> colour` of the pixel it lands on. `mirror=30.5` also draws it flipped around that x (both copies). |
 | `f.paste(src, box=None, dx=0, dy=0)` | Copy `src`'s pixels in `box` here, moved by (dx, dy). Copies clear pixels too. |
 | `f.backfill(box, from_row)` | In `box`, each clear pixel takes the colour at (x, from_row). Use it behind the chin. |
 | `f.split(*boxes)` | `(inside, outside)`: two layers, the pixels inside the boxes and the rest. |

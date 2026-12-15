@@ -12,6 +12,14 @@ from . import manifest as mf
 from .render import ActionError
 
 
+def _box(text: str) -> tuple[int, int, int, int]:
+    try:
+        x, y, w, h = (int(v) for v in text.split(","))
+    except ValueError:
+        raise argparse.ArgumentTypeError("give x,y,w,h, e.g. 10,30,20,16") from None
+    return x, y, w, h
+
+
 def _offset(text: str) -> tuple[float, float]:
     parts = [float(p) for p in text.split(",")]
     if len(parts) not in (1, 2):
@@ -84,7 +92,7 @@ def cmd_outfit(args) -> int:
 def cmd_colors(args) -> int:
     from .look import colours
 
-    print(colours(Path(args.dir)))
+    print(colours(Path(args.dir), args.all))
     return 0
 
 
@@ -98,16 +106,17 @@ def cmd_sheet(args) -> int:
     if args.all:
         from .look import overview
 
-        print(overview(root, args.outfit))
+        for p in overview(root, args.outfit):
+            print(p)
         return 0
     if args.outfit:
         doc = root / "outfits" / args.outfit / "outfit.json"
         names = args.actions or (list(json.loads(doc.read_text())["actions"]) if doc.is_file() else [])
         for name in names:
-            print(sheet(root, name, args.scale, args.small, outfit=args.outfit))
+            print(sheet(root, name, args.scale, args.small, outfit=args.outfit, crop=args.crop))
         return 0
     for name in args.actions or list(mf.load(root / "sprite.json")["actions"]):
-        print(sheet(root, name, args.scale, args.small))
+        print(sheet(root, name, args.scale, args.small, crop=args.crop))
     return 0
 
 
@@ -172,7 +181,8 @@ def main(argv: list[str] | None = None) -> int:
         if name == "sheet":
             s.add_argument("--base", action="store_true", help="sheets/_base.png: the base alone, to judge init")
             s.add_argument("--outfit", help="sheets/<action>.<outfit>.png: each frame plain and as this outfit dresses it")
-            s.add_argument("--all", action="store_true", help="sheets/_all.png (with --outfit: _all.<outfit>.png): every action")
+            s.add_argument("--all", action="store_true", help="sheets/_all.N.png (with --outfit: _all.<outfit>.N.png): every action")
+            s.add_argument("--crop", type=_box, help="x,y,w,h: only that part of each frame, to see single pixels (use --scale 12)")
             s.add_argument("--scale", type=int, default=6, help="zoom for the big frames (default 6)")
             s.add_argument("--small", type=int, default=32, help="size of the small strip in px (default 32)")
         s.set_defaults(fn=fn)
@@ -198,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(fn=cmd_export)
 
     s = sub.add_parser("colors", help="the body's colours and the ones actions add: what an outfit needs to know")
+    s.add_argument("--all", action="store_true", help="list every added colour, not only the 25 most used")
     s.add_argument("--dir", default=".", help="sprite folder (default: here)")
     s.set_defaults(fn=cmd_colors)
 

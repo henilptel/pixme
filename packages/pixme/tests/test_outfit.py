@@ -114,3 +114,27 @@ def test_remove_takes_away_the_old_shape(sprite):
     base = Frame.open(sprite / "base.png")
     assert any(base[x, y][3] for y in range(57, 61) for x in range(0, 8))
     assert all(idle[x, y][3] == 0 for y in range(57, 61) for x in range(0, 8))
+
+
+def test_looking_tools(sprite, capsys):
+    render_outfit(sprite, "cap")
+    assert main(["sheet", "--all", "--outfit", "cap", "--dir", str(sprite)]) == 0
+    pages = sorted(p.name for p in (sprite / "sheets").glob("_all.cap.*.png"))
+    assert pages == ["_all.cap.1.png", "_all.cap.2.png"]  # 14 actions, 11 to a page
+    assert main(["sheet", "idle", "--outfit", "cap", "--crop", "20,40,10,8", "--scale", "10", "--dir", str(sprite)]) == 0
+    assert main(["colors", "--dir", str(sprite)]) == 0
+    assert "The body" in capsys.readouterr().out
+
+
+def test_a_body_sunk_low_is_still_found(tmp_path):
+    from PIL import Image
+
+    from pixme.anchors import Matcher
+
+    m = json.loads((DEMO / "sprite.json").read_text())
+    base = Image.open(DEMO / "base.png").convert("RGBA")
+    matcher = Matcher(base, m["hints"])
+    dy = base.height - matcher.rows["body"][0] + 1  # the usual body rows are all below the canvas
+    low = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    low.alpha_composite(base.crop((0, 0, base.width, base.height - dy)), (0, dy))
+    assert matcher.find(low, "body") == (0, dy)

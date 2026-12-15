@@ -7,8 +7,9 @@ with your agent (the `pixel-outfit` skill), or by hand:
 pixme colors                      # the body's colours and the ones actions add: what an outfit needs to know
 pixme outfit santa                # writes outfits/santa/frames/ and outfit.json; notes any missed pixels
 pixme check                       # checks the actions and every outfit
-pixme sheet --all --outfit santa  # every action dressed, on one image
+pixme sheet --all --outfit santa  # every action dressed: sheets/_all.santa.1.png, .2.png, ...
 pixme sheet nod --outfit santa    # each frame of nod, plain and dressed side by side
+pixme sheet nod --outfit santa --crop 20,36,20,12 --scale 12   # a few pixels, close
 ```
 
 `outfits/<name>.py` has one function, `build(s)`, that returns an `Outfit` (`from pixme.sdk import Outfit`). The

@@ -79,6 +79,12 @@ class Matcher:
                         if any(bx <= x < bx + bw and by <= y < by + bh for bx, by, bw, bh in heads):
                             q[x, y] = src[x, y]
             self.parts[p] = img
+        if self.rows.get("body") and "neck" in hints:  # the body from the neck down: still on the canvas when the
+            nx, ny, nw, nh = hints["neck"]  # body has sunk so low that the usual rows are below it
+            self.low = Image.new("RGBA", self.base.size, (0, 0, 0, 0))
+            self.low.paste(self.base.crop((0, ny + nh, self.w, self.h)), (0, ny + nh))
+        else:
+            self.low = None
         self.far = [(dx, dy) for dy in range(-6, self.h + 1) for dx in range(-4, 5)]  # a sprite moved a long way
         neck = hints.get("neck")
         self.out_after = 2 * neck[3] if neck else self.h // 8  # the head moved this far down: the body has left
@@ -111,6 +117,8 @@ class Matcher:
         for cands in (NEAR, self.far):
             for dx, dy in cands:
                 s, vis = self._score(frame, img, dx, dy)
+                if vis < MIN_VISIBLE and part == "body" and self.low is not None:
+                    s, vis = self._score(frame, self.low, dx, dy)
                 if vis < MIN_VISIBLE:
                     continue
                 key = (round(s, 4), -(abs(dx) + abs(dy)))

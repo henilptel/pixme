@@ -25,12 +25,20 @@ Run `pixme --version` first. If `command not found`, install pixme as [docs/inst
    - **the old clothes' fill shades**: the body colours that are the current top (not skin, not the outlines the face
      and hands also use; `(also in the head)` marks those), **plus** any added colour that is a sleeve's own shade (a
      highlight that only raised arms use). These go in `recolor`.
-   - **props**: added colours that belong to things, not clothes (a laptop's metal, a mug). If an old-clothes colour
-     is also a prop's outline, list the prop's other colours in `props`: an old-clothes pixel touching a prop colour is
-     then the prop's edge.
+   - **props**: added colours that belong to things, not clothes (a laptop's metal, a mug). A body colour marked
+     `PROP?` is one an action draws far more of than the body has: a prop shares it. Keep it out of `recolor` (or the
+     prop gets recoloured), and if an old-clothes colour is a prop's outline, list the prop's *own* colours in `props`:
+     an old-clothes pixel touching one of them is then the prop's edge and is left alone. Only pixels that touch a
+     prop colour are protected, and never list a colour the face or hands also use (`(also in the head)`): sleeves
+     next to a hand would stop being dressed.
 3. Run `pixme map` to see the body's shape: where the neck and neckline are, what the old clothes have that the new
-   ones must lose (a hood, a zip, drawstrings).
-4. Get the brief. **New clothes must change the garment, not just its colour.** A recoloured hoodie is still a
+   ones must lose (a hood, a zip, drawstrings). Read the skin colour and the neck's columns off it: the body is every
+   base pixel outside `hints.head`, so it includes the neck and any skin in the neckline. Leave those clear in
+   `clothes` (or paint skin there) unless the garment covers them.
+4. Check the headroom for a hat: `hints.head` and `pixme map` show how close the hair is to the top. The hat must
+   cover the hair it hides, so on a sprite whose hair nearly touches the top a tall hat cannot go up: make it wider,
+   lower the brim, or bend its tip sideways.
+5. Get the brief. **New clothes must change the garment, not just its colour.** A recoloured hoodie is still a
    hoodie: paint the new garment from scratch over the body's outline (flat fill, an outline, a few shades), then
    add what makes it that garment: a t-shirt's round neck, a coat's fur collar, a shirt's collar and placket, a
    sweater's knit and ribbed neck.
@@ -47,7 +55,7 @@ SLEEVES = {"#6C6C6C": WHITE, "#727272": WHITE, "#666162": SHADE, "#5B595A": SHAD
 
 def build(s):
     head = {(x, y) for bx, by, bw, bh in s.hints["head"] for y in range(by, by + bh) for x in range(bx, bx + bw)}
-    skin = s.color(30, 33)  # read the skin colour off the face
+    skin = s.color(30, 33)  # the skin colour: read a face pixel's place off pixme map
     body = {(x, y) for y in range(s.height) for x in range(s.width) if s.base[x, y][3] and (x, y) not in head}
     tee = Frame(s.width, s.height)
     for x, y in body:  # the new garment, painted over the whole body's outline
@@ -68,15 +76,15 @@ draws it flipped too), `f[x, y] = colour`. The full SDK is in the `pixel-animate
 
 | `Outfit(...)` | What it is |
 | --- | --- |
-| `hat` | A Frame: the head piece drawn on the base at rest, clear elsewhere. It moves with the head in every frame. It covers only its own pixels: hair outside it still shows, so draw it over every tuft it should hide. Hair that lags a frame and would poke out above `hints.crown` is hidden for you. |
+| `hat` | A Frame: the head piece drawn on the base at rest (in the base's coordinates), clear elsewhere. It moves with the head in every frame. It covers only its own pixels: hair outside it still shows, so draw it over every tuft it should hide. Hair that lags a frame and would poke out above `hints.crown` is hidden for you. |
 | `swing` | `{offset: Frame}` for -2..2: the hat as it swings after the head moves (a pompom, a tassel). The offset is `2 * (head moved left) + (head moved up)` in px, clamped to -2..2: draw the swinging part shifted the other way, as if it lags. Optional; missing offsets use `hat`. |
-| `clothes` | A Frame: the new garment drawn on the base at rest. Where it has a pixel, it replaces the base's body wherever a frame still shows the body (moved with the body's anchor); hands, props and effects in front stay in front. Where it is clear, the old clothes stay. Clothes may also go a little outside the base's body. |
-| `remove` | A Frame: where it has a pixel, the base's body is taken away (made clear) wherever a frame still shows it. Use it to drop the old shape the new garment does not have (a hood's bulk on the shoulders). |
-| `recolor` | `{old: new}`: the old top's fill shades, wherever they show outside the base's body: a raised sleeve, an arm across the chest. A sleeve is found by itself: old-clothes pixels that are not where the base's body shows them. Do not list outline colours that the face and hands also use. |
+| `clothes` | A Frame: the new garment drawn on the base at rest. Where it has a pixel, it replaces the base's body wherever a frame still shows the body (moved with the body's anchor); hands, props and effects in front stay in front. Where it is clear, the old clothes stay. Clothes may go a little outside the base's body, and into the bottom rows of `hints.head` (a collar). One colour each: a pattern (stripes) is drawn on the body, but a raised sleeve gets `recolor`'s flat colours. |
+| `remove` | A Frame in the base's coordinates: where it has a pixel (any opaque colour), the base's body is taken away (made clear) wherever a frame still shows it. Use it to drop the old shape the new garment does not have (a hood's bulk on the shoulders): `remove[x, y] = "#000000"` for each pixel the base has and the new clothes do not. |
+| `recolor` | `{old: new}`: the old top's fill shades, wherever they show outside the base's body: a raised sleeve, an arm across the chest. A sleeve is found by itself: old-clothes pixels that are not where the base's body shows them. Inside `hints.head` nothing is recoloured. Do not list outline colours that the face and hands also use, nor `PROP?` colours. |
 | `props` | Colours that are props, not clothes. An old-clothes pixel touching one is the prop's edge and is left alone; a lone prop-colour pixel inside a sleeve is the sleeve's detail (recoloured if it is in `recolor`). |
 | `tinted` | Leave it out: by default (`"auto"`) a colour the base does not have, close to the base's colour where it shows (a screen's glow on the clothes), carries the same tint onto the new clothes. Give a list only to name the tinted colours yourself. |
-| `skin` | The skin colours. Clothes are not drawn over skin right next to something in front of the body (a hand at the chin). |
-| `behind_hat` | `{action: colours}`: something an action puts on the head that the hat goes over (headphones' band). |
+| `skin` | The skin colours. Clothes are not drawn over skin right next to something in front of the body (a hand at the chin). A trade-off: skin next to a prop in front of the neck stays skin too. Without `skin`, clothes cover the fingers of a hand at the chin, which is worse. |
+| `behind_hat` | `{action: colours}`: something an action puts on the head that the hat goes over (headphones' band). By colour, inside the hat only: anything else of those colours under the hat goes behind it too. Find the colours with `pixme sheet music --crop x,y,w,h --scale 12`. |
 | `leave_out` | `{action: why}`: actions not shown with this outfit. Whole actions only. |
 
 An outfit file may import only `pixme.sdk`, the stdlib modules actions may, and `outfits/_name.py` helpers.
@@ -88,15 +96,24 @@ outfit, and copied as it is.
 
 1. **Write** `outfits/<name>.py`.
 2. **Render**: `pixme outfit <name>`. It writes `outfits/<name>/frames/` and `outfits/<name>/outfit.json`, and prints
-   a `note:` listing actions where the dressing missed old-clothes pixels (on the body or next to a sleeve).
+   a `note:` listing actions where the dressing missed old-clothes pixels (where the new clothes should be, or next to
+   a sleeve): the plain frame with the most, and where (x,y). Some cannot be fixed from an outfit (a pixel squeezed
+   between a prop and the chin, a mug handle's hole): look, and say so to the user. Dressed frame files are
+   numbered on their own (equal frames are written once): pair them with the plain ones through `outfit.json`, or
+   use the sheets below, which do it for you.
 3. **Check**: `pixme check` checks the actions and every outfit. Every `FAIL` must go; the same `note` shows there.
 4. **Look**, every action:
-   - `pixme sheet --all --outfit <name>` makes `sheets/_all.<name>.png`: every action, a row each, every distinct
-     frame. Look at it first: a whole row that looks wrong is easy to spot.
+   - `pixme sheet --all --outfit <name>` makes `sheets/_all.<name>.1.png`, `.2.png`, ...: every action, a row each,
+     every distinct frame, 11 actions to an image. Look at them first: a whole row that looks wrong is easy to spot.
    - `pixme sheet <action> --outfit <name>` makes `sheets/<action>.<name>.png`: each frame plain on the left and
      dressed on the right, big. Open it for every action the overview or the `note` points at, and for every action
      with a raised arm or a prop.
-   - Zoom where it matters: a crop of the frame at 8x or more shows a 1 px leftover the sheet hides.
+   - Zoom where it matters: `pixme sheet <action> --outfit <name> --crop x,y,w,h --scale 12` shows only that part of
+     every frame, plain and dressed, so a 1 px leftover the note names is easy to see.
+   - A frame whose clothes sit in the wrong place (a hood fragment, the garment off by a few rows) means pixme placed
+     the body wrong there. Each frame's place is in `sprite.json`, `actions.<action>.anchors`: one row per frame,
+     `[head dx, dy, crown dx, dy, body dx, dy]` from the base, `null` for a part out of the frame. An outfit cannot
+     change them: `leave_out` the action with why, and tell the user which frame.
 5. **Judge** with the checklist below. Fix the outfit (or `leave_out` an action, with why) and go round again, up to
    5 rounds.
 

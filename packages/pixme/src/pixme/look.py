@@ -26,10 +26,16 @@ def _checker(w: int, h: int, step: int) -> Image.Image:
     return im
 
 
-def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int = 8, outfit: str | None = None) -> Path:
+def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int = 8, outfit: str | None = None, crop=None) -> Path:
     """sheets/<name>.png: every frame at ``scale`` x (nearest neighbour, on a mid-grey checkerboard, labelled with
     index and ms), then a strip of every frame at ``small`` px, smoothed the way a small target shows it.
-    With ``outfit``: the action as that outfit dresses it, sheets/<name>.<outfit>.png (compare it with the plain one)."""
+    With ``outfit``: each frame plain and dressed side by side, sheets/<name>.<outfit>.png. ``crop`` (x, y, w, h):
+    only that part of every frame, to look at a few pixels closely."""
+
+    def open_(f):
+        im = Image.open(root / f).convert("RGBA")
+        return im.crop((crop[0], crop[1], crop[0] + crop[2], crop[1] + crop[3])) if crop else im
+
     if outfit:
         doc_path = root / "outfits" / outfit / "outfit.json"
         if not doc_path.is_file():
@@ -42,7 +48,7 @@ def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int =
         plain = mf.load(root / "sprite.json")["actions"][name]["frames"]
         frames = []
         for (pf, ms), (df, _) in zip(plain, entry["frames"], strict=True):  # plain on the left, dressed on the right
-            a, b = Image.open(root / pf).convert("RGBA"), Image.open(root / df).convert("RGBA")
+            a, b = open_(pf), open_(df)
             pair = Image.new("RGBA", (a.width * 2 + 1, a.height), (0, 0, 0, 0))
             pair.paste(a, (0, 0))
             pair.paste(b, (a.width + 1, 0))
@@ -53,42 +59,50 @@ def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int =
     entry = m["actions"].get(name)
     if entry is None:
         raise ValueError(f"{name} is not rendered yet (run pixme render {name})")
-    frames = [(Image.open(root / f).convert("RGBA"), ms) for f, ms in entry["frames"]]
+    frames = [(open_(f), ms) for f, ms in entry["frames"]]
     total = sum(ms for _, ms in frames)
     title = f"{name}: {len(frames)} frames, {total} ms, {'loop' if entry['loop'] else 'once'}"
     return _contact(frames, title, root / "sheets" / f"{name}.png", scale, small, columns)
 
 
-def overview(root: Path, outfit: str | None = None, scale: int = 2) -> Path:
-    """sheets/_all.png (or _all.<outfit>.png): every action on one image, a row each, every distinct frame at
-    ``scale`` x, named. The quick way to see that nothing is broken anywhere before looking closer."""
+def overview(root: Path, outfit: str | None = None, scale: int = 2, per_page: int = 11) -> list[Path]:
+    """sheets/_all.N.png (or _all.<outfit>.N.png): every action, a row each, every distinct frame at ``scale`` x,
+    named, ``per_page`` actions to an image. The quick way to see that nothing is broken before looking closer."""
     if outfit:
         doc = json.loads((root / "outfits" / outfit / "outfit.json").read_text())
-        actions, path = doc["actions"], root / "sheets" / f"_all.{outfit}.png"
+        actions, stem = doc["actions"], f"_all.{outfit}"
     else:
-        actions, path = mf.load(root / "sprite.json")["actions"], root / "sheets" / "_all.png"
+        actions, stem = mf.load(root / "sprite.json")["actions"], "_all"
+    for old in (root / "sheets").glob(f"{stem}.*png"):
+        if old.name.removeprefix(stem + ".").removesuffix(".png").isdigit():
+            old.unlink()
     rows = []
     for n, a in actions.items():
         files = list(dict.fromkeys(f for f, _ in a["frames"]))
         rows.append((n, [Image.open(root / f).convert("RGBA") for f in files]))
     w, h = rows[0][1][0].size
     cw, ch, pad, label = w * scale, h * scale, 4, 110
-    width = label + max(len(fs) for _, fs in rows) * (cw + pad) + pad
-    out = Image.new("RGBA", (width, pad + len(rows) * (ch + pad)), BG)
-    d = ImageDraw.Draw(out)
-    for r, (n, fs) in enumerate(rows):
-        y = pad + r * (ch + pad)
-        d.text((pad, y + ch // 2 - 6), n, fill=INK)
-        for i, im in enumerate(fs):
-            tile = _checker(cw, ch, scale * 2)
-            tile.alpha_composite(im.resize((cw, ch), Image.NEAREST))
-            out.paste(tile, (label + i * (cw + pad), y))
-    path.parent.mkdir(exist_ok=True)
-    out.save(path)
-    return path
+    paths = []
+    for k in range(0, len(rows), per_page):
+        page = rows[k : k + per_page]
+        width = label + max(len(fs) for _, fs in page) * (cw + pad) + pad
+        out = Image.new("RGBA", (width, pad + len(page) * (ch + pad)), BG)
+        d = ImageDraw.Draw(out)
+        for r, (n, fs) in enumerate(page):
+            y = pad + r * (ch + pad)
+            d.text((pad, y + ch // 2 - 6), n, fill=INK)
+            for i, im in enumerate(fs):
+                tile = _checker(cw, ch, scale * 2)
+                tile.alpha_composite(im.resize((cw, ch), Image.NEAREST))
+                out.paste(tile, (label + i * (cw + pad), y))
+        path = root / "sheets" / f"{stem}.{k // per_page + 1}.png"
+        path.parent.mkdir(exist_ok=True)
+        out.save(path)
+        paths.append(path)
+    return paths
 
 
-def colours(root: Path) -> str:
+def colours(root: Path, everything: bool = False) -> str:
     """The colours to know for an outfit: the body's (base, outside hints.head) and the ones actions add."""
     m = mf.load(root / "sprite.json")
     base = Frame.open(root / m["base"])
@@ -104,24 +118,39 @@ def colours(root: Path) -> str:
             c = base[x, y]
             if c[3]:
                 (head if in_head(x, y) else body)[c] = (head if in_head(x, y) else body).get(c, 0) + 1
-    added = {}
+    added, drawn = {}, {}  # drawn: {body colour: {action: px}} where an action draws it away from where the base has it
     for n, a in m["actions"].items():
-        for f in dict.fromkeys(f for f, _ in a["frames"]):
+        bodies = [v[4:6] if v and v[4] is not None else (0, 0) for v in a.get("anchors") or [None] * len(a["frames"])]
+        for f, (bx, by) in dict(zip((f for f, _ in a["frames"]), bodies, strict=True)).items():
             fr = Frame.open(root / f)
             for y in range(fr.height):
                 for x in range(fr.width):
                     c = fr[x, y]
+                    q = (x - bx, y - by)
+                    at = base[q] if 0 <= q[0] < base.width and 0 <= q[1] < base.height else None
+                    if c in body and c not in head and c != at and not in_head(x, y):
+                        e = drawn.setdefault(c, {})
+                        e[n] = e.get(n, 0) + 1
                     if c[3] and c not in body and c not in head:
                         e = added.setdefault(c, {"px": 0, "actions": set()})
                         e["px"] += 1
                         e["actions"].add(n)
     lines = ["The body (base pixels outside hints.head), most used first. The old clothes' fill shades are here:"]
     for c, k in sorted(body.items(), key=lambda t: -t[1]):
-        lines.append(f"  {hexstr(c)}  {k:4d} px{'  (also in the head)' if c in head else ''}")
+        note = "  (also in the head)" if c in head else ""
+        big = {n: v for n, v in drawn.get(c, {}).items() if v > max(60, 20 * k)}
+        if big:  # far more of it in an action than on the body: a prop's colour too
+            top = sorted(big.items(), key=lambda t: -t[1])[:3]
+            note += "  PROP? an action draws far more: " + ", ".join(f"{n} {v} px" for n, v in top)
+        lines.append(f"  {hexstr(c)}  {k:4d} px{note}")
+    lines.append("  A PROP? colour in recolor recolours that prop: leave it out, or list the prop's other colours in props.")
     lines.append("Colours the actions add (not in the base), most used first: a sleeve's own shades, props, a tint:")
-    for c, e in sorted(added.items(), key=lambda t: -t[1]["px"]):
+    rows = sorted(added.items(), key=lambda t: -t[1]["px"])
+    for c, e in rows if everything else rows[:25]:
         acts = sorted(e["actions"])
         lines.append(f"  {hexstr(c)}  {e['px']:5d} px in {len(acts)} action(s): {', '.join(acts[:6])}{' ...' if len(acts) > 6 else ''}")
+    if len(rows) > 25 and not everything:
+        lines.append(f"  ... and {len(rows) - 25} more, each under {rows[25][1]['px'] + 1} px (pixme colors --all lists them)")
     return "\n".join(lines)
 
 
