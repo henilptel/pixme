@@ -26,7 +26,9 @@ def _checker(w: int, h: int, step: int) -> Image.Image:
     return im
 
 
-def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int = 8, outfit: str | None = None, crop=None) -> Path:
+def sheet(
+    root: Path, name: str, scale: int = 6, small: int = 32, columns: int = 8, outfit: str | None = None, crop=None, parts: bool = False
+) -> Path:
     """sheets/<name>.png: every frame at ``scale`` x (nearest neighbour, on a mid-grey checkerboard, labelled with
     index and ms), then a strip of every frame at ``small`` px, smoothed the way a small target shows it.
     With ``outfit``: each frame plain and dressed side by side, sheets/<name>.<outfit>.png. ``crop`` (x, y, w, h):
@@ -59,6 +61,8 @@ def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int =
     entry = m["actions"].get(name)
     if entry is None:
         raise ValueError(f"{name} is not rendered yet (run pixme render {name})")
+    if parts:
+        return _parts_sheet(root, name, entry, open_, crop, scale, small, columns)
     frames = [(open_(f), ms) for f, ms in entry["frames"]]
     total = sum(ms for _, ms in frames)
     title = f"{name}: {len(frames)} frames, {total} ms, {'loop' if entry['loop'] else 'once'}"
@@ -152,6 +156,30 @@ def colours(root: Path, everything: bool = False) -> str:
     if len(rows) > 25 and not everything:
         lines.append(f"  ... and {len(rows) - 25} more, each under {rows[25][1]['px'] + 1} px (pixme colors --all lists them)")
     return "\n".join(lines)
+
+
+def _parts_sheet(root: Path, name: str, entry: dict, open_, crop, scale: int, small: int, columns: int) -> Path:
+    """sheets/<name>.parts.png: each frame beside its parts, in the colours of pixme.parts.SHOW."""
+    from .outfit import tagged
+    from .parts import SHOW
+
+    frames = []
+    for f, ms in entry["frames"]:
+        t = tagged(root, f)
+        pic = Image.new("RGBA", (t.width, t.height), SHOW["none"])
+        for y in range(t.height):
+            for x in range(t.width):
+                if t[x, y][3]:
+                    pic.putpixel((x, y), SHOW[t.tag(x, y)[0]])
+        if crop:
+            pic = pic.crop((crop[0], crop[1], crop[0] + crop[2], crop[1] + crop[3]))
+        a = open_(f)
+        pair = Image.new("RGBA", (a.width * 2 + 1, a.height), (0, 0, 0, 0))
+        pair.paste(a, (0, 0))
+        pair.paste(pic, (a.width + 1, 0))
+        frames.append((pair, ms))
+    title = f"{name}: each frame and its parts"
+    return _contact(frames, title, root / "sheets" / f"{name}.parts.png", scale, small, max(1, columns // 2))
 
 
 def sheet_base(root: Path, scale: int = 6, small: int = 32) -> Path:

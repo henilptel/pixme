@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import manifest as mf
+from .maps import BASE_PARTS
 from .render import HELPER, ActionError, action_names, build, encode, same_pixels, sprite_for
 from .sdk import Frame, OutsideCanvas, hexstr
 
@@ -208,7 +209,23 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
         )
         if disk_ok and "head" in s.hints and "neck" in s.hints:
             out.append(_check_anchors(r, a, entry))
+        if disk_ok and (root / BASE_PARTS).is_file():
+            out += _check_parts(r, root, s, entry)
     return out
+
+
+def _check_parts(r, root: Path, s, entry) -> list[Result]:
+    """Every frame's parts map tells the truth (pixme.partcheck)."""
+    from .outfit import tagged
+    from .partcheck import check_frame
+
+    notes = []
+    for f in dict.fromkeys(f for f, _ in entry["frames"]):
+        problems, said = check_frame(tagged(root, f), s.base)
+        if problems:
+            return [r("parts", "fail", f"{f}: " + "; ".join(problems))]
+        notes += [f"{f}: {n}" for n in said]
+    return [r("parts", "pass", "every pixel's part and source check out")] + [r("parts", "note", n) for n in notes[:3]]
 
 
 def _check_anchors(r, a, entry) -> Result:

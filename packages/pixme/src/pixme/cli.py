@@ -116,7 +116,7 @@ def cmd_sheet(args) -> int:
             print(sheet(root, name, args.scale, args.small, outfit=args.outfit, crop=args.crop))
         return 0
     for name in args.actions or list(mf.load(root / "sprite.json")["actions"]):
-        print(sheet(root, name, args.scale, args.small, crop=args.crop))
+        print(sheet(root, name, args.scale, args.small, crop=args.crop, parts=args.parts))
     return 0
 
 
@@ -182,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--base", action="store_true", help="sheets/_base.png: the base alone, to judge init")
             s.add_argument("--outfit", help="sheets/<action>.<outfit>.png: each frame plain and as this outfit dresses it")
             s.add_argument("--all", action="store_true", help="sheets/_all.N.png (with --outfit: _all.<outfit>.N.png): every action")
+            s.add_argument("--parts", action="store_true", help="sheets/<action>.parts.png: each frame beside its parts")
             s.add_argument("--crop", type=_box, help="x,y,w,h: only that part of each frame, to see single pixels (use --scale 12)")
             s.add_argument("--scale", type=int, default=6, help="zoom for the big frames (default 6)")
             s.add_argument("--small", type=int, default=32, help="size of the small strip in px (default 32)")

@@ -1,60 +1,17 @@
-"""Lids drop and the eyes look down, inner brows lift and the mouth turns down; slow, then back to neutral. (baked from frames by tools/bake_frames.py)."""
+"""Lids drop and the eyes look down, inner brows lift and the mouth turns down; slow, then back to neutral."""
+
+from _face import face
 
 from pixme.sdk import Action
 
-# Each pose: {colour: [(x, y, width), ...]}, the pixels that differ from the base.
-POSES = [
-    {
-    },
-    {
-        "#021313": [(25, 25, 1), (38, 25, 1)],
-        "#030304": [(20, 25, 1), (22, 25, 2), (26, 25, 1), (34, 25, 1), (36, 25, 1), (39, 25, 1)],
-        "#0B0B0B": [(21, 25, 1), (27, 25, 1), (35, 25, 1), (37, 25, 1), (40, 25, 2)],
-        "#101B1C": [(24, 25, 1)],
-        "#F0E6DD": [(20, 24, 8), (34, 24, 9)],
-    },
-    {
-        "#021313": [(25, 25, 1), (38, 25, 1)],
-        "#030304": [(20, 25, 1), (22, 25, 2), (26, 25, 1), (34, 25, 1), (36, 25, 1), (39, 25, 1), (20, 26, 1)],
-        "#0B0B0B": [(21, 25, 1), (27, 25, 1), (35, 25, 1), (37, 25, 1), (40, 25, 2), (41, 26, 1)],
-        "#101B1C": [(24, 25, 1)],
-        "#41382E": [(26, 21, 1), (34, 21, 1)],
-        "#472D29": [(27, 21, 1)],
-        "#988174": [(28, 36, 1), (33, 36, 1)],
-        "#F0E6DD": [(26, 22, 2), (34, 22, 1), (20, 24, 8), (34, 24, 9), (28, 35, 1), (33, 35, 1)],
-    },
-    {
-        "#021313": [(25, 26, 1), (38, 26, 1)],
-        "#030304": [(20, 26, 1), (22, 26, 2), (26, 26, 1), (34, 26, 1), (36, 26, 1), (39, 26, 1)],
-        "#0B0B0B": [(21, 26, 1), (27, 26, 1), (35, 26, 1), (37, 26, 1), (40, 26, 2)],
-        "#101B1C": [(24, 26, 1)],
-        "#41382E": [(26, 21, 1), (34, 21, 1)],
-        "#472D29": [(27, 21, 1)],
-        "#988174": [(28, 36, 1), (33, 36, 1)],
-        "#F0E6DD": [(26, 22, 2), (34, 22, 1), (20, 24, 8), (34, 24, 9), (20, 25, 8), (34, 25, 8), (21, 27, 6), (35, 27, 6), (28, 35, 1), (33, 35, 1)],
-    },
-    {
-        "#021313": [(25, 25, 1), (38, 25, 1)],
-        "#030304": [(20, 25, 1), (22, 25, 2), (26, 25, 1), (34, 25, 1), (36, 25, 1), (39, 25, 1)],
-        "#0B0B0B": [(21, 25, 1), (27, 25, 1), (35, 25, 1), (37, 25, 1), (40, 25, 2)],
-        "#101B1C": [(24, 25, 1)],
-        "#988174": [(28, 36, 1), (33, 36, 1)],
-        "#F0E6DD": [(20, 24, 8), (34, 24, 9), (28, 35, 1), (33, 35, 1)],
-    },
-]
-# (pose, ms) in play order.
-FRAMES = [(0, 200), (1, 220), (2, 1300), (3, 220), (2, 1000), (4, 260), (1, 220), (0, 300)]
+# slow lids down, brows lift inside, mouth turns down; one slow blink; back to neutral
+# (eye, mouth, brow, ms)
+POSES = [("", "", "", 200), ("half", "", "", 220), ("sad", "frown", "sad", 1300), ("closed", "frown", "sad", 220),
+         ("sad", "frown", "sad", 1000), ("half", "frown", "", 260), ("half", "", "", 220), ("", "", "", 300)]
 
 
 def build(s):
-    a = Action('sad', loop=False, notes='Lids drop and the eyes look down, inner brows lift and the mouth turns down; slow, then back to neutral.')
-    poses = []
-    for d in POSES:
-        f = s.base.copy()
-        for colour, rs in d.items():
-            for x, y, w in rs:
-                f.fill((x, y, w, 1), colour)
-        poses.append(f)
-    for i, ms in FRAMES:
-        a.hold(poses[i], ms)
+    a = Action("sad", loop=False, notes=__doc__.strip())
+    for eye, mouth, brow, ms in POSES:
+        a.hold(face(s, eye=eye, mouth=mouth, brow=brow), ms)
     return a
