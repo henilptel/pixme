@@ -23,7 +23,7 @@ an animation: SDK code in `actions/`, rendered and checked by pixme.
   animations, the Santa outfit). They show files from `export/` and `anim/`, which are not in git.
 - `sprites/`: the original pictures the sprite was made from; `tools/`: the Swift scripts for still pictures that
   are not animations (`remake.swift` and `gridy.swift` rebuilt the avatar on its pixel grid, `face.swift` cuts the
-  sprite for merch). Run one with `swift tools/<name>.swift`, the input picture and the output as arguments.
+  face icon, `merch.swift`, `brand.swift`, `tailor.swift` and `wardrobe.swift` dress the still sprite for merch). Run one with `swift tools/<name>.swift`, the input picture and the output as arguments.
 
 ## Adding or changing an action
 
