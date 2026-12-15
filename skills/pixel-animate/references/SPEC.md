@@ -74,9 +74,21 @@ A sprite's own facts (eye boxes, head rows, the visible area) live in its `sprit
 
 ## 9. Effects and props
 
+- Hands, arms and props come in from somewhere: an arm swings up from the bottom edge with its sleeve on in every
+  frame, a prop rises from below the frame or is carried in by a hand. Nothing appears in mid-air or "from nowhere".
+- A prop or hand never covers the nose or the eyes unless that is the point (a facepalm).
 - Few pixels: a `z`, a tear, a sparkle, a sweat drop, confetti. 3-12 px each.
 - Draw them from the palette, plus the one accent.
 - Draw small shapes with `stamp()` (ASCII art), not pixel by pixel.
+
+## 9b. Build from what is finished
+
+- When a part already exists in a finished action (a smile, closed eyes, a raised hand), borrow it with
+  `s.pose(action, i)` and `paste`, instead of drawing it again. The same smile everywhere keeps the character the
+  same, and an approved part stays approved.
+- Move the head with `s.move(...)`, or give `a.hold(frame, ms, head=..., crown=...)` for a frame you moved yourself:
+  those offsets are the frame's anchors, and outfits use them to dress every frame.
+- No movement the brief did not ask for (a head tilt, a sway). Each extra move is one more thing that can look wrong.
 
 ## 10. Determinism
 
@@ -102,5 +114,7 @@ The library briefs name what moves by hint. Loading `sprite.json` checks the sha
 | `neck` | box | The area behind the chin to backfill when the head moves. It fills from the row just below the box. |
 | `brows` | list of boxes | The brow line (often the lower edge of the bangs). |
 | `cheeks` | list of boxes | Where a blush goes. |
+| `crown` | row | The head's rows above it are the hair that lands a frame late. `s.move` and anchors use it; outfits put a hat there. |
+| `body` | box | The part of the body anchors match. Default: the rows below the neck, from one neck-height down. |
 
 A box is `[x, y, w, h]`. Rows of the "body" are everything outside `head`.

@@ -95,9 +95,13 @@ grey checker, then at 32 px. It writes no action, so there is nothing to delete.
   "eyes": [[19, 24, 10, 4], [34, 24, 9, 4]],
   "mouth": [[28, 35, 6, 1]],
   "head": [0, 0, 61, 41],
-  "neck": [24, 36, 13, 6]
+  "neck": [24, 36, 13, 6],
+  "crown": 9
 }
 ```
+
+`crown` is a row: the head's rows above it are the top of the hair, which lands a frame late when the head moves
+(often the rows above the forehead). Anchors and outfits use it: a hat sits there.
 
 Read coordinates from the character map, never by guessing from the picture. Print the **whole** map first
 (one letter per colour, `.` for clear, column numbers on top, the row number on the left, the colour of each

@@ -37,6 +37,7 @@ __all__ = [
     "CLEAR",
     "Action",
     "Frame",
+    "Outfit",
     "OutsideCanvas",
     "Sprite",
     "ease_in",
@@ -391,6 +392,55 @@ class Action:
         self.frames.append((frame.copy(), ms))
         self.anchors.append(known)
         return self
+
+
+class Outfit:
+    """Clothes for every action of a sprite: what ``outfits/<name>.py``'s ``build(s)`` returns. pixme outfit puts
+    it on every frame, using the frame's anchors, without redrawing the action.
+
+    hat         a Frame: the head piece drawn on the base at rest (clear everywhere else); it moves with the head
+    swing       {offset: Frame}: variants of the hat for a head that just moved (offset -2..2, + when the head moved
+                left or up): a pompom or a tassel that swings behind the move. Missing offsets use ``hat``.
+    clothes     a Frame: the new clothes drawn on the base at rest, over the whole body; they replace the base's body
+                wherever a frame still shows it
+    recolor     {old colour: new}: the old clothes' colours wherever they show outside the base's body (a raised
+                sleeve), and lone details of a prop colour inside a sleeve
+    props       colours that belong to props, never to clothes (a laptop's metal): an old-clothes pixel touching one
+                is the prop's edge
+    tinted      colours of the body seen through a tint (a screen's glow): the clothes get the same tint there
+    skin        the sprite's skin colours: clothes are not drawn over skin next to something in front of the body,
+                and skin is never mistaken for hair
+    behind_hat  {action: colours}: things an action puts on the head that the hat goes over (a headphones' band)
+    leave_out   {action: why}: actions not shown with this outfit
+    """
+
+    def __init__(
+        self,
+        name: str,
+        notes: str = "",
+        hat: Frame | None = None,
+        swing: dict | None = None,
+        clothes: Frame | None = None,
+        recolor: dict | None = None,
+        props=(),
+        tinted=(),
+        skin=(),
+        behind_hat: dict | None = None,
+        leave_out: dict | None = None,
+    ):
+        self.name, self.notes = name, notes
+        self.hat = hat.copy() if hat is not None else None
+        self.swing = {int(k): v.copy() for k, v in (swing or {}).items()}
+        self.clothes = clothes.copy() if clothes is not None else None
+        self.recolor = {rgba(k): rgba(v) for k, v in (recolor or {}).items()}
+        self.props = {rgba(c) for c in props}
+        self.tinted = {rgba(c) for c in tinted}
+        self.skin = {rgba(c) for c in skin}
+        self.behind_hat = {a: {rgba(c) for c in cs} for a, cs in (behind_hat or {}).items()}
+        self.left_out = dict(leave_out or {})
+
+    def hat_for(self, offset: int) -> Frame:
+        return self.swing.get(offset, self.hat)
 
 
 # ---- timing ----

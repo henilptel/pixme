@@ -1,6 +1,6 @@
 ---
 name: pixel-check
-description: Runs the pixme machine checks on a sprite's actions (imports, timing, canvas, palette, ends, loop, determinism, built) and explains how to fix each failure. Use when `pixme check` prints FAIL or NOTE lines, before committing or sharing a pixme sprite, when the user asks whether their animations are valid, or after editing sprite.json, base.png or any actions/*.py file.
+description: Runs the pixme machine checks on a sprite's actions and outfits (imports, timing, canvas, palette, ends, loop, determinism, built, anchors, outfit) and explains how to fix each failure. Use when `pixme check` prints FAIL or NOTE lines, before committing or sharing a pixme sprite, when the user asks whether their animations are valid, or after editing sprite.json, base.png or any actions/*.py file.
 license: MIT
 ---
 
@@ -53,6 +53,8 @@ the failures. The exit code is 1 on any failure, so CI can use it.
 | `loop` | A loop's last frame changes more pixels into its first than the biggest step inside the loop: it jumps. | Add an in-between at the end, or end on a pose next to the first one. |
 | `determinism` | Two renders give different bytes. | Use `s.random(seed)`; never time, ids, set order or global state. |
 | `built` | The frames on disk are not what the source makes now. | Run `pixme render`. |
+| `anchors` | A frame has no anchors in `sprite.json` (where its head, hair top and body are), or the action gives anchors that differ from the stored ones. Checked when `hints.head` and `hints.neck` exist. | Run `pixme render`: it stores the given ones and finds the rest. |
+| `outfit` | An outfit in `outfits/<name>.py` does not build, leaves out an action that does not exist, or its frames on disk are not what dressing gives now (also after an action changed). | Fix the message's problem, then `pixme outfit`. The `pixel-outfit` skill explains outfits. |
 
 ## Notes (not failures)
 

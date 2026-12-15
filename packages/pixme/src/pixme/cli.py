@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -61,9 +62,23 @@ def cmd_check(args) -> int:
     for r in results:
         print(f"{r.status.upper():5} {r.action:16} {r.check:12} {r.message}")
     fails = sum(r.status == "fail" for r in results)
-    actions = len({r.action for r in results if r.check != "hints"})
-    print(f"\n{actions} action(s), {fails} failure(s)")
+    actions = len({r.action for r in results if r.check not in ("hints", "outfit")})
+    outfits = len({r.action for r in results if r.check == "outfit"})
+    print(f"\n{actions} action(s){f', {outfits} outfit(s)' if outfits else ''}, {fails} failure(s)")
     return 1 if fails else 0
+
+
+def cmd_outfit(args) -> int:
+    from .outfit import outfit_names, render_outfit
+
+    root = Path(args.dir)
+    names = args.outfits or outfit_names(root)
+    if not names:
+        print("no outfits/*.py yet: see the pixel-outfit skill")
+        return 1
+    for n in names:
+        print(render_outfit(root, n))
+    return 0
 
 
 def cmd_sheet(args) -> int:
@@ -72,6 +87,12 @@ def cmd_sheet(args) -> int:
     root = Path(args.dir)
     if args.base:
         print(sheet_base(root, args.scale, args.small))
+        return 0
+    if args.outfit:
+        doc = root / "outfits" / args.outfit / "outfit.json"
+        names = args.actions or (list(json.loads(doc.read_text())["actions"]) if doc.is_file() else [])
+        for name in names:
+            print(sheet(root, name, args.scale, args.small, outfit=args.outfit))
         return 0
     for name in args.actions or list(mf.load(root / "sprite.json")["actions"]):
         print(sheet(root, name, args.scale, args.small))
@@ -138,6 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--dir", default=".", help="sprite folder (default: here)")
         if name == "sheet":
             s.add_argument("--base", action="store_true", help="sheets/_base.png: the base alone, to judge init")
+            s.add_argument("--outfit", help="sheets/<action>.<outfit>.png: the action as this outfit dresses it")
             s.add_argument("--scale", type=int, default=6, help="zoom for the big frames (default 6)")
             s.add_argument("--small", type=int, default=32, help="size of the small strip in px (default 32)")
         s.set_defaults(fn=fn)
@@ -161,6 +183,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--hold", type=int, default=1200, help="ms a one-shot rests on its last frame before it loops (default 1200)")
     s.add_argument("--max-kb", type=int, help="size budget in KiB (default: slack 128, discord 256, gif none)")
     s.set_defaults(fn=cmd_export)
+
+    s = sub.add_parser("outfit", help="dress every action in outfits/<name>.py: write outfits/<name>/frames and outfit.json")
+    s.add_argument("outfits", nargs="*", metavar="OUTFIT", help="default: all")
+    s.add_argument("--dir", default=".", help="sprite folder (default: here)")
+    s.set_defaults(fn=cmd_outfit)
 
     s = sub.add_parser("hub", help="a static website of every action, to preview and download each format")
     s.add_argument("--dir", default=".", help="sprite folder (default: here)")

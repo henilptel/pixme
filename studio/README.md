@@ -9,9 +9,9 @@ It is an ordinary pixme sprite folder, so the engine does everything a user's sp
   the source of everything else; `pixme check --dir studio` must pass (CI runs it before every deploy).
 - `hub-dates.json`, `hub-icons/`, `wrangler.jsonc`: the hub's dates, its icons and where it is published. The hub
   itself is `pixme hub`, built in CI.
-- `outfits/`: outfits that dress every animation without redrawing it. `outfit.py` finds where the head, hair and body
-  sit in each frame (stored in `outfits/anchors.json` by the frame's pixels, so reruns never move them) and applies an
-  outfit module such as `santa.py`: `../.venv/bin/python outfits/outfit.py santa` writes `export/outfits/santa/`.
+- `outfits/`: outfits for every animation, written for the engine: `outfits/santa.py` (with `_santa.py`, its drawing)
+  is applied by `pixme outfit --dir studio santa` to every frame, using the anchors in `sprite.json`; the dressed
+  frames in `outfits/santa/` are committed and `pixme check` keeps them current.
 - `tools/`: the scripts that drew the animations. They write drafts to `anim/<name>/` (not in git):
   `tools/reactions/<name>.py` (Python, built from the finished frames' own pixels), `tools/redraws/` (hello, bye,
   yawn, yawn-hand; `tools/redraws/laptop/` for sending and the working set), and the older Swift scripts.

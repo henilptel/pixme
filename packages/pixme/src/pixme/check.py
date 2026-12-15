@@ -249,4 +249,9 @@ def check(root: Path, names: list[str] | None = None) -> list[Result]:
             results.append(Result(n, "source", "fail", f"no actions/{n}.py"))
         else:
             results += check_action(root, m, n)
+    if not names:  # every outfit too, when every action is checked
+        from .outfit import check_outfit, outfit_names
+
+        for o in outfit_names(root):
+            results += [Result(f"outfit {o}", "outfit", st, msg) for st, msg in check_outfit(root, o)]
     return results

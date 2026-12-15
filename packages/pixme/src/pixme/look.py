@@ -26,9 +26,22 @@ def _checker(w: int, h: int, step: int) -> Image.Image:
     return im
 
 
-def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int = 8) -> Path:
+def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int = 8, outfit: str | None = None) -> Path:
     """sheets/<name>.png: every frame at ``scale`` x (nearest neighbour, on a mid-grey checkerboard, labelled with
-    index and ms), then a strip of every frame at ``small`` px, smoothed the way a small target shows it."""
+    index and ms), then a strip of every frame at ``small`` px, smoothed the way a small target shows it.
+    With ``outfit``: the action as that outfit dresses it, sheets/<name>.<outfit>.png (compare it with the plain one)."""
+    if outfit:
+        doc_path = root / "outfits" / outfit / "outfit.json"
+        if not doc_path.is_file():
+            raise ValueError(f"the {outfit} outfit is not rendered yet (run pixme outfit {outfit})")
+        doc = json.loads(doc_path.read_text())
+        entry = doc["actions"].get(name)
+        if entry is None:
+            why = doc.get("left_out", {}).get(name, "not an action")
+            raise ValueError(f"{name} is not shown with {outfit}: {why}")
+        frames = [(Image.open(root / f).convert("RGBA"), ms) for f, ms in entry["frames"]]
+        title = f"{name} in {outfit}: {len(frames)} frames, {sum(ms for _, ms in frames)} ms"
+        return _contact(frames, title, root / "sheets" / f"{name}.{outfit}.png", scale, small, columns)
     m = mf.load(root / "sprite.json")
     entry = m["actions"].get(name)
     if entry is None:

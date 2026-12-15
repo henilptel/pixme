@@ -17,3 +17,4 @@ studio/export/
 studio/deploy/
 studio/.wrangler/
 studio/tools/redraws/tmp-import/
+studio/sheets/

@@ -53,6 +53,16 @@ Write files with the Write or Edit tool; read the references with Read.
 | [wave](references/library/wave.md) | one-shot | 2 s |
 | [celebrate](references/library/celebrate.md) | one-shot | 1.7 s |
 
+## Build from finished actions
+
+Before drawing a new face part or a hand, look for it in the sprite's finished actions (`pixme sheet <action>` shows
+every frame with its index). Borrow it: `f.paste(s.pose("happy", 3), box)` takes happy's frame 3 inside `box`. The
+same pixels everywhere keep the character the same. Draw only what no action has yet.
+
+Move the head with `s.move(face, head=(dx, dy), crown=...)`: it moves the head layer, the hair that lands late and
+the body, and the frame remembers those offsets (its anchors), which outfits use. A frame you move another way can
+name them: `a.hold(frame, ms, head=(0, 1))`.
+
 ## The loop
 
 1. **Write** `actions/<name>.py`. The `Action` name must equal the file name. Key poses first, then the
@@ -83,6 +93,8 @@ version, and tell the user what is still wrong and what you tried. Do not loosen
 | Timing? | Holds on the key poses, quick in-betweens; not one fixed rate |
 | Start and end? | A one-shot that snaps at the end; a loop that jumps at the seam |
 | Props? | More than one accent; a prop outside the visible box or over the eyes or mouth |
+| From where? | A hand, arm or prop that appears in mid-air instead of coming in from an edge or being carried in |
+| Only what was asked? | A tilt, sway or other move the brief did not ask for |
 
 ## Done when
 

@@ -1,0 +1,875 @@
+{
+  "version": 1,
+  "name": "santa",
+  "notes": "The Santa hat, and a red coat with a fur collar and a fur strip down the front.",
+  "actions": {
+    "alert": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/alert/00.png", 80],
+        ["outfits/santa/frames/alert/01.png", 70],
+        ["outfits/santa/frames/alert/02.png", 80],
+        ["outfits/santa/frames/alert/03.png", 140],
+        ["outfits/santa/frames/alert/04.png", 300],
+        ["outfits/santa/frames/alert/05.png", 120],
+        ["outfits/santa/frames/alert/06.png", 100],
+        ["outfits/santa/frames/alert/07.png", 90],
+        ["outfits/santa/frames/alert/08.png", 80],
+        ["outfits/santa/frames/alert/09.png", 80],
+        ["outfits/santa/frames/alert/10.png", 260],
+        ["outfits/santa/frames/alert/11.png", 80],
+        ["outfits/santa/frames/alert/00.png", 220]
+      ],
+      "notes": "Eyes snap wide with small pupils and white above them and a 1 px startle, a sweat drop forms at the right temple and slides down beside the face on an arc, then the face settles."
+    },
+    "angry": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/angry/00.png", 120],
+        ["outfits/santa/frames/angry/01.png", 70],
+        ["outfits/santa/frames/angry/02.png", 220],
+        ["outfits/santa/frames/angry/03.png", 70],
+        ["outfits/santa/frames/angry/04.png", 90],
+        ["outfits/santa/frames/angry/03.png", 160],
+        ["outfits/santa/frames/angry/05.png", 60],
+        ["outfits/santa/frames/angry/06.png", 70],
+        ["outfits/santa/frames/angry/03.png", 220],
+        ["outfits/santa/frames/angry/04.png", 160],
+        ["outfits/santa/frames/angry/03.png", 160],
+        ["outfits/santa/frames/angry/04.png", 260],
+        ["outfits/santa/frames/angry/07.png", 90],
+        ["outfits/santa/frames/angry/08.png", 300],
+        ["outfits/santa/frames/angry/00.png", 240]
+      ],
+      "notes": "Angry: the brows slant into a V and the lids glare, the lips turn down and the cheeks go red, a red anger mark pops on the upper right of the head and pulses, the head gives one small jolt on a huff, then a slow blink."
+    },
+    "approved": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/approved/00.png", 60],
+        ["outfits/santa/frames/approved/01.png", 110],
+        ["outfits/santa/frames/approved/02.png", 50],
+        ["outfits/santa/frames/approved/03.png", 50],
+        ["outfits/santa/frames/approved/04.png", 240],
+        ["outfits/santa/frames/approved/05.png", 80],
+        ["outfits/santa/frames/approved/06.png", 100],
+        ["outfits/santa/frames/approved/07.png", 220],
+        ["outfits/santa/frames/approved/08.png", 90],
+        ["outfits/santa/frames/approved/09.png", 90],
+        ["outfits/santa/frames/approved/10.png", 140],
+        ["outfits/santa/frames/approved/00.png", 160]
+      ],
+      "notes": "Chin up, one firm 2 px nod with happy eyes and a closed smile; a green check pops at the top right, overshoots, dissolves; back to idle."
+    },
+    "bye": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/bye/00.png", 120],
+        ["outfits/santa/frames/bye/01.png", 110],
+        ["outfits/santa/frames/bye/02.png", 110],
+        ["outfits/santa/frames/bye/03.png", 220],
+        ["outfits/santa/frames/bye/04.png", 220],
+        ["outfits/santa/frames/bye/03.png", 100],
+        ["outfits/santa/frames/bye/05.png", 220],
+        ["outfits/santa/frames/bye/03.png", 100],
+        ["outfits/santa/frames/bye/04.png", 240],
+        ["outfits/santa/frames/bye/03.png", 280],
+        ["outfits/santa/frames/bye/06.png", 130],
+        ["outfits/santa/frames/bye/07.png", 130],
+        ["outfits/santa/frames/bye/08.png", 500],
+        ["outfits/santa/frames/bye/00.png", 120]
+      ],
+      "notes": "Bye: a slower, lower wave at chin height with a closed smile, then the hand sinks away."
+    },
+    "camera": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/camera/00.png", 100],
+        ["outfits/santa/frames/camera/01.png", 50],
+        ["outfits/santa/frames/camera/02.png", 70],
+        ["outfits/santa/frames/camera/03.png", 60],
+        ["outfits/santa/frames/camera/04.png", 90],
+        ["outfits/santa/frames/camera/05.png", 90],
+        ["outfits/santa/frames/camera/06.png", 80],
+        ["outfits/santa/frames/camera/07.png", 70],
+        ["outfits/santa/frames/camera/08.png", 160],
+        ["outfits/santa/frames/camera/00.png", 200]
+      ],
+      "notes": "Wink at the camera: the right eye snaps shut into a curved line, the cheek lifts, a smirk and a 1 px lean toward the wink; the flash fires from the top-left corner while the eye is closed, then the eye opens and the face settles."
+    },
+    "celebrate": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/celebrate/00.png", 100],
+        ["outfits/santa/frames/celebrate/01.png", 120],
+        ["outfits/santa/frames/celebrate/02.png", 60],
+        ["outfits/santa/frames/celebrate/03.png", 100],
+        ["outfits/santa/frames/celebrate/04.png", 110],
+        ["outfits/santa/frames/celebrate/05.png", 70],
+        ["outfits/santa/frames/celebrate/06.png", 90],
+        ["outfits/santa/frames/celebrate/07.png", 90],
+        ["outfits/santa/frames/celebrate/08.png", 110],
+        ["outfits/santa/frames/celebrate/09.png", 110],
+        ["outfits/santa/frames/celebrate/10.png", 120],
+        ["outfits/santa/frames/celebrate/11.png", 140],
+        ["outfits/santa/frames/celebrate/12.png", 260],
+        ["outfits/santa/frames/celebrate/00.png", 200]
+      ],
+      "notes": "Eyes close into happy arcs with a wide open smile and stronger blush, a 1 px dip and hop with squash and stretch and the hair a frame late, gold and white confetti bursts and flutters down; back to idle."
+    },
+    "coffee": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/coffee/00.png", 150],
+        ["outfits/santa/frames/coffee/01.png", 90],
+        ["outfits/santa/frames/coffee/02.png", 100],
+        ["outfits/santa/frames/coffee/03.png", 170],
+        ["outfits/santa/frames/coffee/04.png", 170],
+        ["outfits/santa/frames/coffee/05.png", 170],
+        ["outfits/santa/frames/coffee/06.png", 70],
+        ["outfits/santa/frames/coffee/07.png", 70],
+        ["outfits/santa/frames/coffee/08.png", 90],
+        ["outfits/santa/frames/coffee/09.png", 520],
+        ["outfits/santa/frames/coffee/10.png", 260],
+        ["outfits/santa/frames/coffee/11.png", 100],
+        ["outfits/santa/frames/coffee/12.png", 90],
+        ["outfits/santa/frames/coffee/13.png", 160],
+        ["outfits/santa/frames/coffee/14.png", 170],
+        ["outfits/santa/frames/coffee/15.png", 170],
+        ["outfits/santa/frames/coffee/16.png", 140],
+        ["outfits/santa/frames/coffee/17.png", 130],
+        ["outfits/santa/frames/coffee/18.png", 120],
+        ["outfits/santa/frames/coffee/19.png", 200],
+        ["outfits/santa/frames/coffee/00.png", 150]
+      ],
+      "notes": "Coffee: a steaming red mug rises at the side, eyes drop to it, it arcs up to the mouth, eyes close and the head tips back 1 px to sip, then a content ahh as it lowers and the steam curls away."
+    },
+    "cool": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/cool/00.png", 200],
+        ["outfits/santa/frames/cool/01.png", 90],
+        ["outfits/santa/frames/cool/02.png", 100],
+        ["outfits/santa/frames/cool/03.png", 160],
+        ["outfits/santa/frames/cool/04.png", 90],
+        ["outfits/santa/frames/cool/05.png", 100],
+        ["outfits/santa/frames/cool/06.png", 70],
+        ["outfits/santa/frames/cool/07.png", 80],
+        ["outfits/santa/frames/cool/08.png", 120],
+        ["outfits/santa/frames/cool/09.png", 70],
+        ["outfits/santa/frames/cool/10.png", 70],
+        ["outfits/santa/frames/cool/11.png", 70],
+        ["outfits/santa/frames/cool/12.png", 70],
+        ["outfits/santa/frames/cool/13.png", 120],
+        ["outfits/santa/frames/cool/14.png", 100],
+        ["outfits/santa/frames/cool/15.png", 1000],
+        ["outfits/santa/frames/cool/16.png", 140],
+        ["outfits/santa/frames/cool/17.png", 70],
+        ["outfits/santa/frames/cool/18.png", 70],
+        ["outfits/santa/frames/cool/19.png", 70],
+        ["outfits/santa/frames/cool/20.png", 70],
+        ["outfits/santa/frames/cool/08.png", 120],
+        ["outfits/santa/frames/cool/05.png", 90],
+        ["outfits/santa/frames/cool/04.png", 90],
+        ["outfits/santa/frames/cool/03.png", 70],
+        ["outfits/santa/frames/cool/02.png", 70],
+        ["outfits/santa/frames/cool/01.png", 70],
+        ["outfits/santa/frames/cool/00.png", 260]
+      ],
+      "notes": "Cool: his hand brings folded black \"deal with it\" shades up (sending's pinch), opens them onto his eyes at the temple with a 1 px bounce and goes back down; a smirk and a 1 px chin lift, a long hold, then the hand takes them off, folds them and goes down again."
+    },
+    "cry": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/cry/00.png", 120],
+        ["outfits/santa/frames/cry/01.png", 200],
+        ["outfits/santa/frames/cry/02.png", 120],
+        ["outfits/santa/frames/cry/01.png", 100],
+        ["outfits/santa/frames/cry/02.png", 140],
+        ["outfits/santa/frames/cry/03.png", 90],
+        ["outfits/santa/frames/cry/04.png", 90],
+        ["outfits/santa/frames/cry/05.png", 100],
+        ["outfits/santa/frames/cry/06.png", 100],
+        ["outfits/santa/frames/cry/07.png", 90],
+        ["outfits/santa/frames/cry/08.png", 100],
+        ["outfits/santa/frames/cry/09.png", 100],
+        ["outfits/santa/frames/cry/10.png", 90],
+        ["outfits/santa/frames/cry/05.png", 110],
+        ["outfits/santa/frames/cry/06.png", 140],
+        ["outfits/santa/frames/cry/11.png", 220],
+        ["outfits/santa/frames/cry/12.png", 300],
+        ["outfits/santa/frames/cry/01.png", 220],
+        ["outfits/santa/frames/cry/00.png", 220]
+      ],
+      "notes": "Cry: the lip wobbles under lifted brows, the eyes squeeze shut and the closed mouth trembles, two tear streams flow down the cheeks and drops fall off the jaw while the shoulders sob, then a sniff and he recovers."
+    },
+    "eye-roll": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/eye-roll/00.png", 140],
+        ["outfits/santa/frames/eye-roll/01.png", 260],
+        ["outfits/santa/frames/eye-roll/02.png", 80],
+        ["outfits/santa/frames/eye-roll/03.png", 70],
+        ["outfits/santa/frames/eye-roll/04.png", 300],
+        ["outfits/santa/frames/eye-roll/05.png", 70],
+        ["outfits/santa/frames/eye-roll/06.png", 90],
+        ["outfits/santa/frames/eye-roll/07.png", 120],
+        ["outfits/santa/frames/eye-roll/08.png", 200],
+        ["outfits/santa/frames/eye-roll/08.png", 220],
+        ["outfits/santa/frames/eye-roll/01.png", 160],
+        ["outfits/santa/frames/eye-roll/00.png", 220]
+      ],
+      "notes": "Eye roll: the lids drop to half, the irises sweep up and over from left to right, a small sigh drops the shoulders 1 px, then the eyes open again."
+    },
+    "facepalm": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/facepalm/00.png", 80],
+        ["outfits/santa/frames/facepalm/01.png", 110],
+        ["outfits/santa/frames/facepalm/02.png", 130],
+        ["outfits/santa/frames/facepalm/03.png", 70],
+        ["outfits/santa/frames/facepalm/04.png", 50],
+        ["outfits/santa/frames/facepalm/05.png", 50],
+        ["outfits/santa/frames/facepalm/06.png", 60],
+        ["outfits/santa/frames/facepalm/07.png", 420],
+        ["outfits/santa/frames/facepalm/08.png", 160],
+        ["outfits/santa/frames/facepalm/09.png", 150],
+        ["outfits/santa/frames/facepalm/10.png", 130],
+        ["outfits/santa/frames/facepalm/11.png", 90],
+        ["outfits/santa/frames/facepalm/12.png", 80],
+        ["outfits/santa/frames/facepalm/13.png", 260],
+        ["outfits/santa/frames/facepalm/14.png", 80],
+        ["outfits/santa/frames/facepalm/00.png", 120]
+      ],
+      "notes": "Facepalm: eyes roll and shut, the hand slaps up over the eye and forehead and the head dips 1 px, a hold, then a slow drag down the face; deadpan lids and a pressed mouth."
+    },
+    "failed": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/failed/00.png", 100],
+        ["outfits/santa/frames/failed/01.png", 70],
+        ["outfits/santa/frames/failed/02.png", 70],
+        ["outfits/santa/frames/failed/03.png", 140],
+        ["outfits/santa/frames/failed/04.png", 110],
+        ["outfits/santa/frames/failed/05.png", 110],
+        ["outfits/santa/frames/failed/06.png", 140],
+        ["outfits/santa/frames/failed/07.png", 160],
+        ["outfits/santa/frames/failed/08.png", 300],
+        ["outfits/santa/frames/failed/09.png", 240],
+        ["outfits/santa/frames/failed/10.png", 70],
+        ["outfits/santa/frames/failed/11.png", 380],
+        ["outfits/santa/frames/failed/12.png", 130],
+        ["outfits/santa/frames/failed/13.png", 130],
+        ["outfits/santa/frames/failed/14.png", 420],
+        ["outfits/santa/frames/failed/15.png", 260],
+        ["outfits/santa/frames/failed/16.png", 90],
+        ["outfits/santa/frames/failed/17.png", 90],
+        ["outfits/santa/frames/failed/00.png", 200]
+      ],
+      "notes": "Failed: the build bar draws onto his chest and fills while his eyes follow it, stalls, then turns red with a cross; his eyes go wide, his head drops and his shoulders sag with a let-down face and a sigh, then the bar closes up and he comes back to idle."
+    },
+    "fidget": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/fidget/00.png", 200],
+        ["outfits/santa/frames/fidget/01.png", 60],
+        ["outfits/santa/frames/fidget/02.png", 380],
+        ["outfits/santa/frames/fidget/01.png", 50],
+        ["outfits/santa/frames/fidget/00.png", 40],
+        ["outfits/santa/frames/fidget/03.png", 50],
+        ["outfits/santa/frames/fidget/04.png", 280],
+        ["outfits/santa/frames/fidget/03.png", 60],
+        ["outfits/santa/frames/fidget/05.png", 110],
+        ["outfits/santa/frames/fidget/06.png", 130],
+        ["outfits/santa/frames/fidget/07.png", 200],
+        ["outfits/santa/frames/fidget/08.png", 180],
+        ["outfits/santa/frames/fidget/09.png", 90],
+        ["outfits/santa/frames/fidget/00.png", 140],
+        ["outfits/santa/frames/fidget/10.png", 50],
+        ["outfits/santa/frames/fidget/11.png", 90],
+        ["outfits/santa/frames/fidget/10.png", 50],
+        ["outfits/santa/frames/fidget/00.png", 250]
+      ],
+      "notes": "Bored fidget: eyes glance left then right, lips press and the right cheek puffs in a 1 px shoulder shrug, a blink, back to idle."
+    },
+    "glance-left": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/glance-left/00.png", 80],
+        ["outfits/santa/frames/glance-left/01.png", 50],
+        ["outfits/santa/frames/glance-left/02.png", 70],
+        ["outfits/santa/frames/glance-left/03.png", 90],
+        ["outfits/santa/frames/glance-left/04.png", 70],
+        ["outfits/santa/frames/glance-left/04.png", 420],
+        ["outfits/santa/frames/glance-left/05.png", 60],
+        ["outfits/santa/frames/glance-left/06.png", 80],
+        ["outfits/santa/frames/glance-left/07.png", 90],
+        ["outfits/santa/frames/glance-left/00.png", 180]
+      ],
+      "notes": "Eyes dart 2 px toward the Approve PRs button (left), the head turns 1 px a frame later and the crown of the hair drags, overshoots 1 px and settles; short hold, then back to idle."
+    },
+    "glance-right": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/glance-right/00.png", 80],
+        ["outfits/santa/frames/glance-right/01.png", 50],
+        ["outfits/santa/frames/glance-right/02.png", 70],
+        ["outfits/santa/frames/glance-right/03.png", 90],
+        ["outfits/santa/frames/glance-right/04.png", 70],
+        ["outfits/santa/frames/glance-right/04.png", 420],
+        ["outfits/santa/frames/glance-right/05.png", 60],
+        ["outfits/santa/frames/glance-right/06.png", 80],
+        ["outfits/santa/frames/glance-right/07.png", 90],
+        ["outfits/santa/frames/glance-right/00.png", 180]
+      ],
+      "notes": "Eyes dart 2 px toward the Claude and Screenshot buttons (right), the head turns 1 px a frame later and the crown of the hair drags, overshoots 1 px and settles; short hold, then back to idle."
+    },
+    "happy": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/happy/00.png", 120],
+        ["outfits/santa/frames/happy/01.png", 100],
+        ["outfits/santa/frames/happy/02.png", 110],
+        ["outfits/santa/frames/happy/03.png", 900],
+        ["outfits/santa/frames/happy/04.png", 90],
+        ["outfits/santa/frames/happy/05.png", 450],
+        ["outfits/santa/frames/happy/06.png", 150],
+        ["outfits/santa/frames/happy/00.png", 200]
+      ],
+      "notes": "Eyes curve into happy arcs and the mouth smiles after a small squint; settles back to neutral."
+    },
+    "hello": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/hello/00.png", 120],
+        ["outfits/santa/frames/hello/01.png", 70],
+        ["outfits/santa/frames/hello/02.png", 60],
+        ["outfits/santa/frames/hello/03.png", 70],
+        ["outfits/santa/frames/hello/04.png", 110],
+        ["outfits/santa/frames/hello/05.png", 120],
+        ["outfits/santa/frames/hello/04.png", 60],
+        ["outfits/santa/frames/hello/06.png", 120],
+        ["outfits/santa/frames/hello/04.png", 60],
+        ["outfits/santa/frames/hello/05.png", 120],
+        ["outfits/santa/frames/hello/04.png", 60],
+        ["outfits/santa/frames/hello/06.png", 120],
+        ["outfits/santa/frames/hello/04.png", 150],
+        ["outfits/santa/frames/hello/07.png", 70],
+        ["outfits/santa/frames/hello/01.png", 70],
+        ["outfits/santa/frames/hello/08.png", 260],
+        ["outfits/santa/frames/hello/00.png", 120]
+      ],
+      "notes": "Hello: the forearm swings up from a low elbow, the open palm waves on an arc beside the cheek with a grin, then drops."
+    },
+    "idea": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/idea/00.png", 200],
+        ["outfits/santa/frames/idea/01.png", 150],
+        ["outfits/santa/frames/idea/01.png", 350],
+        ["outfits/santa/frames/idea/02.png", 140],
+        ["outfits/santa/frames/idea/03.png", 70],
+        ["outfits/santa/frames/idea/02.png", 60],
+        ["outfits/santa/frames/idea/04.png", 90],
+        ["outfits/santa/frames/idea/05.png", 520],
+        ["outfits/santa/frames/idea/06.png", 300],
+        ["outfits/santa/frames/idea/07.png", 120],
+        ["outfits/santa/frames/idea/08.png", 150],
+        ["outfits/santa/frames/idea/00.png", 260]
+      ],
+      "notes": "Idea: he looks up with a hmm, a light bulb appears above his head and flickers on with rays, his eyes pop wide with a smile; the bulb goes out and he settles."
+    },
+    "idle": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/idle/00.png", 900],
+        ["outfits/santa/frames/idle/01.png", 50],
+        ["outfits/santa/frames/idle/02.png", 90],
+        ["outfits/santa/frames/idle/01.png", 60],
+        ["outfits/santa/frames/idle/00.png", 300],
+        ["outfits/santa/frames/idle/03.png", 1300],
+        ["outfits/santa/frames/idle/00.png", 1300],
+        ["outfits/santa/frames/idle/03.png", 100],
+        ["outfits/santa/frames/idle/04.png", 50],
+        ["outfits/santa/frames/idle/05.png", 90],
+        ["outfits/santa/frames/idle/04.png", 60],
+        ["outfits/santa/frames/idle/03.png", 1000]
+      ],
+      "notes": "Neutral face: shoulders rise 1 px every 2.6 s, eyes blink every 2.4-2.8 s."
+    },
+    "laugh": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/laugh/00.png", 120],
+        ["outfits/santa/frames/laugh/01.png", 80],
+        ["outfits/santa/frames/laugh/02.png", 70],
+        ["outfits/santa/frames/laugh/03.png", 90],
+        ["outfits/santa/frames/laugh/04.png", 70],
+        ["outfits/santa/frames/laugh/05.png", 90],
+        ["outfits/santa/frames/laugh/06.png", 70],
+        ["outfits/santa/frames/laugh/07.png", 100],
+        ["outfits/santa/frames/laugh/08.png", 80],
+        ["outfits/santa/frames/laugh/09.png", 120],
+        ["outfits/santa/frames/laugh/10.png", 160],
+        ["outfits/santa/frames/laugh/11.png", 380],
+        ["outfits/santa/frames/laugh/12.png", 200],
+        ["outfits/santa/frames/laugh/00.png", 200]
+      ],
+      "notes": "Laugh: eyes shut into happy arcs and the mouth opens wide, the shoulders and head bounce in a burst that gets smaller, a tear of joy at each eye, then it slows into a closed smile."
+    },
+    "look": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/look/00.png", 700],
+        ["outfits/santa/frames/look/01.png", 60],
+        ["outfits/santa/frames/look/02.png", 80],
+        ["outfits/santa/frames/look/03.png", 110],
+        ["outfits/santa/frames/look/04.png", 700],
+        ["outfits/santa/frames/look/05.png", 70],
+        ["outfits/santa/frames/look/06.png", 70],
+        ["outfits/santa/frames/look/07.png", 110],
+        ["outfits/santa/frames/look/08.png", 700],
+        ["outfits/santa/frames/look/09.png", 60],
+        ["outfits/santa/frames/look/10.png", 100],
+        ["outfits/santa/frames/look/00.png", 400],
+        ["outfits/santa/frames/look/11.png", 50],
+        ["outfits/santa/frames/look/12.png", 70],
+        ["outfits/santa/frames/look/11.png", 50]
+      ],
+      "notes": "Waiting: eyes look left, the head leans 1 px after them, then right, back to centre and a blink."
+    },
+    "love": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/love/00.png", 120],
+        ["outfits/santa/frames/love/01.png", 260],
+        ["outfits/santa/frames/love/02.png", 90],
+        ["outfits/santa/frames/love/03.png", 120],
+        ["outfits/santa/frames/love/04.png", 140],
+        ["outfits/santa/frames/love/05.png", 120],
+        ["outfits/santa/frames/love/06.png", 140],
+        ["outfits/santa/frames/love/07.png", 120],
+        ["outfits/santa/frames/love/08.png", 160],
+        ["outfits/santa/frames/love/03.png", 120],
+        ["outfits/santa/frames/love/02.png", 240],
+        ["outfits/santa/frames/love/01.png", 240],
+        ["outfits/santa/frames/love/00.png", 220]
+      ],
+      "notes": "Love: happy arcs and a smile, then the eyes become red pixel hearts that pulse with a blush, two small hearts float up beside the head and fade, then the eyes close happily and open again."
+    },
+    "music": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/music/00.png", 100],
+        ["outfits/santa/frames/music/01.png", 140],
+        ["outfits/santa/frames/music/02.png", 120],
+        ["outfits/santa/frames/music/03.png", 240],
+        ["outfits/santa/frames/music/04.png", 100],
+        ["outfits/santa/frames/music/05.png", 140],
+        ["outfits/santa/frames/music/06.png", 120],
+        ["outfits/santa/frames/music/07.png", 240],
+        ["outfits/santa/frames/music/08.png", 100],
+        ["outfits/santa/frames/music/09.png", 140],
+        ["outfits/santa/frames/music/10.png", 120],
+        ["outfits/santa/frames/music/11.png", 240],
+        ["outfits/santa/frames/music/12.png", 100],
+        ["outfits/santa/frames/music/13.png", 140],
+        ["outfits/santa/frames/music/14.png", 120],
+        ["outfits/santa/frames/music/15.png", 240]
+      ],
+      "notes": "Headphones on, eyes closed with a small smile; the head dips 1 px on every beat (100 bpm) swaying left and right, the hair held by the band, eighth notes rise and fade on each side."
+    },
+    "nod": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/nod/00.png", 80],
+        ["outfits/santa/frames/nod/01.png", 100],
+        ["outfits/santa/frames/nod/02.png", 60],
+        ["outfits/santa/frames/nod/03.png", 60],
+        ["outfits/santa/frames/nod/04.png", 200],
+        ["outfits/santa/frames/nod/05.png", 80],
+        ["outfits/santa/frames/nod/06.png", 90],
+        ["outfits/santa/frames/nod/03.png", 100],
+        ["outfits/santa/frames/nod/07.png", 110],
+        ["outfits/santa/frames/nod/06.png", 100],
+        ["outfits/santa/frames/nod/00.png", 160]
+      ],
+      "notes": "Yes nod: chin up 1 px, down 2 px, back, a smaller 1 px nod, settle; the crown of the hair lands a frame late."
+    },
+    "poke": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/poke/00.png", 40],
+        ["outfits/santa/frames/poke/01.png", 60],
+        ["outfits/santa/frames/poke/02.png", 90],
+        ["outfits/santa/frames/poke/03.png", 70],
+        ["outfits/santa/frames/poke/04.png", 80],
+        ["outfits/santa/frames/poke/05.png", 90],
+        ["outfits/santa/frames/poke/06.png", 80],
+        ["outfits/santa/frames/poke/07.png", 90],
+        ["outfits/santa/frames/poke/08.png", 140],
+        ["outfits/santa/frames/poke/09.png", 120],
+        ["outfits/santa/frames/poke/00.png", 150]
+      ],
+      "notes": "Poked: the head squashes 1 px, eyes squeeze shut >< with a small o, then a giggle with a 1 px bounce, hair follow-through and blush; back to idle."
+    },
+    "sad": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/sad/00.png", 200],
+        ["outfits/santa/frames/sad/01.png", 220],
+        ["outfits/santa/frames/sad/02.png", 1300],
+        ["outfits/santa/frames/sad/03.png", 220],
+        ["outfits/santa/frames/sad/02.png", 1000],
+        ["outfits/santa/frames/sad/04.png", 260],
+        ["outfits/santa/frames/sad/01.png", 220],
+        ["outfits/santa/frames/sad/00.png", 300]
+      ],
+      "notes": "Lids drop and the eyes look down, inner brows lift and the mouth turns down; slow, then back to neutral."
+    },
+    "searching": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/searching/00.png", 300],
+        ["outfits/santa/frames/searching/01.png", 80],
+        ["outfits/santa/frames/searching/02.png", 70],
+        ["outfits/santa/frames/searching/03.png", 60],
+        ["outfits/santa/frames/searching/04.png", 60],
+        ["outfits/santa/frames/searching/05.png", 70],
+        ["outfits/santa/frames/searching/06.png", 90],
+        ["outfits/santa/frames/searching/07.png", 120],
+        ["outfits/santa/frames/searching/08.png", 140],
+        ["outfits/santa/frames/searching/07.png", 160],
+        ["outfits/santa/frames/searching/09.png", 50],
+        ["outfits/santa/frames/searching/10.png", 80],
+        ["outfits/santa/frames/searching/09.png", 50],
+        ["outfits/santa/frames/searching/07.png", 140],
+        ["outfits/santa/frames/searching/11.png", 90],
+        ["outfits/santa/frames/searching/12.png", 70],
+        ["outfits/santa/frames/searching/13.png", 60],
+        ["outfits/santa/frames/searching/14.png", 60],
+        ["outfits/santa/frames/searching/15.png", 70],
+        ["outfits/santa/frames/searching/16.png", 90],
+        ["outfits/santa/frames/searching/00.png", 200]
+      ],
+      "notes": "A magnifier with a blue lens swings on an arc along the left side of the head from the shoulder to the temple and back; the eyes and then the head track it, the glint flares at the top, one blink per loop."
+    },
+    "sending": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/sending/00.png", 220],
+        ["outfits/santa/frames/sending/01.png", 90],
+        ["outfits/santa/frames/sending/02.png", 100],
+        ["outfits/santa/frames/sending/03.png", 260],
+        ["outfits/santa/frames/sending/04.png", 180],
+        ["outfits/santa/frames/sending/05.png", 60],
+        ["outfits/santa/frames/sending/06.png", 70],
+        ["outfits/santa/frames/sending/07.png", 80],
+        ["outfits/santa/frames/sending/08.png", 90],
+        ["outfits/santa/frames/sending/09.png", 100],
+        ["outfits/santa/frames/sending/10.png", 110],
+        ["outfits/santa/frames/sending/11.png", 110],
+        ["outfits/santa/frames/sending/12.png", 320],
+        ["outfits/santa/frames/sending/13.png", 80],
+        ["outfits/santa/frames/sending/14.png", 160]
+      ],
+      "notes": "Sending: he raises a folded paper plane, looks at it with a small smile, winds back and throws; it climbs past his ear, banks over and glides left above the hair, shrinking out of the top-left with a short dotted trail, his eyes and head follow, then a pleased smile and a blink."
+    },
+    "shrug": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/shrug/00.png", 60],
+        ["outfits/santa/frames/shrug/01.png", 100],
+        ["outfits/santa/frames/shrug/02.png", 60],
+        ["outfits/santa/frames/shrug/03.png", 90],
+        ["outfits/santa/frames/shrug/04.png", 480],
+        ["outfits/santa/frames/shrug/05.png", 90],
+        ["outfits/santa/frames/shrug/06.png", 100],
+        ["outfits/santa/frames/shrug/07.png", 70],
+        ["outfits/santa/frames/shrug/00.png", 200]
+      ],
+      "notes": "Shoulders dip then rise 2 px, the head sinks into them with a small tilt, brows arch, eyes look aside, wavy mouth; settles to idle."
+    },
+    "shush": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/shush/00.png", 120],
+        ["outfits/santa/frames/shush/01.png", 80],
+        ["outfits/santa/frames/shush/02.png", 80],
+        ["outfits/santa/frames/shush/03.png", 70],
+        ["outfits/santa/frames/shush/04.png", 200],
+        ["outfits/santa/frames/shush/05.png", 120],
+        ["outfits/santa/frames/shush/06.png", 420],
+        ["outfits/santa/frames/shush/07.png", 420],
+        ["outfits/santa/frames/shush/08.png", 160],
+        ["outfits/santa/frames/shush/02.png", 80],
+        ["outfits/santa/frames/shush/01.png", 80],
+        ["outfits/santa/frames/shush/00.png", 220]
+      ],
+      "notes": "Shush: a fist comes up on the chin with the index finger straight up in front of pursed lips; he leans in 1 px and glances to each side, then the arm goes back down."
+    },
+    "sleep": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/sleep/00.png", 500],
+        ["outfits/santa/frames/sleep/01.png", 300],
+        ["outfits/santa/frames/sleep/02.png", 300],
+        ["outfits/santa/frames/sleep/03.png", 300],
+        ["outfits/santa/frames/sleep/04.png", 300],
+        ["outfits/santa/frames/sleep/05.png", 300],
+        ["outfits/santa/frames/sleep/06.png", 300],
+        ["outfits/santa/frames/sleep/07.png", 300],
+        ["outfits/santa/frames/sleep/00.png", 500]
+      ],
+      "notes": "Asleep: eyes shut, head drooped 1 px, slow breath lifts the shoulders then the head, a small z floats up and fades."
+    },
+    "surprised": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/surprised/00.png", 100],
+        ["outfits/santa/frames/surprised/01.png", 90],
+        ["outfits/santa/frames/surprised/02.png", 60],
+        ["outfits/santa/frames/surprised/03.png", 80],
+        ["outfits/santa/frames/surprised/04.png", 650],
+        ["outfits/santa/frames/surprised/05.png", 90],
+        ["outfits/santa/frames/surprised/06.png", 70],
+        ["outfits/santa/frames/surprised/00.png", 200]
+      ],
+      "notes": "A quick squint and 1 px dip, then the head pops up 1 px (hair a frame late), the eyes open round with small irises, the brows arch up and the mouth makes an O; a hold, then it eases back to idle."
+    },
+    "thinking": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/thinking/00.png", 260],
+        ["outfits/santa/frames/thinking/01.png", 110],
+        ["outfits/santa/frames/thinking/02.png", 90],
+        ["outfits/santa/frames/thinking/03.png", 150],
+        ["outfits/santa/frames/thinking/04.png", 260],
+        ["outfits/santa/frames/thinking/05.png", 240],
+        ["outfits/santa/frames/thinking/06.png", 220],
+        ["outfits/santa/frames/thinking/07.png", 200],
+        ["outfits/santa/frames/thinking/08.png", 200],
+        ["outfits/santa/frames/thinking/09.png", 380],
+        ["outfits/santa/frames/thinking/10.png", 80],
+        ["outfits/santa/frames/thinking/11.png", 120],
+        ["outfits/santa/frames/thinking/10.png", 80],
+        ["outfits/santa/frames/thinking/09.png", 320],
+        ["outfits/santa/frames/thinking/12.png", 90],
+        ["outfits/santa/frames/thinking/13.png", 90],
+        ["outfits/santa/frames/thinking/14.png", 100],
+        ["outfits/santa/frames/thinking/00.png", 130]
+      ],
+      "notes": "Eyes glance up and to the right with one brow raised and a short hmm mouth, the head cocks 1 px up-right with the hair a frame late; a thought trail rises bubble by bubble, the cloud fills with three dots, one slow blink, then it drifts away and the face eases back."
+    },
+    "thumbs-up": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/thumbs-up/00.png", 120],
+        ["outfits/santa/frames/thumbs-up/01.png", 70],
+        ["outfits/santa/frames/thumbs-up/02.png", 60],
+        ["outfits/santa/frames/thumbs-up/03.png", 80],
+        ["outfits/santa/frames/thumbs-up/04.png", 520],
+        ["outfits/santa/frames/thumbs-up/05.png", 180],
+        ["outfits/santa/frames/thumbs-up/02.png", 70],
+        ["outfits/santa/frames/thumbs-up/01.png", 80],
+        ["outfits/santa/frames/thumbs-up/06.png", 160],
+        ["outfits/santa/frames/thumbs-up/00.png", 200]
+      ],
+      "notes": "Thumbs up: the forearm swings up from a low elbow with a thumbs-up fist, stops beside the chin with a 1 px overshoot, a wink and a smile while it holds, then swings back down."
+    },
+    "tired": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/tired/00.png", 500],
+        ["outfits/santa/frames/tired/01.png", 800],
+        ["outfits/santa/frames/tired/00.png", 400],
+        ["outfits/santa/frames/tired/02.png", 300],
+        ["outfits/santa/frames/tired/03.png", 250],
+        ["outfits/santa/frames/tired/04.png", 450],
+        ["outfits/santa/frames/tired/05.png", 120],
+        ["outfits/santa/frames/tired/06.png", 100],
+        ["outfits/santa/frames/tired/07.png", 150],
+        ["outfits/santa/frames/tired/00.png", 300]
+      ],
+      "notes": "Tired: heavy lids and faint shading under the eyes, a slow breath, the eyes sink shut and the head droops 2 px, then catches itself."
+    },
+    "wake": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/wake/00.png", 400],
+        ["outfits/santa/frames/wake/01.png", 160],
+        ["outfits/santa/frames/wake/00.png", 120],
+        ["outfits/santa/frames/wake/01.png", 200],
+        ["outfits/santa/frames/wake/02.png", 200],
+        ["outfits/santa/frames/wake/03.png", 120],
+        ["outfits/santa/frames/wake/04.png", 450],
+        ["outfits/santa/frames/wake/05.png", 120],
+        ["outfits/santa/frames/wake/06.png", 250],
+        ["outfits/santa/frames/wake/07.png", 50],
+        ["outfits/santa/frames/wake/08.png", 70],
+        ["outfits/santa/frames/wake/07.png", 50],
+        ["outfits/santa/frames/wake/06.png", 200]
+      ],
+      "notes": "Wake: lids open slowly, a stretch lifts the shoulders and head 1 px, a blink, then the idle pose."
+    },
+    "working": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/working/00.png", 100],
+        ["outfits/santa/frames/working/01.png", 90],
+        ["outfits/santa/frames/working/02.png", 100],
+        ["outfits/santa/frames/working/03.png", 90],
+        ["outfits/santa/frames/working/04.png", 100],
+        ["outfits/santa/frames/working/05.png", 90],
+        ["outfits/santa/frames/working/06.png", 100],
+        ["outfits/santa/frames/working/07.png", 320],
+        ["outfits/santa/frames/working/08.png", 90],
+        ["outfits/santa/frames/working/09.png", 380],
+        ["outfits/santa/frames/working/10.png", 80],
+        ["outfits/santa/frames/working/11.png", 140],
+        ["outfits/santa/frames/working/12.png", 100],
+        ["outfits/santa/frames/working/13.png", 90],
+        ["outfits/santa/frames/working/14.png", 100],
+        ["outfits/santa/frames/working/15.png", 90]
+      ],
+      "notes": "Busy working on a MacBook seen from behind: eyes down on the screen and lips pressed, the hands tap keys in turn as the eyes run along the line, a 1 px nod, one glance up with a blink, and a small loading ring spins at the top right."
+    },
+    "working-building": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/working-building/00.png", 260],
+        ["outfits/santa/frames/working-building/01.png", 110],
+        ["outfits/santa/frames/working-building/02.png", 110],
+        ["outfits/santa/frames/working-building/03.png", 140],
+        ["outfits/santa/frames/working-building/04.png", 160],
+        ["outfits/santa/frames/working-building/05.png", 380],
+        ["outfits/santa/frames/working-building/06.png", 320],
+        ["outfits/santa/frames/working-building/07.png", 80],
+        ["outfits/santa/frames/working-building/08.png", 120],
+        ["outfits/santa/frames/working-building/09.png", 90],
+        ["outfits/santa/frames/working-building/10.png", 90],
+        ["outfits/santa/frames/working-building/11.png", 110],
+        ["outfits/santa/frames/working-building/12.png", 160],
+        ["outfits/santa/frames/working-building/13.png", 70],
+        ["outfits/santa/frames/working-building/14.png", 110],
+        ["outfits/santa/frames/working-building/15.png", 420],
+        ["outfits/santa/frames/working-building/00.png", 160]
+      ],
+      "notes": "Waiting on a build: a green bar fills in chunks while the eyes follow its edge, stalls (lips press, a glance up, a blink), finishes with a white flash, a smile and a 1 px nod, then empties."
+    },
+    "working-coding": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/working-coding/00.png", 110],
+        ["outfits/santa/frames/working-coding/01.png", 90],
+        ["outfits/santa/frames/working-coding/02.png", 110],
+        ["outfits/santa/frames/working-coding/03.png", 90],
+        ["outfits/santa/frames/working-coding/04.png", 110],
+        ["outfits/santa/frames/working-coding/05.png", 90],
+        ["outfits/santa/frames/working-coding/06.png", 160],
+        ["outfits/santa/frames/working-coding/07.png", 80],
+        ["outfits/santa/frames/working-coding/08.png", 110],
+        ["outfits/santa/frames/working-coding/09.png", 80],
+        ["outfits/santa/frames/working-coding/10.png", 90],
+        ["outfits/santa/frames/working-coding/11.png", 420],
+        ["outfits/santa/frames/working-coding/12.png", 80],
+        ["outfits/santa/frames/working-coding/13.png", 140],
+        ["outfits/santa/frames/working-coding/14.png", 110],
+        ["outfits/santa/frames/working-coding/01.png", 90]
+      ],
+      "notes": "Coding with Clawd: he types on the MacBook while the little orange Claude Code mascot sits on the lid's corner typing along; it crouches and hops with a code sparkle, he glances at it and smiles, they look at each other, a blink each, back to work."
+    },
+    "working-reviewing": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/working-reviewing/00.png", 70],
+        ["outfits/santa/frames/working-reviewing/01.png", 70],
+        ["outfits/santa/frames/working-reviewing/02.png", 120],
+        ["outfits/santa/frames/working-reviewing/03.png", 260],
+        ["outfits/santa/frames/working-reviewing/04.png", 60],
+        ["outfits/santa/frames/working-reviewing/05.png", 160],
+        ["outfits/santa/frames/working-reviewing/06.png", 260],
+        ["outfits/santa/frames/working-reviewing/07.png", 60],
+        ["outfits/santa/frames/working-reviewing/08.png", 160],
+        ["outfits/santa/frames/working-reviewing/09.png", 260],
+        ["outfits/santa/frames/working-reviewing/10.png", 60],
+        ["outfits/santa/frames/working-reviewing/11.png", 160],
+        ["outfits/santa/frames/working-reviewing/12.png", 100],
+        ["outfits/santa/frames/working-reviewing/13.png", 110],
+        ["outfits/santa/frames/working-reviewing/14.png", 380],
+        ["outfits/santa/frames/working-reviewing/15.png", 80],
+        ["outfits/santa/frames/working-reviewing/16.png", 220],
+        ["outfits/santa/frames/working-reviewing/17.png", 90],
+        ["outfits/santa/frames/working-reviewing/18.png", 380]
+      ],
+      "notes": "Reviewing: a three-item list writes in at the left, the head leans and the eyes read each item down the list while a green tick pops in, then a smiling 1 px nod, a blink, and the list clears."
+    },
+    "working-typing": {
+      "loop": true,
+      "frames": [
+        ["outfits/santa/frames/working-typing/00.png", 70],
+        ["outfits/santa/frames/working-typing/01.png", 60],
+        ["outfits/santa/frames/working-typing/00.png", 70],
+        ["outfits/santa/frames/working-typing/02.png", 60],
+        ["outfits/santa/frames/working-typing/03.png", 70],
+        ["outfits/santa/frames/working-typing/04.png", 60],
+        ["outfits/santa/frames/working-typing/05.png", 70],
+        ["outfits/santa/frames/working-typing/06.png", 60],
+        ["outfits/santa/frames/working-typing/07.png", 340],
+        ["outfits/santa/frames/working-typing/08.png", 90],
+        ["outfits/santa/frames/working-typing/09.png", 260],
+        ["outfits/santa/frames/working-typing/10.png", 80],
+        ["outfits/santa/frames/working-typing/11.png", 110],
+        ["outfits/santa/frames/working-typing/12.png", 70],
+        ["outfits/santa/frames/working-typing/13.png", 60],
+        ["outfits/santa/frames/working-typing/14.png", 70],
+        ["outfits/santa/frames/working-typing/15.png", 60],
+        ["outfits/santa/frames/working-typing/16.png", 70],
+        ["outfits/santa/frames/working-typing/17.png", 60],
+        ["outfits/santa/frames/working-typing/18.png", 300]
+      ],
+      "notes": "Typing on a MacBook seen from behind, low in front of the chest: the hands tap keys in fast alternating bursts while the eyes follow the caret, a 1 px nod, a pause to read, a glance up with a blink, then a shorter burst with pressed lips and a hover."
+    },
+    "yawn": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/yawn/00.png", 300],
+        ["outfits/santa/frames/yawn/01.png", 160],
+        ["outfits/santa/frames/yawn/02.png", 140],
+        ["outfits/santa/frames/yawn/03.png", 700],
+        ["outfits/santa/frames/yawn/04.png", 220],
+        ["outfits/santa/frames/yawn/05.png", 150],
+        ["outfits/santa/frames/yawn/06.png", 140],
+        ["outfits/santa/frames/yawn/07.png", 320],
+        ["outfits/santa/frames/yawn/08.png", 260],
+        ["outfits/santa/frames/yawn/09.png", 180],
+        ["outfits/santa/frames/yawn/08.png", 300],
+        ["outfits/santa/frames/yawn/00.png", 300]
+      ],
+      "notes": "Yawn: lids drop on the inhale, the mouth opens into a wide, soft yawn with the eyes squeezed shut, a tear, then a sleepy slow blink back to idle."
+    },
+    "yawn-hand": {
+      "loop": false,
+      "frames": [
+        ["outfits/santa/frames/yawn-hand/00.png", 300],
+        ["outfits/santa/frames/yawn-hand/01.png", 160],
+        ["outfits/santa/frames/yawn-hand/02.png", 100],
+        ["outfits/santa/frames/yawn-hand/03.png", 90],
+        ["outfits/santa/frames/yawn-hand/04.png", 90],
+        ["outfits/santa/frames/yawn-hand/05.png", 600],
+        ["outfits/santa/frames/yawn-hand/06.png", 220],
+        ["outfits/santa/frames/yawn-hand/07.png", 160],
+        ["outfits/santa/frames/yawn-hand/08.png", 110],
+        ["outfits/santa/frames/yawn-hand/09.png", 300],
+        ["outfits/santa/frames/yawn-hand/10.png", 260],
+        ["outfits/santa/frames/yawn-hand/11.png", 180],
+        ["outfits/santa/frames/yawn-hand/10.png", 300],
+        ["outfits/santa/frames/yawn-hand/00.png", 300]
+      ],
+      "notes": "Yawn with a hand: lids drop on the inhale, the hand comes up and covers the mouth for the yawn, lifts with the breath, drops, then a sleepy blink."
+    }
+  },
+  "left_out": {
+    "peek": "he rises from the bottom edge, so the hat shows before his face and looks like it floats there"
+  }
+}

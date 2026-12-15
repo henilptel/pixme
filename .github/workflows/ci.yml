@@ -24,7 +24,7 @@ jobs:
       - run: pytest packages/pixme -q
 
   studio:
-    # The studio sprite behind the hub passes pixme check, and its outfits build from the committed anchors.
+    # The studio sprite behind the hub passes pixme check: every action, its anchors and every outfit.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +33,3 @@ jobs:
           python-version: "3.13"
       - run: pip install ./packages/pixme
       - run: pixme check --dir studio
-      - name: Every outfit builds from the committed anchors, without changing them
-        run: |
-          for o in studio/outfits/*.py; do n=$(basename "$o" .py); [ "$n" = outfit ] || python studio/outfits/outfit.py "$n"; done
-          git diff --exit-code studio/outfits/anchors.json
