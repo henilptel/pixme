@@ -43,6 +43,8 @@ html:has(body.carding) { overflow:hidden; }
 #srList button { padding:5px 10px; border-radius:7px; box-shadow:inset 0 0 0 1px var(--line); font-size:14px; }
 
 header { display:flex; align-items:center; gap:clamp(14px, 2vw, 26px); padding:20px clamp(16px, 2.4vw, 34px) 14px; }
+.home { color:inherit; text-decoration:none; border-radius:6px; }
+.home:hover { opacity:.8; }
 .mark { font-size:40px; line-height:1; margin:0; font-weight:400; }
 /* Search: a quiet filled field with a magnifier; a clear button appears once you type. */
 .find { flex:1; min-width:0; max-width:320px; display:flex; align-items:center; gap:8px; height:38px; padding:0 6px 0 12px; border-radius:10px;
@@ -225,7 +227,7 @@ header .mark { flex:none; }
 </head>
 <body>
 <header>
-  <h1 class="mark name">{{title}}</h1>
+  <h1 class="mark name"><a class="home" id="home" href="./" aria-label="{{title}}: back to the parade">{{title}}</a></h1>
   <label class="find" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Find an animation by name"><button class="clr" id="qClear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button></label>
   <nav class="views" aria-label="View">
     <button id="vParade" aria-pressed="true">Parade</button>
@@ -312,7 +314,7 @@ function layout() {
     const cv = document.createElement("canvas"); cv.className = "lane";
     cv.width = Math.round(V * dpr); cv.height = Math.round((size + NAME) * dpr); cv.style.height = (size + NAME) + "px";
     const lane = { cv, ctx: cv.getContext("2d"), items, W, loops: W >= V + size, dir: r % 2 ? -1 : 1,
-      speed: reduce ? 0 : (11 + (r % 3) * 3) / 1000, off: [0, 46, 20, 70, 8, 58][r], hover: -1, drag: null };
+      speed: reduce ? 0 : (11 + (r % 3) * 3) / 1000, off: [0, 46, 20, 70, 8, 58][r], off0: [0, 46, 20, 70, 8, 58][r], hover: -1, drag: null };
     lane.ctx.imageSmoothingEnabled = false;
     hook(lane); parade.appendChild(cv); lanes.push(lane);
   }
@@ -377,6 +379,22 @@ Promise.all([fetch("wall-atlas.json").then(r => r.json()), ATLAS.decode(), docum
   layout(); requestAnimationFrame(tick);
 });
 DATA.forEach(it => { const b = document.createElement("button"); b.textContent = `${it.n}, ${secs(it.ms)}`; b.onclick = () => openCard(it); $("srList").appendChild(b); });
+// The logo goes home: it closes a card, clears a search and returns to the parade. Already there with nothing to undo,
+// it glides the rows back to where they started, so the click always does something you can see.
+$("home").addEventListener("click", e => {
+  e.preventDefault();
+  let undid = false;
+  if (cardOpen) { closeCard(); undid = true; }
+  if ($("q").value) { $("qClear").click(); $("q").blur(); undid = true; }
+  if ($("diary").style.display === "grid") { view("parade"); undid = true; }
+  scrollTo({ top:0, behavior: reduce ? "auto" : "smooth" });
+  if (undid || !lanes.length) return;
+  const from = lanes.map(l => l.off), t0 = performance.now(), dur = reduce ? 0 : 600;
+  const step = t => { const k = dur ? Math.min(1, (t - t0) / dur) : 1, ease = 1 - Math.pow(1 - k, 3);
+    lanes.forEach((l, i) => { const to = l.off0, d = l.loops ? ((to - from[i]) % l.W + l.W * 1.5) % l.W - l.W / 2 : to - from[i]; l.off = from[i] + d * ease; });
+    drawAll(); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(layout, 200); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { colours(); drawAll(); });
 // Finding: the parade steps aside for a still list of matches.
