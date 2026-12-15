@@ -20,6 +20,9 @@ Rules the engine relies on:
 - Writing a pixel outside the canvas raises :class:`OutsideCanvas`. Moving a whole layer
   (:meth:`Frame.shift`) clips at the canvas edge instead, like a camera.
 - Layers are composited without blending: a pixel with alpha > 0 replaces what is under it.
+- Every pixel carries a tag: what part it is (skin, hair, a sleeve, a prop, ...) and which pixel of the rest pose
+  it shows (see :mod:`pixme.parts`). Copying pixels (paste, shift, split, stack, backfill, copy) copies their tags;
+  drawing (``f[x, y] = c``, fill, line, stamp) tags them with ``part=`` (default "prop"). Outfits use the tags.
 """
 
 from __future__ import annotations
@@ -27,6 +30,8 @@ from __future__ import annotations
 import io
 import math
 import random as _random
+
+from .parts import NAMES, part_id
 
 Color = tuple[int, int, int, int]
 Box = tuple[int, int, int, int]
@@ -75,11 +80,15 @@ def hexstr(c: Color) -> str:
 class Frame:
     """A width x height RGBA picture. Mutating methods change it in place and return it."""
 
-    def __init__(self, width: int, height: int, data: bytes | None = None):
+    def __init__(self, width: int, height: int, data: bytes | None = None, tags: bytes | None = None):
         self.width, self.height = width, height
         self._px = bytearray(data) if data is not None else bytearray(width * height * 4)
         if len(self._px) != width * height * 4:
             raise ValueError("data does not match the size")
+        # per pixel: part id, src x + 1, src y + 1, extra (0 src: drawn, not copied from the rest pose)
+        self._tag = bytearray(tags) if tags is not None else bytearray(width * height * 4)
+        if len(self._tag) != width * height * 4:
+            raise ValueError("tags do not match the size")
 
     # ---- files (used by the engine; actions get their base from the Sprite) ----
     @classmethod
@@ -116,12 +125,46 @@ class Frame:
         return CLEAR
 
     def __setitem__(self, xy, color) -> None:
-        """f[x, y] = colour. Raises OutsideCanvas outside the canvas."""
-        x, y = xy
+        """f[x, y] = colour, tagged as a "prop" (use :meth:`put` to say what it is). Raises OutsideCanvas outside
+        the canvas."""
+        self.put(xy[0], xy[1], color)
+
+    def put(self, x: int, y: int, color, part: str = "prop", src: tuple[int, int] | None = None, extra: int = 0) -> Frame:
+        """Set one pixel and its tag: what part it is, and the rest pose's pixel it shows (if it is a copy)."""
         if not (0 <= x < self.width and 0 <= y < self.height):
             raise OutsideCanvas(f"pixel ({x}, {y}) is outside the {self.width}x{self.height} canvas")
         i = (y * self.width + x) * 4
-        self._px[i : i + 4] = bytes(rgba(color))
+        c = bytes(rgba(color))
+        self._px[i : i + 4] = c
+        if c[3]:
+            sx, sy = (src[0] + 1, src[1] + 1) if src is not None else (0, 0)
+            self._tag[i : i + 4] = bytes((part_id(part), sx, sy, extra))
+        else:
+            self._tag[i : i + 4] = b"\0\0\0\0"
+        return self
+
+    def tag(self, x: int, y: int) -> tuple[str, tuple[int, int] | None, int]:
+        """(part, the rest pose's pixel it shows or None, extra) of a pixel; ("none", None, 0) when clear."""
+        if not (0 <= x < self.width and 0 <= y < self.height):
+            return ("none", None, 0)
+        p, sx, sy, e = self._tag[(y * self.width + x) * 4 : (y * self.width + x) * 4 + 4]
+        return (NAMES.get(p, "none"), (sx - 1, sy - 1) if sx else None, e)
+
+    def retag(self, box: Box | None = None, part: str = "prop", only=None) -> Frame:
+        """Tag the opaque pixels inside ``box`` (default: all) as ``part``, keeping their sources. ``only``: a
+        function (x, y) -> bool choosing which of them."""
+        x0, y0, w, h = box or (0, 0, self.width, self.height)
+        pid = part_id(part)
+        for y in range(max(y0, 0), min(y0 + h, self.height)):
+            for x in range(max(x0, 0), min(x0 + w, self.width)):
+                i = (y * self.width + x) * 4
+                if self._px[i + 3] and (only is None or only(x, y)):
+                    self._tag[i] = pid
+        return self
+
+    def _copy_px(self, i: int, src: Frame, j: int) -> None:
+        self._px[i : i + 4] = src._px[j : j + 4]
+        self._tag[i : i + 4] = src._tag[j : j + 4]
 
     def __eq__(self, other) -> bool:
         return isinstance(other, Frame) and (self.width, self.height, self._px) == (other.width, other.height, other._px)
@@ -130,7 +173,7 @@ class Frame:
         return hash((self.width, self.height, bytes(self._px)))
 
     def copy(self) -> Frame:
-        out = Frame(self.width, self.height, self._px)
+        out = Frame(self.width, self.height, self._px, self._tag)
         if hasattr(self, "anchors"):  # a frame from s.move keeps its anchors through copies and drawing on it
             out.anchors = self.anchors
         return out
@@ -145,21 +188,21 @@ class Frame:
             yield (p[i], p[i + 1], p[i + 2], p[i + 3])
 
     # ---- drawing ----
-    def fill(self, box: Box, color) -> Frame:
+    def fill(self, box: Box, color, part: str = "prop") -> Frame:
         """Fill the box (x, y, w, h) with one colour."""
         x0, y0, w, h = box
         for y in range(y0, y0 + h):
             for x in range(x0, x0 + w):
-                self[x, y] = color
+                self.put(x, y, color, part)
         return self
 
-    def line(self, x0: int, y0: int, x1: int, y1: int, color) -> Frame:
+    def line(self, x0: int, y0: int, x1: int, y1: int, color, part: str = "prop") -> Frame:
         """A 1 px line from (x0, y0) to (x1, y1), both ends included (Bresenham)."""
         dx, dy = abs(x1 - x0), -abs(y1 - y0)
         sx, sy = (1 if x1 > x0 else -1), (1 if y1 > y0 else -1)
         err = dx + dy
         while True:
-            self[x0, y0] = color
+            self.put(x0, y0, color, part)
             if (x0, y0) == (x1, y1):
                 return self
             e2 = 2 * err
@@ -168,7 +211,7 @@ class Frame:
             if e2 <= dx:
                 err, y0 = err + dx, y0 + sy
 
-    def stamp(self, x: int, y: int, art: list[str], colors: dict, mirror: float | None = None) -> Frame:
+    def stamp(self, x: int, y: int, art: list[str], colors: dict, mirror: float | None = None, part: str = "prop", extra: int = 0) -> Frame:
         """Draw ASCII art with its top-left at (x, y). Characters not in ``colors`` (e.g. '.') are skipped.
 
         A ``colors`` value is a colour, or a function (x, y) -> colour of the pixel it lands on, for colours
@@ -184,7 +227,7 @@ class Frame:
                     if mirror is not None:
                         px = round(2 * mirror) - px
                     c = colors[ch]
-                    self[px, py] = c(px, py) if callable(c) else c
+                    self.put(px, py, c(px, py) if callable(c) else c, part, extra=extra)
         return self
 
     def paste(self, src: Frame, box: Box | None = None, dx: int = 0, dy: int = 0) -> Frame:
@@ -192,7 +235,13 @@ class Frame:
         x0, y0, w, h = box or (0, 0, src.width, src.height)
         for y in range(y0, y0 + h):
             for x in range(x0, x0 + w):
-                self[x + dx, y + dy] = src[x, y]
+                tx, ty = x + dx, y + dy
+                if not (0 <= tx < self.width and 0 <= ty < self.height):
+                    raise OutsideCanvas(f"pixel ({tx}, {ty}) is outside the {self.width}x{self.height} canvas")
+                if 0 <= x < src.width and 0 <= y < src.height:
+                    self._copy_px((ty * self.width + tx) * 4, src, (y * src.width + x) * 4)
+                else:
+                    self.put(tx, ty, CLEAR)
         return self
 
     def backfill(self, box: Box, from_row: int) -> Frame:
@@ -203,8 +252,8 @@ class Frame:
         x0, y0, w, h = box
         for y in range(y0, y0 + h):
             for x in range(x0, x0 + w):
-                if self[x, y][3] == 0:
-                    self[x, y] = self[x, from_row]
+                if self[x, y][3] == 0 and 0 <= x < self.width and 0 <= y < self.height and 0 <= from_row < self.height:
+                    self._copy_px((y * self.width + x) * 4, self, (from_row * self.width + x) * 4)
         return self
 
     # ---- layers ----
@@ -217,8 +266,9 @@ class Frame:
         for x0, y0, w, h in boxes:
             for y in range(max(y0, 0), min(y0 + h, self.height)):
                 for x in range(max(x0, 0), min(x0 + w, self.width)):
-                    inside[x, y] = self[x, y]
-                    outside[x, y] = CLEAR
+                    i = (y * self.width + x) * 4
+                    inside._copy_px(i, self, i)
+                    outside.put(x, y, CLEAR)
         return inside, outside
 
     def shift(self, dx: int = 0, dy: int = 0, fill: bool | str = False) -> Frame:
@@ -243,8 +293,7 @@ class Frame:
                 if fill_x and left <= x <= right:
                     sx = min(max(sx, left), right)
                 if 0 <= sx < self.width and 0 <= sy < self.height:
-                    i, j = (y * self.width + x) * 4, (sy * self.width + sx) * 4
-                    out._px[i : i + 4] = self._px[j : j + 4]
+                    out._copy_px((y * self.width + x) * 4, self, (sy * self.width + sx) * 4)
         return out
 
     def _span(self) -> tuple[int, int, int, int]:
@@ -264,10 +313,10 @@ class Frame:
         """Composite layers bottom to top. A pixel with alpha > 0 replaces the one below (no blending)."""
         out = layers[0].copy()
         for layer in layers[1:]:
-            p, q = out._px, layer._px
+            q = layer._px
             for i in range(0, len(q), 4):
                 if q[i + 3]:
-                    p[i : i + 4] = q[i : i + 4]
+                    out._copy_px(i, layer, i)
         return out
 
 

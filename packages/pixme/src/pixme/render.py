@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import manifest as mf
 from .anchors import Matcher, flat, unflat
+from .maps import BASE_PARTS, base_frame, map_png
 from .sdk import Action, Frame, Sprite, rgba
 
 # A shared helper, actions/_name.py, imported as `from _name import ...`. Never a dunder like __future__.
@@ -32,7 +33,7 @@ def action_names(root: Path) -> list[str]:
 
 
 def sprite_for(root: Path, m: dict, name: str, poses=None) -> Sprite:
-    base = Frame.open(root / m["base"])
+    base = base_frame(root, m["base"])
     if [base.width, base.height] != m["size"]:
         raise ActionError(f"{m['base']} is {base.width}x{base.height}, sprite.json says {m['size']}")
     palette = sorted(base.colors()) if m["palette"] == "auto" else [rgba(c) for c in m["palette"]]
@@ -104,17 +105,21 @@ def _build(root: Path, m: dict, name: str, ctx: dict) -> Action:
     return a
 
 
-def encode(a: Action) -> tuple[list[bytes], list[tuple[int, int]]]:
-    """(unique PNGs in order of first use, [(png index, ms) per frame]). Identical frames share one PNG."""
+def encode(a: Action) -> tuple[list[bytes], list[tuple[int, int]], list[Frame]]:
+    """(unique PNGs in order of first use, [(png index, ms) per frame], the unique frames). Frames with the same
+    pixels and the same parts share one PNG."""
     pngs: list[bytes] = []
-    seen: dict[Frame, int] = {}
+    uniq: list[Frame] = []
+    seen: dict[tuple[bytes, bytes], int] = {}
     order = []
     for frame, ms in a.frames:
-        if frame not in seen:
-            seen[frame] = len(pngs)
+        key = (bytes(frame._px), bytes(frame._tag))
+        if key not in seen:
+            seen[key] = len(pngs)
             pngs.append(frame.png())
-        order.append((seen[frame], ms))
-    return pngs, order
+            uniq.append(frame)
+        order.append((seen[key], ms))
+    return pngs, order, uniq
 
 
 def same_pixels(path: Path, png: bytes) -> bool:
@@ -127,10 +132,11 @@ def write(root: Path, m: dict, a: Action, matcher: Matcher | None = None) -> dic
 
     The entry's anchors: the ones the action gave, and for the other frames the matcher's (kept from the last render
     when the frames did not change, so a re-render costs nothing and never moves one)."""
-    pngs, order = encode(a)
+    pngs, order, uniq = encode(a)
     out = root / "frames" / a.name
     out.mkdir(parents=True, exist_ok=True)
-    keep = {f"{i:02d}.png" for i in range(len(pngs))}
+    maps = (root / BASE_PARTS).is_file()  # a sprite with parts: every frame gets its map beside it
+    keep = {f"{i:02d}.png" for i in range(len(pngs))} | ({f"{i:02d}.map.png" for i in range(len(pngs))} if maps else set())
     for old in out.glob("*.png"):
         if old.name not in keep:
             old.unlink()
@@ -140,6 +146,11 @@ def write(root: Path, m: dict, a: Action, matcher: Matcher | None = None) -> dic
         if not same_pixels(path, data):
             path.write_bytes(data)
             changed = True
+        if maps:
+            mp = out / f"{i:02d}.map.png"
+            data = map_png(uniq[i])
+            if not same_pixels(mp, data):
+                mp.write_bytes(data)
     entry = {"loop": a.loop, "frames": [[f"frames/{a.name}/{i:02d}.png", ms] for i, ms in order]}
     if a.notes:
         entry["notes"] = a.notes

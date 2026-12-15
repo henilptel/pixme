@@ -186,7 +186,7 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
     again = encode(build(root, m, name))
     out.append(
         r("determinism", "pass", "two renders give identical bytes")
-        if first == again
+        if first[:2] == again[:2] and [f._tag for f in first[2]] == [f._tag for f in again[2]]
         else r("determinism", "fail", "two renders differ: use s.random(), not time, dict order of sets or global state")
     )
 
@@ -194,7 +194,7 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
     if entry is None:
         out.append(r("built", "note", "not rendered yet (run pixme render)"))
     else:
-        pngs, order = first
+        pngs, order, _ = first
         expect = [[f"frames/{name}/{i:02d}.png", ms] for i, ms in order]
         disk_ok = (
             entry["frames"] == expect
