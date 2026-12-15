@@ -51,6 +51,10 @@ Once pixme is on PyPI, `uvx pixme ...` or `pipx run pixme ...` works without a c
 2. Look at the result big: `pixme sheet --base --dir me`, then open `me/sheets/_base.png` (step "Judge" below).
 3. If it is wrong, run again with `--force` and the options in the table.
 4. Add `hints` to `sprite.json` (see "Hints").
+5. Give the sprite its parts: `pixme parts --dir me`. It proposes `base.parts.png` (what each pixel of the rest
+   pose is: hair, skin, outline, the face's features, neck, garment) and `base.under.png` (what is under the clothes:
+   the neck curving out into bare shoulders), and draws `me/sheets/_base.parts.png`. Show the user both once
+   (see "Parts"). Every frame rendered from now on gets a parts map, which outfits and `pixme check` use.
 
 Every command here is a `pixme` command, so a `Bash(pixme:*)` permission covers them all. Do not write
 temporary actions or scripts to look at the base.
@@ -101,7 +105,7 @@ grey checker, then at 32 px. It writes no action, so there is nothing to delete.
 ```
 
 `crown` is a row: the head's rows above it are the top of the hair, which lands a frame late when the head moves
-(often the rows above the forehead). Anchors and outfits use it: a hat sits there.
+(often the rows above the forehead). `s.move` uses it.
 
 Read coordinates from the character map, never by guessing from the picture. Print the **whole** map first
 (one letter per colour, `.` for clear, column numbers on top, the row number on the left, the colour of each
@@ -120,8 +124,20 @@ message. A note such as
 `NOTE  sprite.json      hints        hints.head misses 20 opaque pixel(s) above the neck (row 15), first at (6, 1)`
 means the head box leaves part of the head behind when it moves: widen it, or add a box, until the note goes.
 
+## Parts
+
+In `sheets/_base.parts.png` the base sits beside its parts in flat colours: hair brown, face skin peach, neck a
+darker peach, the line round the face black, eyes, brows, mouth and blush blue, the clothes green. Check:
+- every hair pixel is hair (including strands over the face), and the clothes are green down to the neckline;
+- the eyes, brows, mouth and blush are blue, the nose too or skin;
+- the under-layer (`base.under.png`) has the neck with its own outline and skin, curving out at its foot into
+  bare shoulders that slope down to the arms, both sides alike.
+Fix a wrong pixel by editing the PNG (part ids in `pixme.parts.PARTS`; or adjust the hints and delete the file to
+propose again), then `pixme render`.
+
 ## Done when
 
 - The base looks like the picture at native size, with a clear background.
 - `sprite.json` has the hints the planned actions need, and `pixme check` prints no `hints` note.
+- `base.parts.png` and `base.under.png` exist and the user has seen them.
 - Next: the `pixel-animate` skill.

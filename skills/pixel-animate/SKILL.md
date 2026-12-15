@@ -60,8 +60,10 @@ every frame with its index). Borrow it: `f.paste(s.pose("happy", 3), box)` takes
 same pixels everywhere keep the character the same. Draw only what no action has yet.
 
 Move the head with `s.move(face, head=(dx, dy), crown=...)`: it moves the head layer, the hair that lands late and
-the body, and the frame remembers those offsets (its anchors), which outfits use. A frame you move another way can
-name them: `a.hold(frame, ms, head=(0, 1))`.
+the body. Every pixel keeps its part (skin, hair, eye, garment, ...) and the rest pixel it shows, because moves are
+copies. Name what you draw: `f.stamp(x, y, art, colours, part="hand")`, `f.fill(box, c, part="effect")`,
+`f.put(x, y, c, "eye", extra=0)` (see `references/sdk.md`, Parts). Outfits dress every frame by these parts, and
+`pixme check` proves them.
 
 ## The loop
 

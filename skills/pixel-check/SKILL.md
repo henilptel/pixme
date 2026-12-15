@@ -1,6 +1,6 @@
 ---
 name: pixel-check
-description: Runs the pixme machine checks on a sprite's actions and outfits (imports, timing, canvas, palette, ends, loop, determinism, built, anchors, outfit) and explains how to fix each failure. Use when `pixme check` prints FAIL or NOTE lines, before committing or sharing a pixme sprite, when the user asks whether their animations are valid, or after editing sprite.json, base.png or any actions/*.py file.
+description: Runs the pixme machine checks on a sprite's actions and outfits (imports, timing, canvas, palette, ends, loop, determinism, built, parts, outfit) and explains how to fix each failure. Use when `pixme check` prints FAIL or NOTE lines, before committing or sharing a pixme sprite, when the user asks whether their animations are valid, or after editing sprite.json, base.png or any actions/*.py file.
 license: MIT
 ---
 
@@ -53,7 +53,7 @@ the failures. The exit code is 1 on any failure, so CI can use it.
 | `loop` | A loop's last frame changes more pixels into its first than the biggest step inside the loop: it jumps. | Add an in-between at the end, or end on a pose next to the first one. |
 | `determinism` | Two renders give different bytes. | Use `s.random(seed)`; never time, ids, set order or global state. |
 | `built` | The frames on disk are not what the source makes now. | Run `pixme render`. |
-| `anchors` | A frame has no anchors in `sprite.json` (where its head, hair top and body are), or the action gives anchors that differ from the stored ones. Checked when `hints.head` and `hints.neck` exist. | Run `pixme render`: it stores the given ones and finds the rest. |
+| `parts` | A frame's parts map (`frames/<action>/NN.map.png`, for a sprite with `base.parts.png`) is not true: a pixel has no part, or claims to copy a rest pixel but has another colour or another part. | Copy base pixels with `paste`/`shift`/`s.move` (never redraw them with `put`); name what you draw with `part=`; recolour a lit pixel with `f.light`. Then `pixme render`. |
 | `outfit` | An outfit in `outfits/<name>.py` does not build, leaves out an action that does not exist, or its frames on disk are not what dressing gives now (also after an action changed). | Fix the message's problem, then `pixme outfit`. The `pixel-outfit` skill explains outfits. |
 
 ## Notes (not failures)
@@ -62,6 +62,8 @@ the failures. The exit code is 1 on any failure, so CI can use it.
 | --- | --- |
 | `loop: the last frame equals the first` | The seam pose plays twice in a row, so it holds for both frame times. Fine if you meant it; otherwise drop the last frame or shorten one of the two times. |
 | `built: not rendered yet` | The source passes but nothing is on disk. Run `pixme render`. |
+| `parts: a seam: N px moved apart` | Neighbouring pixels of one part moved by different amounts: a head tilt or a turned nose does this on purpose; a region pasted to the wrong place does it by mistake. Look at `pixme sheet <action> --parts`. |
+| `parts: a hand ... floats, attached to nothing` | A hand that touches no sleeve and no canvas edge: a hand from nowhere. Draw the arm, or bring the hand in from the edge. |
 | `sprite.json hints: hints.head misses N opaque pixel(s) above the neck` | Part of the head (often the top of the hair or an ear) is outside every `hints.head` box, above the top row of `hints.neck`. An action that moves the head leaves those pixels behind. Widen the head box or add one; `pixme map` shows the rows. |
 
 ## Also
