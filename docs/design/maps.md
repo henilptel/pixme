@@ -1,6 +1,6 @@
 # Design: layered frames (what every pixel is, made where it is drawn)
 
-Status: accepted direction (16 Dec 2026), after an adversarial review that tested the first draft against all 44
+Status: built on branch `layers` (16 Dec 2026), after an adversarial review that tested the first draft against all 44
 studio actions. Replaces the outfit engine's guessing (sleeve detection, props lists, auto tint, "inside a prop",
 colour-keyed behind_hat, painting into the base's outline).
 
@@ -12,20 +12,18 @@ skin, a grey sleeve on a grey hoodie matches the hoodie, a progress bar matches 
 The fix: record what each pixel is **where it is drawn**. The code that draws a frame already knows (face, eyes,
 mouth, hair at its offset, body, arm, hand, prop, effect, glow).
 
-## What a frame carries
+## What a frame carries (as built)
 
-Beside `frames/<action>/NN.png` (unchanged, byte for byte):
+Beside `frames/<action>/NN.png` (unchanged, byte for byte), `NN.map.png`: per pixel, R = the part id
+(`pixme.parts.PARTS`: skin, ear, neck, hair, outline, feature, eye, brow, mouth, overlay, garment, garment_back,
+sleeve, hand, prop, effect, worn, face_wear, behind), G and B = the rest pixel it copies, x + 1 and y + 1 (0 = drawn
+by the action), A = 255 - extra (a drawn pixel's side or a sleeve's shade; LIT for a copy recoloured by a light).
 
-- `NN.parts.png`: per pixel, R = layer id, G = slot (left/right, which feature), B = flags (outline owner). Layer ids:
-  face skin, ear, neck, hair, hair seam (the lag stretch row), feature at rest, feature redrawn (slot: eye L/R,
-  brows, mouth), face overlay (blush, tears), garment, garment back (hood), sleeve (slot L/R), hand (slot L/R),
-  prop, prop behind, effect, worn (on the head, under a hat), light.
-- `frames/<action>/layers.json`: per frame, each layer's transform from the rest pose: a translation (head, crown,
-  body), a stretch (neck, hair seam: rows a..b map onto rows c..d), a named warp the generator knows (shrug tilt),
-  an arm bone (shoulder -> wrist: a sleeve pixel's u along, v across, and its shade role from the drawing's ramp), a
-  light (colour, strength, blend) for a screen's glow. Rest points are computed from the transform, never stored per
-  pixel; a per-pixel override is a counted escape hatch.
-- Draw order per frame where it differs from the default (a hand behind the head).
+The first draft stored per-layer transforms (translations, stretches, warps, arm bones) instead of per-pixel
+sources. The build stores the source of every copied pixel directly: the code that copies a pixel knows its source
+exactly, so a stretch, a tilt or a repeated neck row needs no model of its own, and `partcheck` proves each source
+(a copy must have its rest pixel's colour and part). Sleeves carry a shade instead of arm coordinates; patterns
+follow the frame's rows. Draw order is not stored: what is in front is known from the part (hand, prop, effect).
 
 ## Where layers come from
 
@@ -33,8 +31,8 @@ Beside `frames/<action>/NN.png` (unchanged, byte for byte):
    that tags as it draws; every frame stayed byte-identical (verified frame by frame, 16 Dec 2026).
 2. **The SDK**: Frames carry a parts plane; `s.move`, `paste`, `stamp`, `fill`, `line` propagate it; helpers draw
    arms, hands, props and effects with their part. New actions get layers for free.
-3. **Flat imported frames** (other people's sprites without a generator): a deriver proposes parts, marked "needs
-   review", with its accuracy measured against generated ground truth. Never trusted silently.
+3. **Flat imported frames** (other people's sprites without code): not built yet. A deriver would propose parts,
+   marked "needs review", with its accuracy measured against the studio's tagged frames. Never trusted silently.
 
 ## The rest pose, and what is under the clothes
 
