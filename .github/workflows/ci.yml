@@ -24,7 +24,7 @@ jobs:
       - run: pytest packages/pixme -q
 
   studio:
-    # The animations and outfits behind the hub: valid, complete, and outfits that build the same way every time.
+    # The studio sprite behind the hub passes pixme check, and its outfits build from the committed anchors.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install ./packages/pixme
-      - run: python studio/check.py
+      - run: pixme check --dir studio
       - name: Every outfit builds from the committed anchors, without changing them
         run: |
           for o in studio/outfits/*.py; do n=$(basename "$o" .py); [ "$n" = outfit ] || python studio/outfits/outfit.py "$n"; done

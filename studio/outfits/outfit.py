@@ -1,14 +1,16 @@
-"""Outfits: dress every animation in anim/ without redrawing it.
+"""Outfits: dress every animation in the sprite folder without redrawing it.
 
     ../.venv/bin/python outfits/outfit.py santa        (from studio/)
 
 An outfit is a module in outfits/ (santa.py) with a dress(frame, anchor, motion, name) function. This file does the
-rest. An animation whose anim.json lists "outfits" is made for those outfits only: it is drawn already wearing them,
+rest. An action whose sprite.json entry lists "outfits" is made for those outfits only: it is drawn already wearing them,
 so it is copied as it is for those outfits and left out of every other one (and of the plain hub). An outfit can
 also leave an animation out (LEAVE_OUT in its module): it is not shown while that outfit is picked.
 
+Animations come from the sprite folder: sprite.json and the frames pixme render wrote (studio/frames/).
+
 1. Anchors. For every frame it finds where the head, the crown of the hair and the body sit compared with the base
-   sprite (anim/idle/frame-00.png): the offset at which the base's pixels match the frame best, by exact pixel match.
+   sprite (base.png): the offset at which the base's pixels match the frame best, by exact pixel match.
    Results go in outfits/anchors.json keyed by the frame's content hash, so a rerun reuses them (the same frame always
    gets the same anchor, and changing an outfit never moves one). A frame that changes gets a new hash and is matched
    again; an entry with "manual": true is never recomputed.
@@ -31,7 +33,15 @@ from PIL import Image, ImageChops
 D = Path(__file__).resolve().parents[1]  # studio/
 N = 61
 T = (0, 0, 0, 0)
-BASE = Image.open(D / "anim/idle/frame-00.png").convert("RGBA")
+BASE = Image.open(D / "base.png").convert("RGBA")
+
+
+def actions():
+    """{name: {"loop", "notes", "frames": [{"file", "ms"}], ...}} from sprite.json; "file" is relative to studio/."""
+    m = json.loads((D / "sprite.json").read_text())
+    return {n: {**a, "frames": [{"file": f, "ms": ms} for f, ms in a["frames"]]} for n, a in m["actions"].items()}
+
+
 ANCHORS = D / "outfits/anchors.json"
 ALGO = 2  # bump when the matching changes, so every stored anchor is recomputed once
 
@@ -144,9 +154,9 @@ def load_anchors():
 def anchors_for(name, store):
     """{file: anchor} for one animation, from the store when the frame is unchanged, else matched and stored."""
     out = {}
-    files = sorted({f["file"] for f in json.loads((D / "anim" / name / "anim.json").read_text())["frames"]})
+    files = sorted({f["file"] for f in actions()[name]["frames"]})
     for f in files:
-        path = D / "anim" / name / f
+        path = D / f
         h = frame_hash(path)
         a = store.get(h)
         if not a or (a.get("algo") != ALGO and not a.get("manual")):
@@ -183,17 +193,18 @@ def build(outfit_name):
     review = out / "review"
     review.mkdir(parents=True, exist_ok=True)
     checks = {}
-    names = sorted(p.parent.name for p in (D / "anim").glob("*/anim.json"))
+    every = actions()
+    names = sorted(every)
     used = set()
     for name in names:  # every frame's anchors, whether or not this outfit dresses it (the store serves every outfit)
-        files = {f["file"] for f in json.loads((D / "anim" / name / "anim.json").read_text())["frames"]}
+        files = {f["file"] for f in every[name]["frames"]}
         anchors_for(name, store)
-        used.update(frame_hash(D / "anim" / name / f) for f in files)
+        used.update(frame_hash(D / f) for f in files)
     for name in names:
-        meta = json.loads((D / "anim" / name / "anim.json").read_text())
+        meta = every[name]
         raw = anchors_for(name, store)
         anchors = settle(raw, sorted(raw))
-        frames = [(Image.open(D / "anim" / name / f["file"]).convert("RGBA"), f["ms"], anchors[f["file"]]) for f in meta["frames"]]
+        frames = [(Image.open(D / f["file"]).convert("RGBA"), f["ms"], anchors[f["file"]]) for f in meta["frames"]]
         only = meta.get("outfits")  # made for these outfits only: drawn already wearing them
         if only and outfit_name not in only:
             continue
@@ -212,7 +223,7 @@ def build(outfit_name):
                 dressed.append(im)
                 notes.append(note)
             prev = a
-        # frames: identical dressed frames share a file, as in anim/
+        # frames: identical dressed frames share a file
         d = out / name
         d.mkdir(parents=True, exist_ok=True)
         keys, lst = [], []

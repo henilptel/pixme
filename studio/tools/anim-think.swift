@@ -1,5 +1,5 @@
 import Cocoa
-// anim-think: the "thinking" loop for the 61 x 61 pixel-me sprite (anim/idle/frame-00.png). Spec: anim/SPEC.md.
+// anim-think: the "thinking" loop for the 61 x 61 pixel-me sprite (base.png). Spec: tools/SPEC.md.
 // Writes only anim/thinking/ (old frames deleted first). Every colour is copied from the base sprite (raw bytes);
 // no accent colour is used.
 //  Face: eyes glance up and to the viewer's right (iris 1 px aside, its lower ring hidden, white below it),
@@ -29,7 +29,7 @@ func save(_ img: Img, _ p: String) {
     try! r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: p))
 }
 
-let base = load(root + "/anim/idle/frame-00.png")
+let base = load(root + "/base.png")
 func col(_ x: Int, _ y: Int, _ hex: UInt32) -> UInt32 {   // a colour from the sprite, checked so a moved source fails loudly
     let c = base[y][x]; precondition(c == hex << 8 | 255, "colour at \(x),\(y) is \(String(c, radix: 16))"); return c }
 let skin = col(30, 33, 0xF0E6DD), skinHi = col(21, 27, 0xF3EAE4), lidShade = col(29, 25, 0xE1D3CD)

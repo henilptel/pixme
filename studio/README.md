@@ -1,29 +1,30 @@
 # studio
 
-Where the demo character's animations are made, and the source of its hub at pixme.henilbuilds.tech.
+The demo character's sprite folder: every animation of it, and the source of its hub at pixme.henilbuilds.tech.
 The character is the owner's; all rights reserved (see NOTICE).
 
-- `anim/<name>/`: frames (61 x 61 PNG) and `anim.json` (timings, loop, notes) for every animation. The source of everything else.
-- `parade.html`, `icons/`, `vendor/`, `hub-dates.json`, `wrangler.jsonc`: the hub page and how it is published.
-- `build-hub.py`: makes the full-size files, the wall, every download format and the page's list, into `deploy/`.
-- `tools/`: the drawing scripts (Swift, run from this folder) and the redraws (Python): `tools/redraws/` for hello,
-  bye, yawn and yawn-hand, `tools/redraws/laptop/` for sending and the working set (`python <script> OUTDIR`).
-- `tools/reactions/`: one Python script per reaction (laugh, failed, cool...), built from the finished frames'
-  own pixels; run `../.venv/bin/python tools/reactions/<name>.py` from this folder to remake `anim/<name>/`.
+It is an ordinary pixme sprite folder, so the engine does everything a user's sprite gets:
 
-- `outfits/`: outfits that dress every animation without redrawing it. `outfit.py` finds where the head, hair and
-  body sit in each frame (stored in `outfits/anchors.json` by the frame's hash, so reruns never move them) and applies
-  an outfit module such as `santa.py`: `../.venv/bin/python outfits/outfit.py santa` writes `export/outfits/santa/`
-  and the review files `outfit-review.html` shows.
+- `sprite.json`, `base.png`, `actions/<name>.py`, `frames/`: the sprite, its actions and their rendered frames. This is
+  the source of everything else; `pixme check --dir studio` must pass (CI runs it before every deploy).
+- `hub-dates.json`, `hub-icons/`, `wrangler.jsonc`: the hub's dates, its icons and where it is published. The hub
+  itself is `pixme hub`, built in CI.
+- `outfits/`: outfits that dress every animation without redrawing it. `outfit.py` finds where the head, hair and body
+  sit in each frame (stored in `outfits/anchors.json` by the frame's pixels, so reruns never move them) and applies an
+  outfit module such as `santa.py`: `../.venv/bin/python outfits/outfit.py santa` writes `export/outfits/santa/`.
+- `tools/`: the scripts that drew the animations. They write drafts to `anim/<name>/` (not in git):
+  `tools/reactions/<name>.py` (Python, built from the finished frames' own pixels), `tools/redraws/` (hello, bye,
+  yawn, yawn-hand; `tools/redraws/laptop/` for sending and the working set), and the older Swift scripts.
+- `bake.py`: brings a draft in: `../.venv/bin/python bake.py <name>` bakes `anim/<name>/` into `actions/<name>.py`,
+  renders it and checks it.
 
-GitHub is the source of truth. The hub shows what is on `main`: every push that touches `studio/` runs
-`.github/workflows/hub.yml`, which builds the hub and deploys it. Nothing is uploaded from a laptop.
+GitHub is the source of truth. The hub shows what is on `main`: every push that touches `studio/` (or the engine)
+runs `.github/workflows/hub.yml`, which checks the sprite, builds the hub with `pixme hub` and deploys it. Nothing is
+uploaded from a laptop. To preview locally:
 
-Add or change an animation: put its frames and `anim.json` in `anim/<name>/` (or run its script), preview locally with
+    ../.venv/bin/pixme hub --dir . --out hub --title pixme      # then open hub/index.html
 
-    ../.venv/bin/python build-hub.py        # then open deploy/index.html
+A new animation is dated by the commit that adds its `actions/<name>.py` (or by `hub-dates.json`).
 
-and push to `main`. A new animation is dated by the commit that adds it (or by `hub-dates.json`).
-
-Not in git: `.hub-token` (also the `HUB_TOKEN` secret on GitHub; keep a copy somewhere safe, losing it changes every
-shared file link), and `export/`, `deploy/`, which the build makes again.
+Not in git: `.hub-token` (the `HUB_TOKEN` secret on GitHub, the private part of the file links; keep a copy somewhere
+safe, losing it changes every shared link), and `anim/`, `hub/`, `export/`, which the scripts and builds make again.

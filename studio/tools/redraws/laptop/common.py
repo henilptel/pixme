@@ -1,6 +1,6 @@
 # Shared helpers for the 15 Dec redraws of sending, working, working-typing and working-coding (a Python port of
 # tools/anim-hands.swift + anim-work.swift). Run from studio/: python tools/redraws/laptop/<name>.py OUTDIR
-# Rules: anim/SPEC.md. Whole pixels; colours copied from the base sprite's bytes, plus one accent per action.
+# Rules: tools/SPEC.md. Whole pixels; colours copied from the base sprite's bytes, plus one accent per action.
 import json, os, copy, sys
 from PIL import Image
 
@@ -16,7 +16,7 @@ def load(p):
     return [[px[x, y] if px[x, y][3] else T for x in range(N)] for y in range(N)]
 
 
-base = load(D + '/anim/idle/frame-00.png')  # the base sprite (merch/me-raised.png in the old design folder)
+base = load(D + '/base.png')  # the base sprite (merch/me-raised.png in the old design folder)
 _used = {p[:3] for row in base for p in row if p[3]}
 
 

@@ -8,8 +8,12 @@ build/
 .ruff_cache/
 .DS_Store
 
-# studio: the secret part of the hub's file links, and everything build-hub.py makes again
+# studio: the secret part of the hub's file links, drafts the drawing scripts write (bake.py brings them in),
+# and everything pixme hub and the outfit tool make again
 studio/.hub-token
+studio/anim/
+studio/hub/
 studio/export/
 studio/deploy/
 studio/.wrangler/
+studio/tools/redraws/tmp-import/

@@ -9,8 +9,10 @@ from PIL import Image
 
 D = Path(__file__).resolve().parents[2]  # the studio folder
 OUT = Path(sys.argv[1])
-H = D / 'anim/happy'
-NEUTRAL, GRIN, SMILE_CLOSED, SMILE_OPEN = (Image.open(H / f'frame-{n:02}.png').convert('RGBA') for n in (0, 2, 3, 5))
+sys.path.insert(0, str(D / 'tools'))
+from pose import pose  # noqa: E402
+
+NEUTRAL, GRIN, SMILE_CLOSED, SMILE_OPEN = (pose('happy', n) for n in (0, 2, 3, 5))
 
 LINE = (0x28, 0x25, 0x1F, 255)
 SLEEVE = (0x6C, 0x6C, 0x6C, 255)
@@ -18,8 +20,8 @@ LIGHT = (0x7A, 0x7A, 0x7A, 255)
 DARK = (0x4F, 0x4F, 0x4F, 255)
 CUFF = (0x5B, 0x59, 0x5A, 255)
 
-_fa = Image.open(D / 'anim/facepalm/frame-04.png').convert('RGBA').load()
-_fb = Image.open(D / 'anim/facepalm/frame-03.png').convert('RGBA').load()
+_fa = pose('facepalm', 4).load()
+_fb = pose('facepalm', 3).load()
 PALM = {(x - 11, y - 43): _fa[x, y] for y in range(43, 57) for x in range(11, 23) if _fa[x, y] != _fb[x, y]}
 WRIST = (5.5, 13)  # bottom centre of the palm patch
 

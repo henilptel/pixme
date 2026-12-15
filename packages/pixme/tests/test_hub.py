@@ -116,3 +116,19 @@ def test_hub_is_careful_with_notes_folders_and_names(tmp_path):
     m["actions"]["alert-anim"] = m["actions"]["alert"]
     (sprite / "sprite.json").write_text(json.dumps(m))
     assert main(["hub", "--dir", str(sprite)]) == 1  # alert-anim.png would be both alert's APNG and alert-anim's GIF
+
+
+def test_hub_secret_from_the_environment(tmp_path, monkeypatch):
+    sprite = tmp_path / "sprite"
+    shutil.copytree(FULL, sprite)
+    for p in list((sprite / "actions").glob("*.py"))[4:]:  # a few actions are enough here
+        p.unlink()
+    m = json.loads((sprite / "sprite.json").read_text())
+    keep = {p.stem for p in (sprite / "actions").glob("*.py")}
+    m["actions"] = {n: a for n, a in m["actions"].items() if n in keep}
+    (sprite / "sprite.json").write_text(json.dumps(m))
+    monkeypatch.setenv("PIXME_HUB_SECRET", "a-fixed_Secret9")
+    assert main(["hub", "--dir", str(sprite), "--secret"]) == 0
+    assert (sprite / "hub" / "files" / "a-fixed_Secret9" / "index.json").is_file()
+    monkeypatch.setenv("PIXME_HUB_SECRET", "../oops")
+    assert main(["hub", "--dir", str(sprite), "--secret"]) != 0  # not a safe path segment: refused

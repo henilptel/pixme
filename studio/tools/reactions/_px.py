@@ -1,6 +1,6 @@
-"""Shared helpers for the reaction animations (failed, laugh, thumbs-up, ...). Rules: anim/SPEC.md.
+"""Shared helpers for the reaction animations (failed, laugh, thumbs-up, ...). Rules: tools/SPEC.md.
 
-Every new face is put together from pixels the sprite already has: the base (anim/idle/frame-00.png) and the
+Every new face is put together from pixels the sprite already has: the base (base.png) and the
 parts of finished animations (celebrate's laugh, poke's squeeze, thinking's brow...). New pixels only for props
 and effects, in the sprite's own colours plus at most one accent per animation.
 
@@ -11,6 +11,7 @@ export/review/<name>-sheet.png.
 """
 
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -18,7 +19,11 @@ from PIL import Image
 D = Path(__file__).resolve().parents[2]  # studio/
 N = 61
 T = (0, 0, 0, 0)
-BASE = Image.open(D / "anim/idle/frame-00.png").convert("RGBA")
+sys.path.insert(0, str(D / "tools"))
+from pose import BASE as _BASE  # noqa: E402,I001  (the finished poses come from the sprite: tools/pose.py)
+from pose import pose as finished  # noqa: E402
+
+BASE = _BASE.copy()
 _used = {p[:3] for p in BASE.getdata() if p[3]}
 
 
@@ -77,7 +82,7 @@ def src(anim, i):
     """frame-<i>.png of a finished animation, as an RGBA image (a copy)."""
     k = (anim, i)
     if k not in _cache:
-        _cache[k] = Image.open(D / "anim" / anim / f"frame-{i:02}.png").convert("RGBA")
+        _cache[k] = finished(anim, i)
     return _cache[k].copy()
 
 

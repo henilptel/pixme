@@ -3,7 +3,7 @@
 <out>/index.html            the page (hub_page/index.html with the sprite's data filled in)
 <out>/export/               what the page draws from: wall-atlas.png + .json, <name>/<name>-1x.gif
 <out>/vendor/               the GIF encoder the page uses to build GIFs in the browser
-<out>/icons/                favicon, apple-touch and manifest icons, from the base image
+<out>/icons/                favicon, apple-touch and manifest icons, from the base image (or <dir>/hub-icons/)
 <out>/files/                every file to take, plus index.json and README.txt (--secret: files/<random>/)
 """
 
@@ -13,9 +13,11 @@ import datetime
 import html
 import io
 import json
+import os
 import re
 import secrets
 import shutil
+import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
@@ -56,6 +58,23 @@ def _old(out: Path) -> tuple[dict, str | None]:
     return {}, None
 
 
+def _first_commit(root: Path, name: str) -> str | None:
+    """The day git first saw actions/<name>.py, or None outside git (or before the first commit)."""
+    try:
+        r = subprocess.run(
+            ["git", "log", "--diff-filter=A", "--format=%as", "--", f"actions/{name}.py"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    days = r.stdout.split() if r.returncode == 0 else []
+    return days[-1] if days else None
+
+
 def hub(root: Path, out: Path | None = None, title: str | None = None, secret: bool = False) -> str:
     """Write the hub folder. Returns a line to print."""
     m = mf.load(root / "sprite.json")
@@ -77,7 +96,8 @@ def hub(root: Path, out: Path | None = None, title: str | None = None, secret: b
     big = px * scale
 
     # The day each action was made lives in <root>/hub-dates.json, next to sprite.json, so it travels with the sprite
-    # (a fresh clone keeps it). A new action takes the last build's date, else the newest of its frame files; once.
+    # (a fresh clone keeps it). A new action takes the last build's date, else the day git first saw its source
+    # (the same on every machine and in CI), else the newest of its frame files; once.
     old, token = _old(out)
     dates_file = root / "hub-dates.json"
     made = json.loads(dates_file.read_text()) if dates_file.exists() else {}
@@ -86,6 +106,8 @@ def hub(root: Path, out: Path | None = None, title: str | None = None, secret: b
         if n not in made:
             if "made" in old.get(n, {}):
                 made[n] = old[n]["made"]
+            elif day := _first_commit(root, n):
+                made[n] = day
             else:
                 t = max((root / f).stat().st_mtime for f, _ in m["actions"][n]["frames"])
                 made[n] = datetime.date.fromtimestamp(t).isoformat()
@@ -96,7 +118,12 @@ def hub(root: Path, out: Path | None = None, title: str | None = None, secret: b
     final, out = out, out / ".pixme-hub-build"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    files_dir = f"files/{token or secrets.token_urlsafe(18)}" if secret else "files"
+    # The secret part of the file links: PIXME_HUB_SECRET if set (a CI build has no last build to keep it from), else
+    # the last build's, else new. A fixed secret must be a safe path segment.
+    fixed = os.environ.get("PIXME_HUB_SECRET", "").strip() if secret else ""
+    if fixed and not re.fullmatch(r"[A-Za-z0-9_-]{8,}", fixed):
+        raise ValueError("PIXME_HUB_SECRET must be 8 or more of A-Z, a-z, 0-9, '-' and '_'")
+    files_dir = f"files/{fixed or token or secrets.token_urlsafe(18)}" if secret else "files"
     F = out / files_dir
     E = out / "export"
     F.mkdir(parents=True)
@@ -171,10 +198,13 @@ Links are relative to this folder. Example: {order[0]}.gif
     icons = out / "icons"
     icons.mkdir()
     base = Image.open(root / m["base"]).convert("RGBA")
+    own = root / "hub-icons"  # icons drawn by hand win over the ones made from the base, size by size
     for size in (32, 64):
-        _icon(base, size).save(icons / f"favicon-{size}.png")
+        made = own / f"favicon-{size}.png"
+        shutil.copy(made, icons / made.name) if made.is_file() else _icon(base, size).save(icons / made.name)
     for size in (180, 192, 512):
-        _icon(base, size, ICON_BG, 0.1).save(icons / f"icon-{size}.png")
+        made = own / f"icon-{size}.png"
+        shutil.copy(made, icons / made.name) if made.is_file() else _icon(base, size, ICON_BG, 0.1).save(icons / made.name)
     bg = "#{:02x}{:02x}{:02x}".format(*ICON_BG[:3])
     manifest = {
         "name": title,

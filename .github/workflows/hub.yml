@@ -1,13 +1,13 @@
 name: hub
 
 # The hub at pixme.henilbuilds.tech is built from main and only from main: every push that touches studio/ (or the
-# export code it uses) rebuilds it with studio/build-hub.py and deploys it to the Cloudflare Worker "pixme".
+# engine) rebuilds it with pixme hub from the studio sprite folder and deploys it to the Cloudflare Worker "pixme".
 # Secrets: HUB_TOKEN (the secret part of the file links; changing it breaks every shared link) and
 # CLOUDFLARE_API_TOKEN (Workers deploy). Variable: CLOUDFLARE_ACCOUNT_ID.
 on:
   push:
     branches: [main]
-    paths: ["studio/**", "packages/pixme/src/pixme/export.py", ".github/workflows/hub.yml"]
+    paths: ["studio/**", "packages/pixme/src/pixme/**", ".github/workflows/hub.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,21 +23,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # build-hub.py dates a new animation by the commit that added it
+          fetch-depth: 0 # pixme hub dates a new animation by the commit that added it
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: pip install ./packages/pixme
-      - run: python studio/check.py  # a broken animation never goes live
-      - name: The file links' token
+      - run: pixme check --dir studio # a broken animation never goes live
+      - name: The hub, built by pixme like any sprite's
         env:
-          HUB_TOKEN: ${{ secrets.HUB_TOKEN }}
+          PIXME_HUB_SECRET: ${{ secrets.HUB_TOKEN }}
         run: |
-          test -n "$HUB_TOKEN" || { echo "HUB_TOKEN is not set: refusing to build with a new token"; exit 1; }
-          printf '%s\n' "$HUB_TOKEN" > studio/.hub-token
-      - run: python build-hub.py
-        working-directory: studio
+          test -n "$PIXME_HUB_SECRET" || { echo "HUB_TOKEN is not set: refusing to build with a new secret"; exit 1; }
+          pixme hub --dir studio --out studio/hub --title pixme --secret
+          # links shared before the hub moved to pixme hub used /f/<secret>/
+          printf '/f/* /files/:splat 301\n' > studio/hub/_redirects
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

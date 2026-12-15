@@ -38,7 +38,7 @@ func write(_ imgs: [CGImage], _ delays: [Double], _ u: URL, gif: Bool) {
 
 // the still sprite: full body and the Touch Bar crop (x 6...53, y 0...47)
 dir(out.appendingPathComponent("sprite"))
-let base = load(root.appendingPathComponent("anim/idle/frame-00.png"))
+let base = load(root.appendingPathComponent("base.png"))
 write([scaled(base)], [0], out.appendingPathComponent("sprite/me.png"), gif: false)
 write([scaled(base.cropping(to: CGRect(x: 6, y: 0, width: 48, height: 48))!)], [0], out.appendingPathComponent("sprite/me-touchbar-crop.png"), gif: false)
 

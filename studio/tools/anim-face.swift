@@ -1,9 +1,9 @@
 import Cocoa
 // Face-expression sprite animations: idle, happy, sad (surprised is in anim-expr.swift; spec: anim/SPEC.md).
-// Edits whole pixels of anim/idle/frame-00.png (61 x 61) using the sprite's own colours, plus one accent (stronger blush).
+// Edits whole pixels of base.png (61 x 61) using the sprite's own colours, plus one accent (stronger blush).
 // Usage: swift tools/anim-face.swift   (run from anywhere; paths are relative to this file)
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-let src = NSBitmapImageRep(data: try! Data(contentsOf: root.appendingPathComponent("anim/idle/frame-00.png")))!
+let src = NSBitmapImageRep(data: try! Data(contentsOf: root.appendingPathComponent("base.png")))!
 let N = 61
 typealias Img = [[UInt32]]   // 0xRRGGBBAA
 func rgba(_ x: Int, _ y: Int) -> UInt32 {   // raw stored bytes, no colour-space conversion

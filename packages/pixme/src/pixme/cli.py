@@ -166,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--dir", default=".", help="sprite folder (default: here)")
     s.add_argument("--out", help="folder to write (default: <dir>/hub)")
     s.add_argument("--title", help="name on the page (default: the sprite folder's name)")
-    s.add_argument("--secret", action="store_true", help="put the files under a random path, kept across rebuilds")
+    s.add_argument("--secret", action="store_true", help="put the files under a random path, kept across rebuilds (or PIXME_HUB_SECRET)")
     s.set_defaults(fn=cmd_hub)
 
     args = p.parse_args(argv)

@@ -7,7 +7,10 @@ from PIL import Image
 
 D = Path(__file__).resolve().parents[2]  # the studio folder
 OUT = Path(sys.argv[1])
-BASE = Image.open(D / 'anim/happy/frame-00.png').convert('RGBA')
+sys.path.insert(0, str(D / 'tools'))
+from pose import pose  # noqa: E402
+
+BASE = pose('happy', 0)
 
 SKIN = (0xF0, 0xE6, 0xDD, 255)
 CREASE = (0xD9, 0xC7, 0xBF, 255)
