@@ -51,3 +51,12 @@ def test_built_check_ignores_png_encoding(tmp_path):
         im.save(frame, compress_level=1)
     assert frame.read_bytes() != (DEMO / "frames" / "idle" / "00.png").read_bytes()
     assert [r for r in check(root, ["idle"]) if r.status == "fail"] == []
+
+
+FULL = Path(__file__).parents[3] / "examples" / "full"
+
+
+def test_full_set_passes_every_check():
+    results = check(FULL)
+    assert len({r.action for r in results}) == 33
+    assert [f"{r.action} {r.check}: {r.message}" for r in results if r.status == "fail"] == []

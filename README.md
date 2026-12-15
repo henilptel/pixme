@@ -48,6 +48,7 @@ uv tool install pixme      # or: pipx install pixme
 - [Writing animations](docs/writing-actions.md): make your own
 - [Export](docs/export.md): GIF, emoji, web, sprite sheet
 - [Demo](examples/demo/): a finished sprite with 14 animations
+- [Full set](examples/full/): all 33 animations of the same character
 
 <p align="center"><img src="docs/readme/footer.gif" width="360" height="29" alt=""></p>
 

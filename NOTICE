@@ -2,9 +2,13 @@ pixme
 
 The code in this repository is licensed under the MIT licence (see LICENSE).
 
-The demo character and every image, frame, GIF or video of it (examples/demo/, docs/ assets,
+The demo character and every image, frame, GIF or video of it (examples/demo/, examples/full/, docs/ assets,
 test fixtures made from it) are © Henil Patel, all rights reserved. They are not covered by the
 MIT licence. Do not reuse them outside this repository.
+
+Some full-set animations show a small apple logo on a laptop lid and a small orange mascot in the style of
+Claude Code's. Those marks belong to Apple Inc. and Anthropic. They appear only as part of the scene and are not
+licensed by this repository.
 
 The fonts in docs/video/fonts/ (Jersey 10, Sora, JetBrains Mono) are not part of this notice. They are
 under the SIL Open Font License 1.1; each folder holds its OFL.txt.
