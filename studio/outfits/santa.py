@@ -5,6 +5,7 @@ from _santa import fluff, santa_hat
 from pixme.sdk import Frame, Outfit
 
 # The hoodie's greys (and the sleeves' light grey) to the coat's reds, darkest to lightest; outlines stay.
+# The coat keeps the hoodie's shape: the fur collar sits where the hood was.
 COAT = {
     "#7A7A7A": "#E8604A",
     "#727272": "#E0533C",
@@ -19,12 +20,7 @@ COAT = {
     "#32332B": "#4E150E",
     "#2C2932": "#43120C",
 }
-METAL = ["#D6D6D6", "#C2C2C2", "#BBBBBB"]  # the laptop's metal; inside a sleeve, its seam dashes
-SKIN = ["#F0E6DD", "#F3EAE4", "#DFCEC7", "#D9C7BF", "#F9F4EE", "#E1D3CD", "#E7DCD4", "#EECECA", "#C7AB9D"]
-# The hoodie lit by the laptop screen in the working animations.
-GLOW = ["#423C44", "#696A6E", "#696A6F", "#545A5E", "#3A413E", "#3B423E", "#3B423F", "#495054", "#494F53", "#545A5D", "#384042"]
-GLOW += ["#5F6267", "#69696D", "#2F312E"]
-HEADPHONES = ["#32332B", "#727272", "#6C6C6C", "#BBBBBB"]  # music's band: the hat goes over it
+METAL = ["#D6D6D6", "#C2C2C2", "#BBBBBB"]  # seam dashes drawn inside some sleeves
 
 COLLAR = [(19.5, 40.8), (17.5, 43), (20, 45.5), (22.5, 47.5), (25, 49.5), (27.5, 51.5)]
 FUR = [(x, y, 2.7) for x, y in COLLAR] + [(61 - x, y, 2.7) for x, y in COLLAR] + [(30.5, 53, 2.6)]
@@ -46,11 +42,7 @@ def build(s):
         notes="The Santa hat, and a red coat with a fur collar and a fur strip down the front.",
         hat=santa_hat(Frame(s.width, s.height)),
         swing={k: santa_hat(Frame(s.width, s.height), k) for k in (-2, -1, 1, 2)},
-        clothes=coat,
-        recolor={**COAT, **{m: COAT["#7A7A7A"] for m in METAL}},
-        props=METAL,
-        tinted=GLOW,
-        skin=SKIN,
-        behind_hat={"music": HEADPHONES},
+        garment=coat,
+        sleeves={**COAT, **{m: COAT["#7A7A7A"] for m in METAL}},
         leave_out={"peek": "he rises from the bottom edge, so the hat shows before his face and looks like it floats there"},
     )

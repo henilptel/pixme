@@ -671,7 +671,7 @@
         ["frames/glance-left/06.png", 60],
         ["frames/glance-left/07.png", 80],
         ["frames/glance-left/08.png", 90],
-        ["frames/glance-left/00.png", 180]
+        ["frames/glance-left/09.png", 180]
       ],
       "notes": "Eyes dart 2 px toward the Approve PRs button (left), the head turns 1 px a frame later and the crown of the hair drags, overshoots 1 px and settles; short hold, then back to idle.",
       "anchors": [
@@ -699,7 +699,7 @@
         ["frames/glance-right/06.png", 60],
         ["frames/glance-right/07.png", 80],
         ["frames/glance-right/08.png", 90],
-        ["frames/glance-right/00.png", 180]
+        ["frames/glance-right/09.png", 180]
       ],
       "notes": "Eyes dart 2 px toward the Claude and Screenshot buttons (right), the head turns 1 px a frame later and the crown of the hair drags, overshoots 1 px and settles; short hold, then back to idle.",
       "anchors": [

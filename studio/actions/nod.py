@@ -6,8 +6,18 @@ from _rig import body_layer, compose, lagged
 from pixme.sdk import Action
 
 # (ms, head dy, lids)
-POSES = [(100, -1, "open"), (60, 0, "open"), (60, 1, "open"), (200, 2, "half"), (80, 1, "open"), (90, 0, "open"),
-         (100, 1, "open"), (110, 1, "half"), (100, 0, "open"), (160, 0, "open")]
+POSES = [
+    (100, -1, "open"),
+    (60, 0, "open"),
+    (60, 1, "open"),
+    (200, 2, "half"),
+    (80, 1, "open"),
+    (90, 0, "open"),
+    (100, 1, "open"),
+    (110, 1, "half"),
+    (100, 0, "open"),
+    (160, 0, "open"),
+]
 
 
 def build(s):

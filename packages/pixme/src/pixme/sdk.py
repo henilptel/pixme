@@ -471,68 +471,62 @@ class Action:
 
 
 class Outfit:
-    """Clothes for every action of a sprite: what ``outfits/<name>.py``'s ``build(s)`` returns. pixme outfit puts
-    it on every frame, using the frame's anchors, without redrawing the action.
+    """An outfit for every action of a sprite: what ``outfits/<name>.py``'s ``build(s)`` returns. Everything is drawn
+    once on the rest pose; ``pixme outfit`` puts it on every frame through the frame's parts (see pixme.dress).
 
-    hat         a Frame: the head piece drawn on the base at rest (clear everywhere else); it moves with the head
-    swing       {offset: Frame}: variants of the hat for a head that just moved (offset -2..2, + when the head moved
-                left or up): a pompom or a tassel that swings behind the move. Missing offsets use ``hat``.
-    clothes     a Frame: the new clothes drawn on the base at rest, over the whole body; they replace the base's body
-                wherever a frame still shows it
-    recolor     {old colour: new}: the old clothes' fill colours wherever they show outside the base's body (a
-                raised sleeve, which comes in from the canvas edge), and lone details of a prop colour inside a sleeve.
-                List the fill shades, not the outline colours the face and hands share. A new colour may be a function
-                ``(x, y) -> colour`` of the frame pixel it lands on: a pattern on the sleeve (stripes, checks).
-    props       colours that belong to props, never to clothes (a laptop's metal): an old-clothes pixel touching one
-                is the prop's edge
-    remove      a Frame: where its pixels are opaque, the base's body is taken away (the old clothes' shape the new
-                ones do not have, such as a hood): clear wherever a frame still shows the base there
-    tinted      colours of the body seen through a tint (a screen's glow): the clothes get the same tint there.
-                "auto" (the default): any colour the base does not have that is within 40 of the base's colour there
-    skin        the sprite's skin colours: clothes are not drawn over skin next to something in front of the body,
-                and skin is never mistaken for hair
-    behind_hat  {action: colours}: things an action puts on the head that the hat goes over (a headphones' band)
-    hide_hair   a row of the base: the hair above it that the hat does not cover is hidden, as if the hat squashed
-                it; so a hat can be narrower than the hair (a tall cone). None (the default): all the hair shows.
-    leave_out   {action: why}: actions not shown with this outfit
+    garment     a Frame on the rest pose: the clothes on the body, in their own shape (``s.torso()``), with any skin
+                their neckline shows. Where it is clear, the sprite's under-layer (base.under.png) shows: draw the whole
+                garment, not only what differs from the old one.
+    sleeves     {old colour: new colour}: an arm's clothes, by the colour the action drew them in. A new colour may be
+                a function (x, y, shade) -> colour of the frame pixel (a pattern: stripes); shade is 0 light .. 3
+                outline. Or one function (old, x, y, shade) -> colour or None (keep).
+    hat         a Frame on the rest pose: the head piece. It moves with the head; hair it covers at rest stays under it.
+    swing       {offset: Frame}: the hat as it swings after the head moves (offset -2..2: 2 * moved left + moved up;
+                draw the swinging part the other way). Missing offsets use ``hat``.
+    hide_hair   a row of the rest pose: hair above it is hidden too where the hat does not cover it (a narrow hat).
+    worn        "under" (default): things worn on the head (headphones) go under the hat; "over": over it.
+    leave_out   {action: why}: actions not shown with this outfit.
     """
 
     def __init__(
         self,
         name: str,
         notes: str = "",
+        garment: Frame | None = None,
+        sleeves=None,
         hat: Frame | None = None,
         swing: dict | None = None,
-        clothes: Frame | None = None,
-        remove: Frame | None = None,
-        recolor: dict | None = None,
-        props=(),
-        tinted="auto",
-        skin=(),
-        behind_hat: dict | None = None,
         hide_hair: int | None = None,
+        worn: str = "under",
         leave_out: dict | None = None,
     ):
+        if worn not in ("under", "over"):
+            raise ValueError(f'worn must be "under" or "over", got {worn!r}')
         self.name, self.notes = name, notes
+        self.garment = garment.copy() if garment is not None else None
+        if callable(sleeves):
+            self._sleeve_fn, self.sleeves = sleeves, True
+        else:
+            self._sleeve_fn = None
+            self.sleeves = {rgba(k): v if callable(v) else rgba(v) for k, v in (sleeves or {}).items()}
         self.hat = hat.copy() if hat is not None else None
         self.swing = {int(k): v.copy() for k, v in (swing or {}).items()}
-        self.clothes = clothes.copy() if clothes is not None else None
-        self.remove = remove.copy() if remove is not None else None
-        self.recolor = {rgba(k): v if callable(v) else rgba(v) for k, v in (recolor or {}).items()}
-        self.props = {rgba(c) for c in props}
-        self.tinted = "auto" if tinted == "auto" else {rgba(c) for c in tinted}
-        self.skin = {rgba(c) for c in skin}
-        self.behind_hat = {a: {rgba(c) for c in cs} for a, cs in (behind_hat or {}).items()}
         self.hide_hair = None if hide_hair is None else int(hide_hair)
+        self.worn = worn
         self.left_out = dict(leave_out or {})
 
     def hat_for(self, offset: int) -> Frame:
         return self.swing.get(offset, self.hat)
 
-    def sleeve(self, old, x: int, y: int) -> tuple:
-        """The new colour for an old-clothes pixel at (x, y) of a frame."""
-        v = self.recolor[old]
-        return rgba(v(x, y)) if callable(v) else v
+    def sleeve(self, old, x: int, y: int, shade: int = 0):
+        """The new colour of a sleeve pixel drawn in ``old`` at (x, y), or None to keep it."""
+        if self._sleeve_fn is not None:
+            v = self._sleeve_fn(old, x, y, shade)
+            return None if v is None else rgba(v)
+        v = self.sleeves.get(old)
+        if v is None:
+            return None
+        return rgba(v(x, y, shade)) if callable(v) else v
 
 
 # ---- timing ----

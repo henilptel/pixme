@@ -104,9 +104,7 @@ def propose(base: Frame, hints: dict) -> Frame:
             if 0 <= r[0] < W and 0 <= r[1] < H and r not in outside and r not in face:
                 outside.add(r)
                 stack.append(r)
-    marked = {
-        q for k in ("eyes", "brows", "mouth", "cheeks") for b in boxes(hints.get(k)) for q in opaque if inside(b, *q)
-    }
+    marked = {q for k in ("eyes", "brows", "mouth", "cheeks") for b in boxes(hints.get(k)) for q in opaque if inside(b, *q)}
     out = Frame(W, H)
     for q in opaque:
         c = base[q]
@@ -115,12 +113,11 @@ def propose(base: Frame, hints: dict) -> Frame:
             part = "feature"
         elif q in skin:
             part = "skin" if q in head else "neck"
-        elif luma(c) < 70 and any(r in face or (r in skin and r not in head) for r in n4):
-            part = "outline"
+        elif q in head and luma(c) < 70 and any(r in face for r in n4):
+            part = "outline"  # the line round the face; below the head, a dark line is the garment's edge
         elif q in head:
             part = "hair"
         else:
             part = "garment"
         out.put(q[0], q[1], c, part, src=q)
     return out
-
