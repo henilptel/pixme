@@ -16,6 +16,7 @@ import types
 from pathlib import Path
 
 from . import manifest as mf
+from .anchors import Matcher, flat, unflat
 from .sdk import Action, Frame, Sprite, rgba
 
 # A shared helper, actions/_name.py, imported as `from _name import ...`. Never a dunder like __future__.
@@ -30,12 +31,12 @@ def action_names(root: Path) -> list[str]:
     return sorted(p.stem for p in (root / "actions").glob("*.py") if not p.name.startswith("_"))
 
 
-def sprite_for(root: Path, m: dict, name: str) -> Sprite:
+def sprite_for(root: Path, m: dict, name: str, poses=None) -> Sprite:
     base = Frame.open(root / m["base"])
     if [base.width, base.height] != m["size"]:
         raise ActionError(f"{m['base']} is {base.width}x{base.height}, sprite.json says {m['size']}")
     palette = sorted(base.colors()) if m["palette"] == "auto" else [rgba(c) for c in m["palette"]]
-    return Sprite(base, palette, [rgba(c) for c in m.get("accents", [])], m.get("hints", {}), action=name)
+    return Sprite(base, palette, [rgba(c) for c in m.get("accents", [])], m.get("hints", {}), action=name, poses=poses)
 
 
 def _load(path: Path, name: str, helpers: dict) -> types.ModuleType:
@@ -61,9 +62,28 @@ def _load(path: Path, name: str, helpers: dict) -> types.ModuleType:
     return module
 
 
-def build(root: Path, m: dict, name: str) -> Action:
-    """Run actions/<name>.py fresh (no module cache) and call its build(s)."""
-    from .check import check_imports  # the static check always runs before the code does
+def build(root: Path, m: dict, name: str, _ctx: dict | None = None) -> Action:
+    """Run actions/<name>.py fresh (no module cache) and call its build(s). An action that borrows another's poses
+    (s.pose) gets that one built in the same way, once per build; a loop of borrowing is an error."""
+
+    ctx = _ctx if _ctx is not None else {"built": {}, "stack": []}
+    if name in ctx["built"]:
+        return ctx["built"][name]
+    if name in ctx["stack"]:
+        raise ActionError(f"actions borrow poses from each other in a loop: {' -> '.join([*ctx['stack'], name])}")
+    if name not in action_names(root):
+        raise ActionError(f"no actions/{name}.py to borrow a pose from")
+    ctx["stack"].append(name)
+    try:
+        a = _build(root, m, name, ctx)
+    finally:
+        ctx["stack"].pop()
+    ctx["built"][name] = a
+    return a
+
+
+def _build(root: Path, m: dict, name: str, ctx: dict) -> Action:
+    from .check import check_imports
 
     path = root / "actions" / f"{name}.py"
     problems = check_imports(path)
@@ -72,7 +92,7 @@ def build(root: Path, m: dict, name: str) -> Action:
     mod = _load(path, f"pixme_action_{name}", {})
     if not callable(getattr(mod, "build", None)):
         raise ActionError(f"{path.name} has no build(s) function")
-    a = mod.build(sprite_for(root, m, name))
+    a = mod.build(sprite_for(root, m, name, poses=lambda other: build(root, m, other, ctx)))
     if not isinstance(a, Action):
         raise ActionError(f"{path.name}: build(s) must return an Action, got {type(a).__name__}")
     if a.name != name:
@@ -102,8 +122,11 @@ def same_pixels(path: Path, png: bytes) -> bool:
     return path.is_file() and Frame.open(path) == Frame.open(io.BytesIO(png))
 
 
-def write(root: Path, m: dict, a: Action) -> dict:
-    """Write frames/<name>/NN.png and return the manifest entry. A file whose pixels did not change is kept as it is."""
+def write(root: Path, m: dict, a: Action, matcher: Matcher | None = None) -> dict:
+    """Write frames/<name>/NN.png and return the manifest entry. A file whose pixels did not change is kept as it is.
+
+    The entry's anchors: the ones the action gave, and for the other frames the matcher's (kept from the last render
+    when the frames did not change, so a re-render costs nothing and never moves one)."""
     pngs, order = encode(a)
     out = root / "frames" / a.name
     out.mkdir(parents=True, exist_ok=True)
@@ -111,16 +134,50 @@ def write(root: Path, m: dict, a: Action) -> dict:
     for old in out.glob("*.png"):
         if old.name not in keep:
             old.unlink()
+    changed = False
     for i, data in enumerate(pngs):
         path = out / f"{i:02d}.png"
         if not same_pixels(path, data):
             path.write_bytes(data)
+            changed = True
     entry = {"loop": a.loop, "frames": [[f"frames/{a.name}/{i:02d}.png", ms] for i, ms in order]}
     if a.notes:
         entry["notes"] = a.notes
     if a.after:
         entry["after"] = a.after
+    if a.outfits:
+        entry["outfits"] = list(a.outfits)
+    if matcher is not None:
+        old = m["actions"].get(a.name, {})
+        entry["anchors"] = frame_anchors(a, pngs, order, matcher, None if changed or old.get("frames") != entry["frames"] else old)
     return entry
+
+
+def frame_anchors(a: Action, pngs: list[bytes], order: list, matcher: Matcher, old: dict | None = None) -> list[list]:
+    """[[head dx, dy, crown dx, dy, body dx, dy], ...] per frame: given by the action, else found by the matcher."""
+    given = [None if v is None else {"head": v[0], "crown": v[1], "body": v[2]} for v in a.anchors]
+    if old and old.get("anchors") and len(old["anchors"]) == len(given):
+        kept = [unflat(v) for v in old["anchors"]]
+        if all(g is None or g == k for g, k in zip(given, kept, strict=True)):
+            return [list(v) for v in old["anchors"]]
+    if all(g is not None for g in given):
+        return [flat(g) for g in given]
+    found, cache = [], {}
+    for g, (i, _) in zip(given, order, strict=True):
+        if g is None and i not in cache:
+            cache[i] = matcher.frame(pngs[i])
+        found.append(g if g is not None else cache[i])
+    return [flat(v) for v in matcher.settle(found)]
+
+
+def matcher_for(root: Path, m: dict) -> Matcher | None:
+    """A matcher for this sprite, or None when its hints do not name a head and a neck (no anchors then)."""
+    hints = m.get("hints", {})
+    if "head" not in hints or "neck" not in hints:
+        return None
+    from PIL import Image
+
+    return Matcher(Image.open(root / m["base"]), hints)
 
 
 def render(root: Path, names: list[str] | None = None) -> list[str]:
@@ -134,9 +191,11 @@ def render(root: Path, names: list[str] | None = None) -> list[str]:
         if n not in available:
             raise ActionError(f"no actions/{n}.py")
     todo = names or available
-    built = [build(root, m, n) for n in todo]  # build all first: one bad action writes nothing
+    ctx = {"built": {}, "stack": []}
+    built = [build(root, m, n, ctx) for n in todo]  # build all first: one bad action writes nothing
+    matcher = matcher_for(root, m)
     for a in built:
-        m["actions"][a.name] = write(root, m, a)
+        m["actions"][a.name] = write(root, m, a, matcher)
     if not names:
         for gone in set(m["actions"]) - set(available):
             del m["actions"][gone]

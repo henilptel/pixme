@@ -31,14 +31,16 @@ from the hints works too. Colours are `(r, g, b, a)` tuples.
 | `s.color(x, y, expect=None)` | The base colour at (x, y). With `expect="#F0E6DD"` it raises if the base changed. |
 | `s.rows(y0, y1)` | The full-width box for rows y0 .. y1-1. |
 | `s.random(seed=0)` | A seeded `random.Random`: same action and seed, same numbers. |
+| `s.pose(action, i)` | Frame `i` (play order, `-1` the last) of another action of this sprite. Borrow finished parts: `f.paste(s.pose("happy", 3), box)` gives the same smile everywhere. The other action is built fresh; borrowing in a loop is an error. |
+| `s.move(face=None, head=(0, 0), crown=None, body=(0, 0))` | A frame with the head of `face` (default the base) moved by `head`, the hair above `hints.crown` by `crown` (default: with the head; the head's previous offset for hair that lands late) and the body by `body`. The frame remembers the offsets as its anchors. Needs hints.head and hints.neck. |
 | `s.layers(frame=None, crown=0)` | `(head, body, crown)`: the frame (default the base) cut by `hints.head` (a box or a list of boxes), the neck backfilled from the row below `hints.neck`. `crown=9` moves rows 0-8 of the head into `crown`, for hair that lands late. Stack as `Frame.stack(body, head, crown)`. |
 
 ## Action
 
 | Name | What it does |
 | --- | --- |
-| `Action(name, loop=False, notes="", after="")` | A new action. `notes` is one sentence; it shows in the preview. `after="sleep"`: a one-shot that starts on sleep's last frame instead of the base (it still ends on the base). |
-| `a.hold(frame, ms)` | Appends a snapshot of `frame`, shown for `ms` (an int, 40..10000). Returns `a`. |
+| `Action(name, loop=False, notes="", after="", outfits=None)` | A new action. `outfits=["santa"]`: drawn already wearing those outfits, so it is shown only with them. `notes` is one sentence; it shows in the preview. `after="sleep"`: a one-shot that starts on sleep's last frame instead of the base (it still ends on the base). |
+| `a.hold(frame, ms, head=None, crown=None, body=None)` | Appends a snapshot of `frame`, shown for `ms` (an int, 40..10000). Returns `a`. `head`, `crown`, `body`: where those parts are in this frame, as `(dx, dy)` from the base (its anchors). A frame from `s.move` knows them; leave them out and `pixme render` finds them by matching. Outfits use anchors to dress every frame. |
 | `a.frames` | The list of `(Frame, ms)`. |
 
 ## Frame

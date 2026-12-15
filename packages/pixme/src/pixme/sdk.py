@@ -129,7 +129,10 @@ class Frame:
         return hash((self.width, self.height, bytes(self._px)))
 
     def copy(self) -> Frame:
-        return Frame(self.width, self.height, self._px)
+        out = Frame(self.width, self.height, self._px)
+        if hasattr(self, "anchors"):  # a frame from s.move keeps its anchors through copies and drawing on it
+            out.anchors = self.anchors
+        return out
 
     def colors(self) -> set[Color]:
         """Every colour with alpha > 0 in the frame."""
@@ -277,11 +280,49 @@ class Sprite:
     s.hints     the manifest's hints dict (eye and mouth boxes, the visible box, ...), may be empty
     """
 
-    def __init__(self, base: Frame, palette: list[Color], accents: list[Color], hints: dict, action: str = ""):
+    def __init__(self, base: Frame, palette: list[Color], accents: list[Color], hints: dict, action: str = "", poses=None):
         self.base = base
         self.width, self.height = base.width, base.height
         self.palette, self.accents, self.hints = palette, accents, hints
         self.action = action
+        self._poses = poses  # name -> Action, set by the engine: another action of this sprite, built fresh
+
+    def pose(self, action: str, i: int) -> Frame:
+        """Frame ``i`` (in play order; -1 is the last) of another action of this sprite, as a new frame.
+
+        Build new poses from finished ones: take a part with ``paste`` (``f.paste(s.pose("celebrate", 3), box)``)
+        instead of drawing it again, so a smile or a closed eye is the same pixels everywhere. The other action is
+        built fresh from its source, so it is always current; an action may not borrow from itself, directly or
+        through others.
+        """
+        if self._poses is None:
+            raise ValueError("s.pose() works inside pixme render and pixme check")
+        frames = self._poses(action).frames
+        if not -len(frames) <= i < len(frames):
+            raise IndexError(f"{action} has {len(frames)} frames; there is no frame {i}")
+        return frames[i][0].copy()
+
+    def move(
+        self,
+        face: Frame | None = None,
+        head: tuple[int, int] = (0, 0),
+        crown: tuple[int, int] | None = None,
+        body: tuple[int, int] = (0, 0),
+    ) -> Frame:
+        """A frame with the head of ``face`` (default the base) moved by ``head``, the top of the hair (rows above
+        ``hints.crown``) by ``crown`` (default: with the head; give the head's previous offset for hair that lands a
+        frame late, see ``lag``) and the body by ``body``. Needs hints.head and hints.neck.
+
+        The frame remembers these offsets, so ``a.hold(frame, ms)`` records them as the frame's anchors, which
+        outfits use to dress it. A frame built another way can name them: ``a.hold(frame, ms, head=(0, 1))``.
+        """
+        crown = head if crown is None else crown
+        whole, body_l, _ = self.layers(face)
+        face_l, _, top = self.layers(face, crown=int(self.hints.get("crown", 0)))
+        b = body_l.shift(*body, fill="y") if body != (0, 0) else body_l
+        out = Frame.stack(b, whole.shift(*crown), face_l.shift(*head), top.shift(*crown))
+        out.anchors = (tuple(head), tuple(crown), tuple(body))
+        return out
 
     def color(self, x: int, y: int, expect: str | None = None) -> Color:
         """The base colour at (x, y). With ``expect='#F0E6DD'`` a changed base fails loudly instead of drifting."""
@@ -319,15 +360,36 @@ class Sprite:
 class Action:
     """An animation: frames in order, each held for some ms."""
 
-    def __init__(self, name: str, loop: bool = False, notes: str = "", after: str = ""):
+    def __init__(self, name: str, loop: bool = False, notes: str = "", after: str = "", outfits: list[str] | None = None):
         """``after="sleep"``: a one-shot that starts from the sleep pose. Its first frame is that action's
-        last frame instead of the base; it still ends on the base."""
+        last frame instead of the base; it still ends on the base.
+        ``outfits=["santa"]``: an action drawn already wearing those outfits; it is shown only with them."""
         self.name, self.loop, self.notes, self.after = name, loop, notes, after
+        self.outfits = list(outfits or [])
         self.frames: list[tuple[Frame, int]] = []
+        self.anchors: list[tuple | None] = []  # per frame: (head, crown, body) offsets, or None (pixme render finds them)
 
-    def hold(self, frame: Frame, ms: int) -> Action:
-        """Append a snapshot of ``frame``, shown for ``ms`` milliseconds."""
+    def hold(
+        self,
+        frame: Frame,
+        ms: int,
+        head: tuple[int, int] | None = None,
+        crown: tuple[int, int] | None = None,
+        body: tuple[int, int] | None = None,
+    ) -> Action:
+        """Append a snapshot of ``frame``, shown for ``ms`` milliseconds.
+
+        head, crown, body: where the head, the top of the hair and the body are in this frame, as offsets from the
+        base (the frame's anchors). A frame from ``s.move`` knows them; give them for a frame you moved another way;
+        leave them out and pixme render finds them. ``crown`` defaults to ``head``, ``body`` to (0, 0).
+        """
+        if head is None and crown is None and body is None:
+            known = getattr(frame, "anchors", None)
+        else:
+            h = head if head is not None else (0, 0)
+            known = (tuple(h), tuple(crown if crown is not None else h), tuple(body if body is not None else (0, 0)))
         self.frames.append((frame.copy(), ms))
+        self.anchors.append(known)
         return self
 
 

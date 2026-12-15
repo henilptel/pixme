@@ -9,7 +9,7 @@ from pathlib import Path
 VERSION = 1
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 TOP_KEYS = {"$schema", "version", "size", "base", "palette", "accents", "hints", "actions"}
-ACTION_KEYS = {"loop", "frames", "notes", "after"}
+ACTION_KEYS = {"loop", "frames", "notes", "after", "anchors", "outfits"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 
@@ -53,6 +53,10 @@ def validate(m) -> list[str]:
                 errs.append("hints.visible must be a box [x, y, w, h]")
             if k in ("eyes", "mouth") and not (isinstance(v, list) and all(_is_box(b) for b in v)):
                 errs.append(f"hints.{k} must be a list of boxes [x, y, w, h]")
+            if k == "crown" and not (_is_int(v) and v >= 0):
+                errs.append("hints.crown must be a row number: the head's rows above it are the hair that lands late")
+            if k == "body" and not _is_box(v):
+                errs.append("hints.body must be a box [x, y, w, h]")
     actions = m.get("actions", {})
     if not isinstance(actions, dict):
         return errs + ["actions must be an object"]
@@ -70,10 +74,19 @@ def validate(m) -> list[str]:
             errs.append(f"{where}.notes must be a string")
         if "after" in a and not (isinstance(a["after"], str) and NAME.match(a["after"]) and a["loop"] is False):
             errs.append(f"{where}.after must be the name of another action, on a one-shot")
+        if "outfits" in a and not (isinstance(a["outfits"], list) and all(isinstance(o, str) and NAME.match(o) for o in a["outfits"])):
+            errs.append(f"{where}.outfits must be a list of outfit names")
         frames = a.get("frames")
         if not (isinstance(frames, list) and frames):
             errs.append(f"{where}.frames must be a non-empty list")
             continue
+        anchors = a.get("anchors")
+        if anchors is not None and not (
+            isinstance(anchors, list)
+            and len(anchors) == len(frames)
+            and all(isinstance(v, list) and len(v) == 6 and all(n is None or _is_int(n) for n in v) for v in anchors)
+        ):
+            errs.append(f"{where}.anchors must have one [head dx, dy, crown dx, dy, body dx, dy] per frame")
         for i, fr in enumerate(frames):
             if not (isinstance(fr, list) and len(fr) == 2 and isinstance(fr[0], str) and _is_int(fr[1]) and fr[1] > 0):
                 errs.append(f"{where}.frames[{i}] must be [file, ms] with ms a positive integer")
@@ -95,6 +108,8 @@ def dumps(m: dict) -> str:
     s = re.sub(r"\[\s+(\"[^\"]*\"),\s+(\d+)\s+\]", r"[\1, \2]", s)  # frames
     s = re.sub(r"\[\s+(-?\d+),\s+(-?\d+)\s+\]", r"[\1, \2]", s)  # size
     s = re.sub(r"\[\s+(-?\d+),\s+(-?\d+),\s+(-?\d+),\s+(-?\d+)\s+\]", r"[\1, \2, \3, \4]", s)  # boxes
+    six = r"\[\s+" + r",\s+".join([r"(-?\d+|null)"] * 6) + r"\s+\]"
+    s = re.sub(six, lambda mt: "[" + ", ".join(mt.groups()) + "]", s)  # anchors: one frame per line
     return s + "\n"
 
 
