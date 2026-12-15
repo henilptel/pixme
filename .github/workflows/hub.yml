@@ -42,4 +42,5 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: studio
+          wranglerVersion: "4" # the action's default 3.x can't deploy an assets-only Worker
           command: deploy
