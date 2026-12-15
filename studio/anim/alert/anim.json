@@ -1,0 +1,55 @@
+{
+  "action" : "alert",
+  "frames" : [
+    {
+      "file" : "frame-00.png",
+      "ms" : 70
+    },
+    {
+      "file" : "frame-01.png",
+      "ms" : 80
+    },
+    {
+      "file" : "frame-02.png",
+      "ms" : 140
+    },
+    {
+      "file" : "frame-03.png",
+      "ms" : 300
+    },
+    {
+      "file" : "frame-04.png",
+      "ms" : 120
+    },
+    {
+      "file" : "frame-05.png",
+      "ms" : 100
+    },
+    {
+      "file" : "frame-06.png",
+      "ms" : 90
+    },
+    {
+      "file" : "frame-07.png",
+      "ms" : 80
+    },
+    {
+      "file" : "frame-08.png",
+      "ms" : 80
+    },
+    {
+      "file" : "frame-09.png",
+      "ms" : 260
+    },
+    {
+      "file" : "frame-10.png",
+      "ms" : 80
+    },
+    {
+      "file" : "frame-11.png",
+      "ms" : 220
+    }
+  ],
+  "loop" : false,
+  "notes" : "Eyes snap wide with small pupils and white above them and a 1 px startle, a sweat drop forms at the right temple and slides down beside the face on an arc, then the face settles."
+}

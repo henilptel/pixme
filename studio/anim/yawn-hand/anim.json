@@ -1,0 +1,63 @@
+{
+  "action": "yawn-hand",
+  "loop": false,
+  "frames": [
+    {
+      "file": "frame-00.png",
+      "ms": 300
+    },
+    {
+      "file": "frame-01.png",
+      "ms": 160
+    },
+    {
+      "file": "frame-02.png",
+      "ms": 100
+    },
+    {
+      "file": "frame-03.png",
+      "ms": 90
+    },
+    {
+      "file": "frame-04.png",
+      "ms": 90
+    },
+    {
+      "file": "frame-05.png",
+      "ms": 600
+    },
+    {
+      "file": "frame-06.png",
+      "ms": 220
+    },
+    {
+      "file": "frame-07.png",
+      "ms": 160
+    },
+    {
+      "file": "frame-08.png",
+      "ms": 110
+    },
+    {
+      "file": "frame-09.png",
+      "ms": 300
+    },
+    {
+      "file": "frame-10.png",
+      "ms": 260
+    },
+    {
+      "file": "frame-11.png",
+      "ms": 180
+    },
+    {
+      "file": "frame-12.png",
+      "ms": 300
+    },
+    {
+      "file": "frame-13.png",
+      "ms": 300
+    }
+  ],
+  "notes": "Yawn with a hand: lids drop on the inhale, the hand comes up and covers the mouth for the yawn, lifts with the breath, drops, then a sleepy blink."
+}

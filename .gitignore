@@ -7,3 +7,9 @@ build/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+
+# studio: the secret part of the hub's file links, and everything build-hub.py makes again
+studio/.hub-token
+studio/export/
+studio/deploy/
+studio/.wrangler/

@@ -1,0 +1,16 @@
+{
+  "action": "glance-right",
+  "loop": false,
+  "frames": [
+    {"file": "frame-00.png", "ms": 50},
+    {"file": "frame-01.png", "ms": 70},
+    {"file": "frame-02.png", "ms": 90},
+    {"file": "frame-03.png", "ms": 70},
+    {"file": "frame-04.png", "ms": 420},
+    {"file": "frame-05.png", "ms": 60},
+    {"file": "frame-06.png", "ms": 80},
+    {"file": "frame-07.png", "ms": 90},
+    {"file": "frame-08.png", "ms": 180}
+  ],
+  "notes": "Eyes dart 2 px toward the Claude and Screenshot buttons (right), the head turns 1 px a frame later and the crown of the hair drags, overshoots 1 px and settles; short hold, then back to idle."
+}

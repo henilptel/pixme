@@ -1,0 +1,11 @@
+// The pixme hub: static files only, served at pixme.henilbuilds.tech (open, no login; search engines told not to index).
+// Build with `python build-hub.py`, then deploy with `npx wrangler deploy` from this folder.
+{
+  "name": "pixme",
+  "compatibility_date": "2026-12-15",
+  "assets": { "directory": "./deploy", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "pixme.henilbuilds.tech", "custom_domain": true }],
+  // No public *.workers.dev or preview addresses: the only way in is the custom domain, which has the login.
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -1,0 +1,63 @@
+{
+  "action": "bye",
+  "loop": false,
+  "frames": [
+    {
+      "file": "frame-00.png",
+      "ms": 120
+    },
+    {
+      "file": "frame-01.png",
+      "ms": 110
+    },
+    {
+      "file": "frame-02.png",
+      "ms": 110
+    },
+    {
+      "file": "frame-03.png",
+      "ms": 220
+    },
+    {
+      "file": "frame-04.png",
+      "ms": 220
+    },
+    {
+      "file": "frame-05.png",
+      "ms": 100
+    },
+    {
+      "file": "frame-06.png",
+      "ms": 220
+    },
+    {
+      "file": "frame-07.png",
+      "ms": 100
+    },
+    {
+      "file": "frame-08.png",
+      "ms": 240
+    },
+    {
+      "file": "frame-09.png",
+      "ms": 280
+    },
+    {
+      "file": "frame-10.png",
+      "ms": 130
+    },
+    {
+      "file": "frame-11.png",
+      "ms": 130
+    },
+    {
+      "file": "frame-12.png",
+      "ms": 500
+    },
+    {
+      "file": "frame-13.png",
+      "ms": 120
+    }
+  ],
+  "notes": "Bye: a slower, lower wave at chin height with a closed smile, then the hand sinks away."
+}

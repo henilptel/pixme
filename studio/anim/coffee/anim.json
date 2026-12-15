@@ -1,0 +1,28 @@
+{
+  "action": "coffee",
+  "loop": false,
+  "frames": [
+    {"file": "frame-00.png", "ms": 150},
+    {"file": "frame-01.png", "ms": 90},
+    {"file": "frame-02.png", "ms": 100},
+    {"file": "frame-03.png", "ms": 170},
+    {"file": "frame-04.png", "ms": 170},
+    {"file": "frame-05.png", "ms": 170},
+    {"file": "frame-06.png", "ms": 70},
+    {"file": "frame-07.png", "ms": 70},
+    {"file": "frame-08.png", "ms": 90},
+    {"file": "frame-09.png", "ms": 520},
+    {"file": "frame-10.png", "ms": 260},
+    {"file": "frame-11.png", "ms": 100},
+    {"file": "frame-12.png", "ms": 90},
+    {"file": "frame-13.png", "ms": 160},
+    {"file": "frame-14.png", "ms": 170},
+    {"file": "frame-15.png", "ms": 170},
+    {"file": "frame-16.png", "ms": 140},
+    {"file": "frame-17.png", "ms": 130},
+    {"file": "frame-18.png", "ms": 120},
+    {"file": "frame-19.png", "ms": 200},
+    {"file": "frame-00.png", "ms": 150}
+  ],
+  "notes": "Coffee: a steaming red mug rises at the side, eyes drop to it, it arcs up to the mouth, eyes close and the head tips back 1 px to sip, then a content ahh as it lowers and the steam curls away."
+}
