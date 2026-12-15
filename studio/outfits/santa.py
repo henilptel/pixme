@@ -37,6 +37,18 @@ def build(s):
             if c[3] and not in_head:
                 coat[x, y] = COAT.get("#{:02X}{:02X}{:02X}".format(*c[:3]), c)
     fluff(coat, FUR)
+    # the base's right shoulder juts out 1-2 px further than the left: trim it to the left side's mirror, with the
+    # outline moved in, so the coat's shoulders match
+    edge = coat[4, 58]
+    for y in range(s.height):
+        xs = [x for x in range(s.width) if coat[x, y][3]]
+        if not xs or y < 52:  # below the fur collar
+            continue
+        right = 61 - min(xs)
+        if max(xs) > right:
+            for x in range(right + 1, s.width):
+                coat[x, y] = (0, 0, 0, 0)
+            coat[right, y] = edge
     return Outfit(
         "santa",
         notes="The Santa hat, and a red coat with a fur collar and a fur strip down the front.",
