@@ -7,7 +7,7 @@ The arm and hand are sending's own pixels (copied, so they keep sending's tags);
 "face_wear", folded in the hand a "prop"."""
 
 from _react_px import LASH, LIP, SKIN, WHITE, N, pose, put, stamp
-from _rig import lagged
+from _rig import lagged, seal
 
 from pixme.sdk import Action
 
@@ -160,5 +160,5 @@ def build(s):
         (base, 260),
     ]
     for f, ms in bring + lift + remove:
-        a.hold(f, ms)
+        a.hold(seal(f.copy()), ms)  # holes the copied arm left in its sleeve are sleeve
     return a

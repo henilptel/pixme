@@ -10,7 +10,8 @@ Notes (about the drawing, for a person to look at):
   repeated rest pixel (a neck filled up, a stretched row) nor do they show neighbouring rest pixels. A tilt or a
   turned nose makes a seam on purpose; a region shifted by mistake makes one too.
 - attached limbs: every hand touches a sleeve or the canvas edge; every sleeve the body or the canvas edge. A hand
-  from nowhere shows up here.
+  from nowhere shows up here. And no body pixels walled in by an arm alone: those are holes in a sleeve, which any
+  other garment would show.
 """
 
 from __future__ import annotations
@@ -90,6 +91,24 @@ def _attached(f: Frame) -> list[str]:
                             stack.append(r)
             if not ok:
                 out.append(f"a {part} of {len(comp)} px floats, attached to nothing, at {_at(comp)}")
+    seen = set()
+    for q0 in sorted(q for q, p in tags.items() if p in BODY):  # body pixels walled in by an arm: holes in a sleeve
+        if q0 in seen:
+            continue
+        comp, stack, walls = [], [q0], set()
+        seen.add(q0)
+        while stack:
+            q = stack.pop()
+            comp.append(q)
+            for r in ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)):
+                p = tags.get(r)
+                if p in BODY and r not in seen:
+                    seen.add(r)
+                    stack.append(r)
+                elif p not in BODY:
+                    walls.add(p)
+        if walls and walls <= {"sleeve", "hand"}:
+            out.append(f"{len(comp)} px of the body walled in by an arm: holes in a sleeve (tag them sleeve), at {_at(comp)}")
     return out
 
 

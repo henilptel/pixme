@@ -71,3 +71,40 @@ def lagged(poses, loop, start=(0, 0)):
         out.append((max(hx - 1, min(hx + 1, prev[0])), max(hy - 1, min(hy + 1, prev[1]))))
         prev = (hx, hy)
     return out
+
+
+def seal(f):
+    """Tag the body pixels an arm encloses as that arm. Some arms were drawn by changing only the pixels that differ
+    from the base, so where the sleeve's colour equals the hoodie's at that spot the pixel stayed the hoodie's copy:
+    a hole in the sleeve that any other garment would show. Each such island (a few body pixels walled in by sleeve
+    and hand pixels) becomes sleeve, with the shade of the sleeve pixel of the nearest colour. Pixels unchanged."""
+    body = ("garment", "garment_back", "neck")
+    tags = {(x, y): f.tag(x, y)[0] for y in range(N) for x in range(N) if f[x, y][3]}
+    shades = {}
+    for q, p in tags.items():
+        if p == "sleeve":
+            shades.setdefault(f[q], f.tag(*q)[2])
+    if not shades:
+        return f
+    seen = set()
+    for q0 in sorted(tags):
+        if tags[q0] not in body or q0 in seen:
+            continue
+        comp, stack, walls = [], [q0], set()
+        seen.add(q0)
+        while stack:
+            q = stack.pop()
+            comp.append(q)
+            for r in ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)):
+                p = tags.get(r)
+                if p in body and r not in seen:
+                    seen.add(r)
+                    stack.append(r)
+                elif p not in body:
+                    walls.add(p)
+        if walls and walls <= {"sleeve", "hand"}:  # walled in by the arm alone: not the body beside it
+            for q in comp:
+                c = f[q]
+                near = min(shades, key=lambda k: (sum(abs(k[i] - c[i]) for i in range(3)), k))
+                f.put(q[0], q[1], c, "sleeve", extra=shades[near])
+    return f

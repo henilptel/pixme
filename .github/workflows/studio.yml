@@ -1,0 +1,29 @@
+name: studio
+
+# The studio sprite behind the hub passes pixme check (every action, its parts, every outfit). Runs only when the
+# studio or the engine changes; the hub workflow runs the same check again before every deploy from main.
+on:
+  push:
+    paths: ["studio/**", "packages/pixme/src/**", ".github/workflows/studio.yml"]
+  pull_request:
+    paths: ["studio/**", "packages/pixme/src/**", ".github/workflows/studio.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: packages/pixme/pyproject.toml
+      - run: pip install ./packages/pixme
+      - run: pixme check --dir studio

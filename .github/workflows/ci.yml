@@ -1,35 +1,43 @@
 name: ci
 
+# Saves CI minutes: lint runs once, tests run in parallel (pytest -n auto), pip downloads are cached, a newer push to
+# the same branch or PR cancels the run in progress, and a change to Markdown only (docs, skills' text) runs nothing.
 on:
   push:
+    paths-ignore: ["**.md"]
   pull_request:
+    paths-ignore: ["**.md"]
 
 permissions:
   contents: read
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.11", "3.13"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-      - run: pip install -e "packages/pixme[dev]"
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: pytest packages/pixme -q
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
-  studio:
-    # The studio sprite behind the hub passes pixme check: every action, its anchors and every outfit.
+jobs:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install ./packages/pixme
-      - run: pixme check --dir studio
+      - run: pip install ruff==0.17.6
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"] # the oldest and newest supported
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: packages/pixme/pyproject.toml
+      - run: pip install -e "packages/pixme[dev]"
+      - run: pytest packages/pixme -q -n auto

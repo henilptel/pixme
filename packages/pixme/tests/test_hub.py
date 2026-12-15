@@ -72,9 +72,21 @@ def test_hub_full(tmp_path):
     assert "henil" not in (out / "files" / "README.txt").read_text().lower()
 
 
-def test_hub_secret_path_is_kept_and_dates_stay(tmp_path):
+def small(tmp_path, keep) -> Path:
+    """A copy of the full example with only the actions in ``keep``: a hub build of a few actions is enough here."""
     sprite = tmp_path / "sprite"
     shutil.copytree(FULL, sprite)
+    for p in (sprite / "actions").glob("*.py"):
+        if p.stem not in keep and not p.name.startswith("_"):
+            p.unlink()
+    m = json.loads((sprite / "sprite.json").read_text())
+    m["actions"] = {n: a for n, a in m["actions"].items() if n in keep}
+    (sprite / "sprite.json").write_text(json.dumps(m))
+    return sprite
+
+
+def test_hub_secret_path_is_kept_and_dates_stay(tmp_path):
+    sprite = small(tmp_path, {"idle", "wake", "sleep"})
     out = sprite / "hub"
     assert main(["hub", "--dir", str(sprite), "--secret"]) == 0
     (token,) = [p.name for p in (out / "files").iterdir()]
@@ -99,8 +111,7 @@ def test_hub_secret_path_is_kept_and_dates_stay(tmp_path):
 
 
 def test_hub_is_careful_with_notes_folders_and_names(tmp_path):
-    sprite = tmp_path / "sprite"
-    shutil.copytree(FULL, sprite)
+    sprite = small(tmp_path, {"alert", "idle"})
     m = json.loads((sprite / "sprite.json").read_text())
     m["actions"]["alert"]["notes"] = "hi </script><script>alert(1)</script>"
     (sprite / "sprite.json").write_text(json.dumps(m))
@@ -119,14 +130,7 @@ def test_hub_is_careful_with_notes_folders_and_names(tmp_path):
 
 
 def test_hub_secret_from_the_environment(tmp_path, monkeypatch):
-    sprite = tmp_path / "sprite"
-    shutil.copytree(FULL, sprite)
-    for p in list((sprite / "actions").glob("*.py"))[4:]:  # a few actions are enough here
-        p.unlink()
-    m = json.loads((sprite / "sprite.json").read_text())
-    keep = {p.stem for p in (sprite / "actions").glob("*.py")}
-    m["actions"] = {n: a for n, a in m["actions"].items() if n in keep}
-    (sprite / "sprite.json").write_text(json.dumps(m))
+    sprite = small(tmp_path, {"idle", "nod"})
     monkeypatch.setenv("PIXME_HUB_SECRET", "a-fixed_Secret9")
     assert main(["hub", "--dir", str(sprite), "--secret"]) == 0
     assert (sprite / "hub" / "files" / "a-fixed_Secret9" / "index.json").is_file()

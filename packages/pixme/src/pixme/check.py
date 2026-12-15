@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -247,10 +248,19 @@ def check(root: Path, names: list[str] | None = None) -> list[Result]:
     m = mf.load(root / "sprite.json")
     available = action_names(root)
     results = check_hints(Frame.open(root / m["base"]), m.get("hints", {}))
-    for n in names or available:
+    todo = names or available
+    for n in todo:
         if n not in available:
             results.append(Result(n, "source", "fail", f"no actions/{n}.py"))
-        else:
+    todo = [n for n in todo if n in available]
+    if len(todo) > 1 and (os.cpu_count() or 1) > 1:  # actions are independent: check them side by side
+        from concurrent.futures import ProcessPoolExecutor
+
+        with ProcessPoolExecutor() as pool:
+            for got in pool.map(check_action, [root] * len(todo), [m] * len(todo), todo):
+                results += got
+    else:
+        for n in todo:
             results += check_action(root, m, n)
     if not names:  # every outfit too, when every action is checked
         from .outfit import check_outfit, outfit_names
