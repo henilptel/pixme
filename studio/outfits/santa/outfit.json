@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "name": "santa",
   "notes": "The Santa hat, and a red coat with a fur collar and a fur strip down the front.",
   "actions": {
@@ -104,15 +104,15 @@
         ["outfits/santa/frames/celebrate/01.png", 120],
         ["outfits/santa/frames/celebrate/02.png", 60],
         ["outfits/santa/frames/celebrate/03.png", 100],
-        ["outfits/santa/frames/celebrate/04.png", 110],
-        ["outfits/santa/frames/celebrate/05.png", 70],
+        ["outfits/santa/frames/celebrate/03.png", 110],
+        ["outfits/santa/frames/celebrate/04.png", 70],
+        ["outfits/santa/frames/celebrate/05.png", 90],
         ["outfits/santa/frames/celebrate/06.png", 90],
-        ["outfits/santa/frames/celebrate/07.png", 90],
+        ["outfits/santa/frames/celebrate/07.png", 110],
         ["outfits/santa/frames/celebrate/08.png", 110],
-        ["outfits/santa/frames/celebrate/09.png", 110],
-        ["outfits/santa/frames/celebrate/10.png", 120],
-        ["outfits/santa/frames/celebrate/11.png", 140],
-        ["outfits/santa/frames/celebrate/12.png", 260],
+        ["outfits/santa/frames/celebrate/09.png", 120],
+        ["outfits/santa/frames/celebrate/10.png", 140],
+        ["outfits/santa/frames/celebrate/11.png", 260],
         ["outfits/santa/frames/celebrate/00.png", 200]
       ],
       "notes": "Eyes close into happy arcs with a wide open smile and stronger blush, a 1 px dip and hop with squash and stretch and the hair a frame late, gold and white confetti bursts and flutters down; back to idle."

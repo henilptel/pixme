@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pixme: animations to make next</title>
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Jersey+10&display=swap">
+<style>
+:root { color-scheme:light dark;
+  --ground:#dedad3; --ground-2:#d2cdc4; --ink:#2a2724; --ink-2:#645f58; --line:#c2bcb2; --tile:#cfc9bf; }
+@media (prefers-color-scheme: dark) {
+  :root { --ground:#1f1f1d; --ground-2:#2a2a27; --ink:#ecebe6; --ink-2:#a3a29b; --line:#3a3a36; --tile:#2f2f2c; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:1080px; margin:0 auto; padding:40px 24px 80px; }
+h1 { font:44px/1 "Jersey 10", monospace; margin:0 0 8px; font-weight:400; }
+h2 { font-size:20px; margin:56px 0 4px; }
+.lead, .sub { color:var(--ink-2); margin:0; max-width:68ch; }
+.sub { margin-bottom:20px; }
+a { color:inherit; }
+img.px { image-rendering:pixelated; }
+
+.have { display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
+.have figure { margin:0; width:86px; text-align:center; }
+.have img { width:61px; height:61px; background:var(--tile); border-radius:6px; }
+.have figcaption { font:15px/1 "Jersey 10", monospace; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.idea { display:grid; grid-template-columns:132px 1fr; gap:20px; padding:22px 0; border-top:1px solid var(--line); }
+.refs { display:flex; flex-direction:column; gap:6px; }
+.refs img { width:132px; height:132px; object-fit:contain; background:var(--ground-2); border-radius:10px; }
+.refs .more { display:flex; gap:6px; }
+.refs .more img { width:63px; height:63px; }
+.head { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.name { font:30px/1 "Jersey 10", monospace; }
+.meta { color:var(--ink-2); font-size:14px; }
+.why { margin:6px 0 10px; }
+ol { margin:0; padding-left:20px; color:var(--ink); }
+ol li { margin:2px 0; }
+dl { display:grid; grid-template-columns:auto 1fr; gap:2px 14px; margin:12px 0 0; font-size:14px; }
+dt { color:var(--ink-2); }
+dd { margin:0; }
+label.pick { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:14px; color:var(--ink-2); cursor:pointer; user-select:none; }
+label.pick input { width:18px; height:18px; accent-color:var(--ink); }
+
+.pixel { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }
+.pixel figure { margin:0; }
+.pixel img { width:100%; aspect-ratio:1; object-fit:contain; background:var(--ground-2); border-radius:10px; }
+.pixel figcaption { font-size:14px; color:var(--ink-2); margin-top:6px; }
+
+.bar { position:sticky; bottom:0; background:var(--ground); border-top:1px solid var(--line); padding:12px 24px; display:flex; gap:16px; align-items:center; justify-content:center; font-size:15px; }
+.bar button { font:inherit; font-weight:600; padding:6px 14px; border-radius:8px; border:1.5px solid var(--ink); background:none; color:var(--ink); cursor:pointer; }
+.bar button:hover { background:var(--ink); color:var(--ground); }
+footer { margin-top:56px; font-size:13px; color:var(--ink-2); }
+@media (max-width:600px) { .idea { grid-template-columns:1fr; } .refs { flex-direction:row; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Animations to make next</h1>
+  <p class="lead">29 ideas in three rounds. Each one names the poses, roughly how long it runs and which existing script it can reuse. The pictures are movement references from Google's animated Noto emoji. They show timing and the key poses only; nothing gets copied. Tick the ones you want, then press "Copy picks" at the bottom.</p>
+
+  <h2>Already made (33)</h2>
+  <p class="sub">Shown so the ideas below don't repeat any of these.</p>
+  <div class="have" id="have"></div>
+
+  <div id="tiers"></div>
+
+  <h2>Pixel-art references for the small effects</h2>
+  <p class="sub">How other pixel artists draw sweat, anger marks, hearts, light bulbs and question marks in very few pixels. Use them for the effect drawn next to the face.</p>
+  <div class="pixel">
+    <figure><img class="px" loading="lazy" src="https://img.itch.zone/aW1hZ2UvMTUxNjkyOC84ODYyOTYzLmdpZg==/original/1qv1t%2F.gif" alt="Animated pixel emoticons: heart, anger mark, sweat, light bulb, question mark">
+      <figcaption><a href="https://dreamypixelart.itch.io/animated-emoticon-pack">Animated Emoticon Pack</a> by FloatFloat, itch.io, 32 px, animated</figcaption></figure>
+    <figure><img class="px" loading="lazy" src="https://img.itch.zone/aW1hZ2UvMTUxNjkyOC8yNjU3NDUzMi5wbmc=/original/1KxkBo.png" alt="Sheet of the same emoticon pack">
+      <figcaption>The same pack, every emoticon on one sheet</figcaption></figure>
+    <figure><img class="px" loading="lazy" src="https://img.itch.zone/aW1hZ2UvMzcwNzM4NC8yMjA2MjMwMi5naWY=/original/uLxO7L.gif" alt="Small pixel characters doing 8-frame emotions">
+      <figcaption><a href="https://chr0makid.itch.io/pixel-emotions-pack">Pixel Animated Emotions Pack</a> by chr0makid: 8-frame laugh, shock and wave</figcaption></figure>
+    <figure><img class="px" loading="lazy" src="https://opengameart.org/sites/default/files/ImanorBalloonx2.png" alt="Pixel speech balloons with emote symbols">
+      <figcaption><a href="https://opengameart.org/content/animated-emote-bubbles">Animated emote bubbles</a> (CC0), OpenGameArt</figcaption></figure>
+  </div>
+
+  <footer>Motion references: <a href="https://googlefonts.github.io/noto-emoji-animation/">Noto Animated Emoji</a> by Google, CC BY 4.0, loaded from fonts.gstatic.com. Pixel references link to their own pages; check each licence before you copy any pixels from them.</footer>
+</main>
+<div class="bar"><span id="count">0 picked</span><button id="copy">Copy picks</button></div>
+
+<script>
+const HAVE = ['idle','hello','bye','nod','happy','celebrate','approved','surprised','sad','shrug','facepalm','poke','alert','camera','coffee','fidget',
+  'glance-left','glance-right','look','music','thinking','searching','sending','sleep','wake','tired','yawn','yawn-hand',
+  'working','working-typing','working-coding','working-building','working-reviewing'];
+document.getElementById('have').innerHTML = HAVE.map(n =>
+  `<figure><img class="px" loading="lazy" src="export/${n}/${n}-1x.gif" alt="${n}"><figcaption>${n}</figcaption></figure>`).join('');
+
+const noto = c => `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.webp`;
+// refs: Noto codepoints; the first is the big one.
+const TIERS = [
+ { title: 'Round 1: make these first', sub: 'They fill real gaps. Approved has no "it failed" to pair with it, nothing says "I need you", and the most-used chat reactions (laugh, thumbs up, no) are missing.', ideas: [
+  { n:'failed', refs:['274c','1f62c'], why:'Pairs with approved: the agent hit an error or a test failed.',
+    beats:['A short wince: eyes squeeze, lips pull into a tight grimace','A red ✗ pops at the top right where approved puts its check','The head sinks 1 px and the shoulders drop','A small exhale, then he settles back to idle'],
+    len:'about 1.4 s, one-shot', acc:'red (the coffee mug red)', reuse:'approved in anim-react.swift (the check pop, mirrored as an ✗); the shoulder drop from shrug' },
+  { n:'needs-you', refs:['1f64c','1f440'], why:'The agent is waiting on your answer or permission. The most useful state for the Touch Bar.',
+    beats:['Eyes turn to the camera, brows lift','One hand comes up beside the cheek, palm out (the hello arm, held still)','Two small 1 px bounces of the hand: "hey, over here"','He holds the pose and loops on a slow blink'],
+    len:'about 2 s, loop', acc:'none', reuse:'the hello arm in redraws/wave2.py, held at its top pose' },
+  { n:'laugh', refs:['1f602','1f923'], why:'The most-used reaction there is.',
+    beats:['Eyes close into happy arcs and the mouth opens wide','The shoulders bounce 1 px up and down, 3 to 4 quick times','A tear of joy shows at one eye corner on the 2nd bounce','The laugh slows down and ends on a smile'],
+    len:'about 1.8 s, one-shot', acc:'light blue for the tear (the searching lens blue)', reuse:'the open mouth and arcs from celebrate; the bounce from music' },
+  { n:'thumbs-up', refs:['1f44d'], why:'A quiet "ok", "sounds good", "done" for chat and PR comments.',
+    beats:['The fist rises beside the chin from below the frame','The thumb pops up with a 1 px overshoot','A wink or a closed smile while it holds','The hand sinks away'],
+    len:'about 1.3 s, one-shot', acc:'none', reuse:'the hand and sleeve from anim-hands.swift' },
+  { n:'shake-no', refs:['1f642_200d_2194_fe0f'], why:'The opposite of nod. The engine already has a written brief for it (shake-no.md).',
+    beats:['The head turns 1 px left, then right, then left again, getting smaller','The hair lands one frame late on each turn','The mouth is a flat line, the eyes stay level','Settle'],
+    len:'about 1 s, one-shot', acc:'none', reuse:'nod in anim-head.swift, turned sideways; the glance-left and glance-right head turn' },
+  { n:'eye-roll', refs:['1f644'], why:'Pure personality, and it reads well at 32 px.',
+    beats:['The lids drop to half','The irises sweep up and across in an arc (left, top, right)','A small sigh: the shoulders drop 1 px','Eyes come back to centre'],
+    len:'about 1.5 s, one-shot', acc:'none', reuse:'the iris moves from anim-gaze.swift; the lids from tired' },
+  { n:'idea', refs:['1f4a1','1f62e'], why:'For "found it" or "got a plan". Pairs with thinking.',
+    beats:['Starts in thinking\'s pose: eyes up, a hmm mouth','The eyes pop wide and the head lifts 1 px','A small yellow light bulb blinks on above the head, with 2 to 4 ray pixels','A grin, and the bulb fades'],
+    len:'about 1.6 s, one-shot', acc:'yellow', reuse:'thinking in anim-think.swift (where the bubble sits); the surprised pop' },
+  { n:'peek', refs:['1fae3'], why:'He rises from the bottom edge until only his eyes show over it. Fits the Touch Bar crop very well.',
+    beats:['Empty frame','Hair, then eyes rise in 1 px steps from the bottom','He holds at eye level, glances left and right','He ducks back down quickly'],
+    len:'about 2.2 s, one-shot', acc:'none', reuse:'the whole sprite moved down (the canvas clips it)' },
+ ]},
+ { title: 'Round 2: reactions', sub: 'Good as Slack and Discord emoji. Each one is a face change plus at most one small effect.', ideas: [
+  { n:'angry', refs:['1f624','1f621'], why:'Frustrated with a bug, said with a smile.',
+    beats:['Brows slant down into a V, lips press','Two steam puffs leave the nose (the 😤 move)','The face takes a slight red tint for 2 frames','He lets it out, back to calm'],
+    len:'about 1.5 s, one-shot', acc:'light grey for the steam', reuse:'the brows from anim-react.swift; the steam pixels from coffee' },
+  { n:'blush', refs:['1f633','1f60a'], why:'For a compliment or thanks.',
+    beats:['The cheeks fill with the stronger blush (E5B6B0)','The eyes look down and away','A small closed smile','The blush fades in 2 steps'],
+    len:'about 1.8 s, one-shot', acc:'blush E5B6B0 (already allowed in poke)', reuse:'poke\'s blush; the down look from sad' },
+  { n:'love', refs:['1f60d','1f970'], why:'Heart eyes for something you love.',
+    beats:['The eyes snap into small red hearts','The hearts pulse 1 px bigger and smaller twice','One or two small hearts float up beside the head','Back to normal eyes'],
+    len:'about 1.6 s, one-shot', acc:'red', reuse:'the eye swap from camera; the float path from sleep\'s z' },
+  { n:'mind-blown', refs:['1f92f','1f4a5'], why:'For "wait, what". Bigger than surprised.',
+    beats:['The eyes go wide and blank','The top of the hair lifts 2 px in a puff','A ring of 6 to 8 pixels bursts out of the crown and spreads','The hair falls back with a one-frame squash'],
+    len:'about 1.4 s, one-shot', acc:'yellow or white for the burst', reuse:'the crown layer from the head scripts (it already moves on its own)' },
+  { n:'cool', refs:['1f60e'], why:'"Deal with it": sunglasses drop in from the top.',
+    beats:['Black glasses slide down from the top of the frame in 3 steps','They land on the eyes with a 1 px bounce','A smirk and a 1 px chin lift','Hold, then they slide back up'],
+    len:'about 2 s, one-shot', acc:'none (black and the lash colour)', reuse:'the smirk from camera' },
+  { n:'confused', refs:['1f615','1f928','2753'], why:'Different from thinking: he really doesn\'t get it.',
+    beats:['The head tilts (left half drops 1 px)','One brow rises, the mouth goes wavy and lopsided','A ? pops above the head and wobbles','A blink, then the head straightens'],
+    len:'about 1.7 s, one-shot', acc:'none, or the yellow from idea', reuse:'the tilt and the arched brow from anim-react.swift (shrug)' },
+  { n:'clap', refs:['1f44f'], why:'For a teammate\'s win.',
+    beats:['Both hands come up to the chest','4 quick claps: hands meet, 2 white "clap" pixels flash','Eyes in happy arcs the whole time','The hands drop'],
+    len:'about 1.5 s, one-shot', acc:'none', reuse:'the two hands from working-typing (they already sit at chest height)' },
+  { n:'salute', refs:['1fae1'], why:'"On it", "aye", "ok boss".',
+    beats:['The hand snaps up to the brow, flat','The head lifts 1 px, mouth firm','Hold, with one blink','The hand snaps away'],
+    len:'about 1.3 s, one-shot', acc:'none', reuse:'the facepalm arm, stopped at the brow' },
+  { n:'nervous', refs:['1f605','1f62c'], why:'For "uh, it went to prod". Alert has the sweat drop; this one smiles while it panics.',
+    beats:['A wide, tight smile showing teeth','A sweat drop forms at the temple and slides down','The eyes shift left, then right','A small awkward chuckle bounce'],
+    len:'about 2 s, one-shot', acc:'light blue for the sweat', reuse:'alert\'s sweat drop; the eye darts from glance' },
+  { n:'cry', refs:['1f62d','1f622'], why:'For "sad, but in a funny way". Sad is quiet; this one is big.',
+    beats:['The mouth wobbles, the brows lift in the middle','The eyes shut and two streams of tears run down the cheeks','The shoulders shake 1 px','He sniffs and recovers'],
+    len:'about 2.4 s, loop or one-shot', acc:'light blue', reuse:'sad\'s brows and mouth' },
+  { n:'shush', refs:['1f92b'], why:'For "spoiler" or "secret".',
+    beats:['A finger comes up to the lips','The eyes glance to the side','A small 1 px lean forward','The finger goes away'],
+    len:'about 1.5 s, one-shot', acc:'none', reuse:'the yawn-hand hand, made into one finger' },
+ ]},
+ { title: 'Round 3: work and life', sub: 'More states for the Touch Bar, and small everyday moments that make the idle set feel alive.', ideas: [
+  { n:'deploying', refs:['1f680'], why:'Ship it. Shaped like sending, but going straight up.',
+    beats:['A small rocket sits on his palm at chest height','It shakes 1 px (the countdown)','It launches straight up past the face with a flame trail; his eyes follow it','He looks back at the camera with a grin'],
+    len:'about 2 s, loop', acc:'red or orange for the flame', reuse:'sending in anim-gaze.swift / the redo sending.py (the launch arc and the eyes that follow)' },
+  { n:'debugging', refs:['1f41b'], why:'A bug crawls on his shoulder; he finds it and flicks it away.',
+    beats:['A small green bug walks onto his shoulder','His eyes slowly track it','He leans in and squints','A flick: the bug spins off the frame, he nods'],
+    len:'about 3 s, loop', acc:'green (the approved green)', reuse:'the eye tracking from working-building; the leaning from working-reviewing' },
+  { n:'waiting', refs:['23f3'], why:'Network, CI or rate limits: something slow he can\'t speed up.',
+    beats:['A small hourglass beside the head, sand falling in 1 px steps','He taps his fingers or drums once','The hourglass flips','A sigh (the shoulders drop) and it loops'],
+    len:'about 3 s, loop', acc:'yellow for the sand', reuse:'the fidget timing; the building progress bar logic' },
+  { n:'reading', refs:['1f913','1f9d0'], why:'Reading docs: he pushes up his glasses.',
+    beats:['Thin glasses appear (or he puts them on)','The eyes scan left to right, line by line, dropping 1 px each line','He pushes the glasses up with one finger','He turns a page (a small hand flick)'],
+    len:'about 3 s, loop', acc:'none', reuse:'working-reviewing\'s reading eyes' },
+  { n:'stretch', refs:['1f64c'], why:'After a long task: arms up, a long stretch.',
+    beats:['Both arms rise out of frame at the sides (only the forearms show)','Eyes shut, mouth a small o, the head tilts back 1 px','He holds and shakes once','The arms come down and he breathes out'],
+    len:'about 2.5 s, one-shot', acc:'none', reuse:'wake\'s stretch, made bigger with arms' },
+  { n:'sneeze', refs:['1f927'], why:'Good practice in anticipation: a long wind-up, then a fast hit.',
+    beats:['The nose twitches, eyes half close, the head tilts back 1 px... 2 px','A held breath (the longest frame)','The sneeze: the head snaps forward 2 px, the eyes squeeze, a small burst of pixels','A sniff and a blink'],
+    len:'about 1.8 s, one-shot', acc:'light blue or none', reuse:'the yawn inhale timing' },
+  { n:'dizzy', refs:['1f635_200d_1f4ab'], why:'For "too many meetings" or after a huge diff.',
+    beats:['The eyes become spirals or ✕ shapes','The head sways in a small circle (1 px steps: left, up, right, down)','Stars or dots circle above the hair','He shakes it off'],
+    len:'about 2 s, loop', acc:'yellow', reuse:'the sway from look; the orbit from searching' },
+  { n:'melt', refs:['1fae0'], why:'Burnt out. A big funny one for Friday evening.',
+    beats:['A tired smile','The face slides down 1 px at a time while the hair stays put a beat','The shoulders sag and the chin sinks below the frame line','He pops back up (a reset, so it can loop)'],
+    len:'about 2.5 s, one-shot', acc:'none', reuse:'tired\'s lids; the peek idea in reverse' },
+  { n:'party', refs:['1f973','1f389'], why:'Birthdays and launches: a party hat and a horn.',
+    beats:['A party hat drops onto his hair','He blows a party horn; it unrolls 3 steps','Confetti falls (reuse celebrate\'s bits)','The horn rolls back'],
+    len:'about 2 s, one-shot', acc:'one hat colour', reuse:'celebrate\'s confetti; the music headphones show how to sit a prop on the hair' },
+  { n:'snack', refs:['1f355','1f60b'], why:'A lunch break state, the sister of coffee.',
+    beats:['A slice of pizza rises at the side','A bite: the mouth opens, the slice loses a corner','He chews (the jaw moves 1 px, 3 times), eyes close happily','He licks his lips'],
+    len:'about 3 s, one-shot', acc:'orange or yellow', reuse:'coffee in anim-hands.swift (the mug path and drinking)' },
+ ]},
+];
+
+const picks = new Set(JSON.parse(localStorage.getItem('pixme-ideas') || '[]'));
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+document.getElementById('tiers').innerHTML = TIERS.map(t => `
+  <h2>${t.title}</h2><p class="sub">${t.sub}</p>
+  ${t.ideas.map(i => `
+  <article class="idea">
+    <div class="refs">
+      <img loading="lazy" src="${noto(i.refs[0])}" alt="Animated emoji reference for ${i.n}">
+      ${i.refs.length > 1 ? `<div class="more">${i.refs.slice(1).map(c => `<img loading="lazy" src="${noto(c)}" alt="">`).join('')}</div>` : ''}
+    </div>
+    <div>
+      <div class="head"><span class="name">${i.n}</span><span class="meta">${i.len}</span>
+        <label class="pick"><input type="checkbox" data-n="${i.n}" ${picks.has(i.n) ? 'checked' : ''}> Make this</label></div>
+      <p class="why">${esc(i.why)}</p>
+      <ol>${i.beats.map(b => `<li>${esc(b)}</li>`).join('')}</ol>
+      <dl><dt>Extra colour</dt><dd>${esc(i.acc)}</dd><dt>Reuses</dt><dd>${esc(i.reuse)}</dd></dl>
+    </div>
+  </article>`).join('')}`).join('');
+
+const count = document.getElementById('count');
+const show = () => count.textContent = `${picks.size} picked` + (picks.size ? `: ${[...picks].join(', ')}` : '');
+document.addEventListener('change', e => {
+  const n = e.target.dataset.n; if (!n) return;
+  e.target.checked ? picks.add(n) : picks.delete(n);
+  localStorage.setItem('pixme-ideas', JSON.stringify([...picks])); show();
+});
+document.getElementById('copy').onclick = async () => {
+  await navigator.clipboard.writeText(`Make these animations: ${[...picks].join(', ')}`);
+  count.textContent = 'Copied. Paste it into the chat.';
+  setTimeout(show, 1800);
+};
+show();
+</script>
+</body>
+</html>

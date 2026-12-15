@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pixme: Santa outfit review</title>
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Jersey+10&display=swap">
+<style>
+:root { color-scheme:light dark; --ground:#dedad3; --ground-2:#d2cdc4; --ink:#2a2724; --ink-2:#645f58; --line:#c2bcb2; --hi:#2f7d3a; --mid:#a86a12; --low:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { --ground:#1f1f1d; --ground-2:#2a2a27; --ink:#ecebe6; --ink-2:#a3a29b; --line:#3a3a36; --hi:#6fc07a; --mid:#e0a84a; --low:#f08a80; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+main { max-width:1180px; margin:0 auto; padding:40px 24px 100px; }
+h1 { font:44px/1 "Jersey 10", monospace; margin:0 0 8px; font-weight:400; }
+.lead { color:var(--ink-2); margin:0 0 14px; max-width:78ch; }
+.filters { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 8px; }
+.filters button { font:inherit; font-size:14px; padding:4px 12px; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer; }
+.filters button[aria-pressed="true"] { background:var(--ink); color:var(--ground); border-color:var(--ink); }
+img { image-rendering:pixelated; display:block; }
+.row { display:grid; grid-template-columns:200px 200px 1fr; gap:20px; padding:20px 0; border-top:1px solid var(--line); align-items:start; }
+.row img { width:200px; height:200px; border-radius:10px; }
+.cap { font-size:12px; color:var(--ink-2); margin-top:4px; }
+.name { font:30px/1 "Jersey 10", monospace; }
+.badge { display:inline-block; font-size:13px; font-weight:700; padding:2px 8px; border-radius:6px; margin-left:10px; vertical-align:middle; border:1.5px solid currentColor; }
+.High { color:var(--hi); } .Medium { color:var(--mid); } .Low { color:var(--low); } .Skip { color:var(--ink-2); }
+.note { margin:8px 0; }
+.nums { font-size:13px; color:var(--ink-2); }
+details summary { cursor:pointer; color:var(--ink-2); font-size:14px; margin-top:6px; }
+details img { width:100%; height:auto; margin-top:8px; border-radius:8px; }
+.verdict { display:flex; gap:16px; align-items:center; margin:10px 0 6px; font-size:15px; }
+.verdict label { display:flex; gap:6px; align-items:center; cursor:pointer; }
+.verdict input { accent-color:var(--ink); width:17px; height:17px; }
+textarea { width:100%; min-height:44px; font:inherit; font-size:15px; color:var(--ink); background:var(--ground-2); border:1px solid var(--line); border-radius:8px; padding:6px 10px; resize:vertical; }
+.bar { position:sticky; bottom:0; background:var(--ground); border-top:1px solid var(--line); padding:12px 24px; display:flex; gap:16px; align-items:center; justify-content:center; font-size:15px; }
+.bar button { font:inherit; font-weight:600; padding:6px 14px; border-radius:8px; border:1.5px solid var(--ink); background:none; color:var(--ink); cursor:pointer; }
+@media (max-width:760px) { .row { grid-template-columns:1fr 1fr; } .row > div:last-child { grid-column:1 / -1; } .row img { width:100%; height:auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Santa outfit: still to review</h1>
+  <p class="lead">Left: the animation as it is. Right: the same frames with the Santa outfit: the hat, and the hoodie swapped for a red coat with a fur collar where the hood was and a fur strip where the zip was. Nothing in the animations was redrawn: the outfit is put on each frame by a script, the same way every time. The badge is my confidence after checking every frame of every animation; my note says what to look at. Open "Every frame" to see each frame above its dressed copy.</p>
+  <p class="lead" id="summary"></p>
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+</main>
+<div class="bar"><span id="count"></span><button id="copy">Copy feedback</button></div>
+<script>
+// My check of every frame, default vs dressed (studio/export/outfits/santa/review/*-sheet.png).
+const REVIEW = {
+  alert: ['High', 'Clean in every frame; the sweat drop stays in front of the hat.'],
+  angry: ['Medium', 'The red anger mark sits on the hat crown: red on red, so it reads less than on the hair.'],
+  approved: ['High', 'The green check pops in front of the hat.'],
+  bye: ['High', 'The waving sleeve turns red with the coat.'],
+  camera: ['High', 'The wink tilt carries the hat; the flash stays in front.'],
+  celebrate: ['High', 'The hat bounces with the head; sparkles stay in front.'],
+  coffee: ['Medium', 'Works, but the red mug now sits on a red sleeve and coat, so it stands out less.'],
+  cool: ['Medium', 'Shades and hat together read well. A few light seam dashes on the raised sleeve stay pale.'],
+  cry: ['High', 'Tears and squeezed eyes untouched; hat and coat steady.'],
+  'eye-roll': ['High', 'Clean.'],
+  facepalm: ['High', 'The red sleeve comes up to the face; the palm stays in front of the hat band.'],
+  failed: ['Medium', 'The progress bar sits over the fur collar; the collar shows above and below it.'],
+  fidget: ['High', 'Clean.'],
+  gift: ['High', 'The green present covers the coat as it rises; collar and coat around it are right.'],
+  'glance-left': ['High', 'The head turn carries the hat.'],
+  'glance-right': ['High', 'The head turn carries the hat.'],
+  happy: ['High', 'Clean.'],
+  hello: ['High', 'The waving sleeve turns red with the coat.'],
+  idea: ['Medium', 'The bulb sits right where the pompom hangs, so they overlap.'],
+  idle: ['High', 'The breathing moves the coat and collar with the shoulders.'],
+  laugh: ['High', 'The hat bounces with every laugh.'],
+  lights: ['Medium', 'The red bulbs are harder to see on the red coat.'],
+  look: ['High', 'The leaning head carries the hat.'],
+  love: ['High', 'Clean; the floating hearts stay in front.'],
+  music: ['High', 'The original is fixed too (left): the top of the hair now moves with the headphones\' band instead of a frame later. Santa version unchanged otherwise.'],
+  nod: ['High', 'The hat follows the nod, the hair a frame late.'],
+  peek: ['Medium', 'The hat rides down with him; at the deepest peek only the hat and a sliver of hair show.'],
+  poke: ['High', 'Clean.'],
+  sad: ['High', 'Clean.'],
+  searching: ['High', 'The magnifier passes in front of the hat.'],
+  sending: ['High', 'The throwing sleeve turns red; the plane flies in front of the hat.'],
+  shrug: ['High', 'The shoulders lift the coat and collar; the hat follows the tilt.'],
+  shush: ['High', 'The arm is a red sleeve; the fist and finger stay in front of the collar.'],
+  sleep: ['High', 'The z floats in front of the hat.'],
+  snow: ['High', 'Flakes fall in front of and behind the hat as before.'],
+  surprised: ['High', 'The hat pops with the head.'],
+  thinking: ['Medium', 'The thought bubble overlaps the pompom.'],
+  'thumbs-up': ['High', 'The sleeve turns red; the thumb stays in front.'],
+  tired: ['High', 'Clean.'],
+  wake: ['High', 'The stretch lifts the hat and coat.'],
+  working: ['Medium', 'The laptop hides most of the coat: you see the collar and red shoulders above it, lit by the screen.'],
+  'working-building': ['Medium', 'The progress bar sits over the fur collar.'],
+  'working-coding': ['Medium', 'As working: collar and red shoulders above the laptop.'],
+  'working-reviewing': ['High', 'Clean; the list writes in beside him.'],
+  'working-typing': ['Medium', 'As working: collar and red shoulders above the laptop.'],
+  yawn: ['High', 'Clean.'],
+  'yawn-hand': ['High', 'The sleeve turns red; the hand stays in front of the collar.'],
+};
+const R = 'export/outfits/santa/review/';
+// Still to review: everything else is approved (15 Dec).
+const PENDING = ['music'];
+const state = JSON.parse(localStorage.getItem('pixme-outfit-santa-4') || '{}');
+const save = () => { localStorage.setItem('pixme-outfit-santa-4', JSON.stringify(state)); count(); };
+let checks = {}, filter = 'All';
+const pct = v => v == null ? 'none' : Math.round(v * 100) + '%';
+function render() {
+  const names = Object.keys(checks).sort();
+  const level = n => checks[n].left_out ? 'Left out' : checks[n].skip ? 'Skip' : (REVIEW[n] || ['Low', 'Not checked by me yet.'])[0];
+  const tally = {}; names.forEach(n => tally[level(n)] = (tally[level(n)] || 0) + 1);
+  document.getElementById('summary').textContent = `${names.length} animations: ` +
+    ['High', 'Medium', 'Low', 'Left out', 'Skip'].filter(k => tally[k]).map(k => `${tally[k]} ${k.toLowerCase()}`).join(', ') + '.';
+  document.getElementById('filters').innerHTML = ['All', 'High', 'Medium', 'Low', 'Left out', 'Skip'].filter(k => k === 'All' || tally[k])
+    .map(k => `<button aria-pressed="${k === filter}" data-f="${k}">${k}${k === 'All' ? '' : ' (' + tally[k] + ')'}</button>`).join('');
+  document.getElementById('list').innerHTML = names.filter(n => filter === 'All' || level(n) === filter).map(n => {
+    const c = checks[n], s = state[n] || {}, lv = level(n);
+    if (c.left_out) return `<section class="row"><div><img loading="lazy" src="anim/${n}/frame-00.png" alt="${n}"></div><div></div><div><span class="name">${n}</span><span class="badge Skip">Left out</span><p class="note">Not shown with this outfit: ${c.left_out}.</p></div></section>`;
+    if (c.skip) return `<section class="row"><div><img src="anim/${n}/frame-00.png" alt="${n}"></div><div></div><div><span class="name">${n}</span><span class="badge Skip">Skip</span><p class="note">Unchanged: ${c.skip}.</p></div></section>`;
+    const m = c.match;
+    return `<section class="row">
+      <div><img loading="lazy" src="${R}${n}-default.gif" alt="${n} as it is"><div class="cap">as it is</div></div>
+      <div><img loading="lazy" src="${R}${n}.gif" alt="${n} in the Santa outfit"><div class="cap">Santa outfit</div></div>
+      <div><span class="name">${n}</span><span class="badge ${lv}">${lv}</span>
+        <p class="note">${REVIEW[n] ? REVIEW[n][1] : ''}</p>
+        <div class="nums">Anchors matched (worst frame): head ${pct(m.head)}, hair crown ${pct(m.crown)}, body ${pct(m.body)}${c.borrowed && c.borrowed.length ? ' · borrowed from a nearby frame: ' + c.borrowed.join(', ') : ''}${c.in_front ? ' · pixels kept in front of the hat: ' + c.in_front : ''}${c.frames_out ? ' · frames with him out of view: ' + c.frames_out : ''}</div>
+        <div class="verdict">
+          <label><input type="radio" name="v-${n}" value="good" ${s.v === 'good' ? 'checked' : ''}> Good</label>
+          <label><input type="radio" name="v-${n}" value="change" ${s.v === 'change' ? 'checked' : ''}> Change</label>
+        </div>
+        <textarea data-n="${n}" placeholder="What to change">${s.t || ''}</textarea>
+        <details><summary>Every frame (as it is above, outfit below)</summary><img loading="lazy" src="${R}${n}-sheet.png" alt="every frame of ${n}"></details>
+      </div></section>`;
+  }).join('');
+  count();
+}
+document.addEventListener('click', e => { const f = e.target.dataset && e.target.dataset.f; if (f) { filter = f; render(); } });
+document.addEventListener('change', e => { const m = e.target.name && e.target.name.match(/^v-(.+)$/); if (m) { (state[m[1]] ||= {}).v = e.target.value; save(); } });
+document.addEventListener('input', e => { const n = e.target.dataset.n; if (n) { (state[n] ||= {}).t = e.target.value; save(); } });
+function count() {
+  const n = Object.keys(checks).filter(k => !checks[k].skip && !checks[k].left_out).length, done = Object.keys(state).filter(k => state[k].v).length;
+  document.getElementById('count').textContent = `${done} of ${n} marked`;
+}
+document.getElementById('copy').onclick = async () => {
+  const lines = Object.keys(state).sort().filter(n => state[n].v || state[n].t).map(n => `- ${n}: ${state[n].v || 'no verdict'}${state[n].t ? ' - ' + state[n].t.trim() : ''}`);
+  await navigator.clipboard.writeText('Feedback on the Santa outfit:\n' + (lines.join('\n') || '(nothing marked)'));
+  document.getElementById('count').textContent = 'Copied. Paste it into the chat.'; setTimeout(count, 1800);
+};
+fetch(R + 'checks.json?' + Date.now()).then(r => r.json()).then(c => { checks = Object.fromEntries(PENDING.map(k => [k, c[k]])); render(); });
+</script>
+</body>
+</html>

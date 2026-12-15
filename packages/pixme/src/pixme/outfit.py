@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 from . import manifest as mf
-from .dress import dress, offsets
+from .dress import dress, hat_place, offsets
 from .maps import BASE_PARTS, base_frame, read_tags, with_tags
 from .render import ActionError, _load, same_pixels
 from .sdk import Frame, Outfit
@@ -73,7 +73,7 @@ class Wardrobe:
     def action(self, entry: dict) -> list[tuple[Frame, int]]:
         """Every frame of one action, dressed, with its ms. The hat swings after the head moves."""
         frames = [(tagged(self.root, f), ms) for f, ms in entry["frames"]]
-        heads = [offsets(f, self.crown)["head"] for f, _ in frames]
+        heads = [hat_place(f, self.o, self.crown) or offsets(f, self.crown)["head"] for f, _ in frames]
         prev = heads[-1] if entry["loop"] else heads[0]
         out = []
         for (f, ms), head in zip(frames, heads, strict=True):

@@ -19,6 +19,8 @@ from collections import Counter
 from .parts import BODY, FRONT, HEAD
 from .sdk import CLEAR, Frame, Outfit
 
+BAND = 4  # rows of hair under the hat's lower edge that place it
+
 
 def offsets(f: Frame, crown: int) -> dict[str, tuple[int, int] | None]:
     """{"head", "crown", "body"}: how far each part group moved from the rest pose in this frame (the commonest
@@ -35,6 +37,23 @@ def offsets(f: Frame, crown: int) -> dict[str, tuple[int, int] | None]:
     out = {k: (min(c.items(), key=lambda t: (-t[1], t[0]))[0] if c else None) for k, c in moves.items()}
     out["head"] = out["head"] or out["crown"]
     return out
+
+
+def hat_place(f: Frame, o: Outfit, crown: int) -> tuple[int, int] | None:
+    """Where the hat goes: the commonest move of the hair it sits on (the BAND rows of hair just above the hat's
+    lower edge at rest, where it grips the head). It follows the head through a tilt, and not hair on top that lags
+    or stretches."""
+    if o.hat is None:
+        return None
+    rows = [y for y in range(o.hat.height) for x in range(o.hat.width) if o.hat[x, y][3]]
+    band = max(crown, max(rows) - BAND + 1)  # the rows of hair just under the hat's lower edge
+    moves = Counter()
+    for y in range(f.height):
+        for x in range(f.width):
+            part, r, _ = f.tag(x, y)
+            if part == "hair" and r is not None and r[1] >= band and o.hat[r][3]:
+                moves[(x - r[0], y - r[1])] += 1
+    return min(moves.items(), key=lambda t: (-t[1], t[0]))[0] if moves else None
 
 
 def _lit(new, frame_c, base_c):
@@ -77,7 +96,7 @@ def dress(f: Frame, base: Frame, under: Frame | None, o: Outfit, crown: int, swa
                 still_hair = under_it == "hair" and hr is not None and (q[0] - hr[0], q[1] - hr[1]) == body
                 if not f[q][3] or under_it == "behind" or still_hair:
                     out.put(q[0], q[1], g[x, y], "garment", src=(x, y))
-    head = moved["head"]
+    head = hat_place(f, o, crown) or moved["head"]
     if o.hat is not None and head is not None:
         hat = o.hat_for(sway).shift(*head)
         rest = o.hat
