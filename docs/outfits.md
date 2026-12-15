@@ -24,4 +24,8 @@ pixel (with any light on it), a sleeve pixel the sleeve colour for its shade, th
 hands, props and effects stay in front. No colours are guessed. `pixme check` proves every map true (a copy must have
 its rest pixel's colour and part) and fails when an outfit's frames are stale.
 
+Outfits need animations drawn by code (actions/<name>.py through the SDK), as the pixel-animate skill writes them:
+that is where each pixel's part is recorded. Animations imported as finished pictures render and check, but what
+they change is tagged "prop", so an outfit leaves it as it is.
+
 The design and the reasons for it: [docs/design/maps.md](design/maps.md).

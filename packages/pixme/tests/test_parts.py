@@ -106,3 +106,14 @@ def test_propose_under_gives_a_neck_and_matching_shoulders():
     mid2 = 2 * nx + nw - 1
     assert all(bool(u[x, y][3]) == bool(u[mid2 - x, y][3]) for y in range(45, 61) for x in range(mid2 - 60, 61))
     assert not any(u.tag(x, y)[0] == "garment" for y in range(61) for x in range(61))
+
+
+def test_torso_trims_a_slightly_wider_side_but_keeps_a_real_difference():
+    def bottom_row(right):
+        base = Frame(25, 21).fill((8, 0, 5, 8), "#F0E6DD", part="neck")  # the neck's middle is x 10
+        base.fill((2, 12, right - 1, 9), "#555555", part="garment")  # 8 px left of the middle, right - 10 right
+        xs = [x for x, y in Sprite(base, [], [], {"neck": [8, 4, 5, 4]}).torso() if y == 20]
+        return min(xs), max(xs)
+
+    assert bottom_row(19) == (2, 18)  # 1 px wider on the right: trimmed to match
+    assert bottom_row(22) == (2, 22)  # 4 px wider (an arm out): the body's real shape, kept

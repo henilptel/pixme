@@ -72,7 +72,7 @@ def dress(f: Frame, base: Frame, under: Frame | None, o: Outfit, crown: int, swa
         for x in range(W):
             part, r, extra = f.tag(x, y)
             if part in BODY and r is not None and g is not None:  # a hat-only outfit leaves the body as it is
-                gc = g[r] if g is not None else CLEAR
+                gc = g[r]
                 if gc[3]:
                     out.put(x, y, _lit(gc, f[x, y], base[r]), "garment", src=r)
                 elif under is not None and under[r][3]:

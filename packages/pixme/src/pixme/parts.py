@@ -43,7 +43,7 @@ HEAD = {"skin", "ear", "hair", "outline", "feature", "eye", "brow", "mouth", "ov
 BODY = {"neck", "garment", "garment_back"}
 FRONT = {"hand", "prop", "effect", "face_wear"}
 
-# colours for looking at parts (sheets/<action>.parts.png)
+# colours for looking at parts (sheets/<action>@parts.png)
 SHOW = {
     "none": (40, 40, 48, 255),
     "skin": (250, 200, 170, 255),

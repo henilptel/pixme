@@ -7,7 +7,6 @@ TIE, TIE_DK = "#A3263A", "#701827"
 CX = 30.5
 
 
-
 def build(s):
     head = {(x, y) for bx, by, bw, bh in s.hints["head"] for y in range(by, by + bh) for x in range(bx, bx + bw)}
     W, H = s.width, s.height
@@ -20,16 +19,15 @@ def build(s):
         lo, hi = rows.get(y, (x, x))
         rows[y] = (min(lo, x), max(hi, x))
 
-    def span(y):
-        return rows[y]
-    neck = {(x, y) for y in range(40, 45) for x in range(25, 37) if (x, y) not in head}
+    nx, ny, nw, nh = s.hints["neck"]
+    neck = {(x, y) for y in range(ny + 2, ny + 2 * nh - 1) for x in range(nx, nx + nw) if (x, y) not in head}
 
     def out(q):
         return q not in body and q not in neck and q not in head
 
     jacket = Frame(W, H)
     for x, y in body:
-        lo, hi = span(y)
+        hi = rows[y][1]
         if any(out((x + i, y + j)) for i, j in ((1, 0), (-1, 0), (0, -1)) if 0 <= y + j < H):
             jacket[x, y] = LINE
         elif out((x, y - 1)) and x < CX:
@@ -71,10 +69,18 @@ def build(s):
     # the lapels with a notch. Drawn for the left side, mirrored for the right.
     COLLAR = [
         (24, 42, LINE),
-        (23, 43, LINE), (24, 43, LAPEL),
-        (22, 44, LINE), (23, 44, LAPEL), (24, 44, LAPEL),
-        (21, 45, LINE), (22, 45, LAPEL), (23, 45, LAPEL), (24, 45, LINE),
-        (21, 46, LINE), (22, 46, LAPEL), (23, 46, LINE),
+        (23, 43, LINE),
+        (24, 43, LAPEL),
+        (22, 44, LINE),
+        (23, 44, LAPEL),
+        (24, 44, LAPEL),
+        (21, 45, LINE),
+        (22, 45, LAPEL),
+        (23, 45, LAPEL),
+        (24, 45, LINE),
+        (21, 46, LINE),
+        (22, 46, LAPEL),
+        (23, 46, LINE),
         (22, 47, LINE),  # the notch where the collar meets the lapel
     ]
     for x, y, c in COLLAR:

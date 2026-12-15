@@ -214,11 +214,11 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
             else r("built", "fail", "frames (or their parts maps) on disk are stale: run pixme render")
         )
         if disk_ok and (root / BASE_PARTS).is_file():
-            out += _check_parts(r, root, s, entry)
+            out += _check_parts(r, root, s, entry, name)
     return out
 
 
-def _check_parts(r, root: Path, s, entry) -> list[Result]:
+def _check_parts(r, root: Path, s, entry, name: str) -> list[Result]:
     """Every frame's parts map tells the truth (pixme.partcheck)."""
     from .outfit import tagged
     from .partcheck import check_frame
@@ -232,7 +232,7 @@ def _check_parts(r, root: Path, s, entry) -> list[Result]:
     if fails:
         tail = f" (and {len(fails) - 1} more frames)" if len(fails) > 1 else ""
         return [r("parts", "fail", fails[0] + tail)]
-    more = [r("parts", "note", f"... and {len(notes) - 5} more notes: pixme sheet <action> --parts")] if len(notes) > 5 else []
+    more = [r("parts", "note", f"... and {len(notes) - 5} more notes: pixme sheet {name} --parts")] if len(notes) > 5 else []
     return [r("parts", "pass", "every pixel's part and source check out")] + [r("parts", "note", n) for n in notes[:5]] + more
 
 

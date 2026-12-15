@@ -174,6 +174,8 @@ def test_parts_looking_tools(sprite, capsys):
 
 def test_check_fails_when_a_parts_map_is_stale_or_missing(sprite):
     mp = sprite / "frames" / "idle" / "00.map.png"
-    mp.unlink()
-    results = check(sprite, ["idle"])
-    assert any(r.check == "built" and r.status == "fail" for r in results)
+    t = tagged(sprite, "frames/idle/00.png")
+    mp.write_bytes(map_png(t.retag((28, 30, 3, 3), "hair")))  # stale: not what the action makes
+    assert [r.status for r in check(sprite, ["idle"]) if r.check == "built"] == ["fail"]
+    mp.unlink()  # missing
+    assert [r.status for r in check(sprite, ["idle"]) if r.check == "built"] == ["fail"]

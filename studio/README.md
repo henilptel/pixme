@@ -30,7 +30,7 @@ an animation: SDK code in `actions/`, rendered and checked by pixme.
 From `studio/`:
 
     ../.venv/bin/pixme render NAME                # runs actions/NAME.py, writes frames/NAME/ and sprite.json
-    ../.venv/bin/pixme sheet NAME --parts         # sheets/NAME.png and NAME.parts.png: every frame big, and its parts
+    ../.venv/bin/pixme sheet NAME --parts         # sheets/NAME@parts.png: every frame big, beside its parts
     ../.venv/bin/pixme outfit                     # re-dress every frame in each outfit
     ../.venv/bin/pixme check                      # must pass: CI runs it before every deploy
 

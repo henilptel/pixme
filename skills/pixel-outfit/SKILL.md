@@ -21,6 +21,10 @@ Run `pixme --version` first. If `command not found`, install pixme as [docs/inst
 
 ## Before you write
 
+0. Outfits dress animations drawn by code (actions/<name>.py, written with the pixel-animate skill): that is where
+   each pixel's part is recorded. An animation imported as finished pictures (baked pixel data) has its changed
+   pixels tagged "prop", and an outfit leaves them as they are: tell the user, and redraw it as code if it matters.
+
 1. The sprite has parts. `pixme parts` proposes `base.parts.png` (what each pixel of the rest pose is) and
    `base.under.png` (what is under the clothes: the neck and bare shoulders) if they are missing, draws
    `sheets/_base.parts.png`, and lists the colours of the parts an outfit replaces. If it wrote either file, show

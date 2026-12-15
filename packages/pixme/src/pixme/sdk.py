@@ -380,8 +380,8 @@ class Sprite:
         """The pixels of a plain top's silhouette, from row ``top`` down: shoulders that slope out from the neck
         (``hints.neck``) to the arms, then as wide as the base. Not the base's own outline, which is the old
         garment's (a hood makes wide, bulky shoulders). ``top`` defaults to the neck's foot, one neck-height below
-        the neck box. Symmetric about the neck's middle (a body drawn a pixel wider on one side gets the narrower
-        side's width on both), so a garment's shoulders match."""
+        the neck box. A side drawn 1-2 px wider than the other about the neck's middle is trimmed to match, so a
+        garment's shoulders match; a bigger difference (an arm out) is the body's real shape and stays."""
         if "neck" not in self.hints:
             raise ValueError("torso needs hints.neck in sprite.json")
         nx, ny, nw, nh = self.hints["neck"]
@@ -400,9 +400,11 @@ class Sprite:
                 e = 1 - (1 - t) ** 2
                 lo = round(nx - e * (nx - rows.get(arm, (lo, hi))[0]))
                 hi = round(nx + nw - 1 + e * (rows.get(arm, (lo, hi))[1] - (nx + nw - 1)))
-            mid2 = 2 * nx + nw - 1  # twice the neck's middle: both sides mirror around it, the narrower one wins
-            half2 = min(mid2 - 2 * lo, 2 * hi - mid2)
-            lo, hi = (mid2 - half2) // 2, (mid2 + half2) // 2
+            mid2 = 2 * nx + nw - 1  # twice the neck's middle: a side 1-2 px wider than the other is trimmed to match
+            left2, right2 = mid2 - 2 * lo, 2 * hi - mid2
+            if abs(left2 - right2) <= 4:  # (a real difference, an arm out or a turned body, is kept)
+                half2 = min(left2, right2)
+                lo, hi = (mid2 - half2) // 2, (mid2 + half2) // 2
             out |= {(x, y) for x in range(lo, hi + 1)}
         return out
 
@@ -430,7 +432,8 @@ class Sprite:
         boxes = boxes if isinstance(boxes[0], list | tuple) else [boxes]
         head, body = (frame or self.base).split(*boxes)
         nx, ny, nw, nh = self.hints["neck"]
-        body.backfill((nx, ny, nw, nh), ny + nh)
+        if ny + nh < self.height:  # a neck that reaches the bottom edge has no row below it to fill from
+            body.backfill((nx, ny, nw, nh), ny + nh)
         top, head = head.split(self.rows(0, crown))
         return head, body, top
 

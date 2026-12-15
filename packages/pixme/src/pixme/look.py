@@ -49,8 +49,8 @@ def sheet(
         if frame is None:
             return list(items)
         items = list(items)
-        if not -len(items) <= frame < len(items):
-            raise ValueError(f"{name} has {len(items)} frames; there is no frame {frame}")
+        if not 0 <= frame < len(items):
+            raise ValueError(f"{name} has {len(items)} frames: --frame 0 .. {len(items) - 1}")
         return [items[frame]]  # labelled with its own index
 
     def open_(f):
@@ -182,7 +182,7 @@ def parts(root: Path) -> str:
 
 
 def _parts_sheet(root: Path, name: str, frames_in: list, open_, crop, scale: int, small: int, columns: int, sfx: str, first: int) -> Path:
-    """sheets/<name>.parts.png: each frame beside its parts, in the colours of pixme.parts.SHOW."""
+    """sheets/<name>@parts.png: each frame beside its parts, in the colours of pixme.parts.SHOW."""
     from .outfit import tagged
     from .parts import SHOW
 

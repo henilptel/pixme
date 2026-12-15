@@ -31,8 +31,9 @@ follow the frame's rows. Draw order is not stored: what is in front is known fro
    that tags as it draws; every frame stayed byte-identical (verified frame by frame, 16 Dec 2026).
 2. **The SDK**: Frames carry a parts plane; `s.move`, `paste`, `stamp`, `fill`, `line` propagate it; helpers draw
    arms, hands, props and effects with their part. New actions get layers for free.
-3. **Flat imported frames** (other people's sprites without code): not built yet. A deriver would propose parts,
-   marked "needs review", with its accuracy measured against the studio's tagged frames. Never trusted silently.
+3. **Flat imported frames** (animations that come in as finished pictures, with no code): not supported for
+   outfits, by decision (16 Dec 2026). Guessing their parts afterwards is the root cause this design removes. Such
+   frames render and check as usual, but what they change is tagged "prop", so an outfit does not dress it.
 
 ## The rest pose, and what is under the clothes
 

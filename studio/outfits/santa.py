@@ -39,12 +39,15 @@ def build(s):
     fluff(coat, FUR)
     # the base's right shoulder juts out 1-2 px further than the left: trim it to the left side's mirror, with the
     # outline moved in, so the coat's shoulders match
-    edge = coat[4, 58]
-    for y in range(s.height):
+    nx, _, nw, _ = s.hints["neck"]
+    mid2 = 2 * nx + nw - 1  # twice the neck's middle column: x mirrors to mid2 - x
+    low = [x for x in range(s.width) if coat[x, s.height - 1][3]]
+    edge = coat[low[0], s.height - 1]  # the coat's outline, from its lowest row's left end
+    for y in range(52, s.height):  # below the fur collar
         xs = [x for x in range(s.width) if coat[x, y][3]]
-        if not xs or y < 52:  # below the fur collar
+        if not xs:
             continue
-        right = 61 - min(xs)
+        right = mid2 - min(xs)
         if max(xs) > right:
             for x in range(right + 1, s.width):
                 coat[x, y] = (0, 0, 0, 0)
