@@ -1,0 +1,119 @@
+{
+  "action": "cool",
+  "loop": false,
+  "frames": [
+    {
+      "file": "frame-00.png",
+      "ms": 200
+    },
+    {
+      "file": "frame-01.png",
+      "ms": 90
+    },
+    {
+      "file": "frame-02.png",
+      "ms": 100
+    },
+    {
+      "file": "frame-03.png",
+      "ms": 160
+    },
+    {
+      "file": "frame-04.png",
+      "ms": 90
+    },
+    {
+      "file": "frame-05.png",
+      "ms": 100
+    },
+    {
+      "file": "frame-06.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-07.png",
+      "ms": 80
+    },
+    {
+      "file": "frame-08.png",
+      "ms": 120
+    },
+    {
+      "file": "frame-09.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-10.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-11.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-12.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-13.png",
+      "ms": 120
+    },
+    {
+      "file": "frame-14.png",
+      "ms": 100
+    },
+    {
+      "file": "frame-14.png",
+      "ms": 1000
+    },
+    {
+      "file": "frame-15.png",
+      "ms": 140
+    },
+    {
+      "file": "frame-16.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-17.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-18.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-19.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-08.png",
+      "ms": 120
+    },
+    {
+      "file": "frame-05.png",
+      "ms": 90
+    },
+    {
+      "file": "frame-04.png",
+      "ms": 90
+    },
+    {
+      "file": "frame-03.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-02.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-01.png",
+      "ms": 70
+    },
+    {
+      "file": "frame-00.png",
+      "ms": 260
+    }
+  ],
+  "notes": "Cool: his hand brings folded black \"deal with it\" shades up (sending's pinch), opens them onto his eyes at the temple with a 1 px bounce and goes back down; a smirk and a 1 px chin lift, a long hold, then the hand takes them off, folds them and goes down again."
+}

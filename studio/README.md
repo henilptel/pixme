@@ -7,6 +7,8 @@ The character is the owner's; all rights reserved (see NOTICE).
 - `parade.html`, `icons/`, `vendor/`, `hub-dates.json`, `wrangler.jsonc`: the hub page and how it is published.
 - `build-hub.py`: makes the full-size files, the wall, every download format and the page's list, then publishes.
 - `tools/`: the drawing scripts (Swift, run from this folder) and the recent redraws (Python).
+- `tools/reactions/`: one Python script per reaction (laugh, failed, cool...), built from the finished frames'
+  own pixels; run `../.venv/bin/python tools/reactions/<name>.py` from this folder to remake `anim/<name>/`.
 
 Add or change an animation: put its frames and `anim.json` in `anim/<name>/`, then from this folder
 
