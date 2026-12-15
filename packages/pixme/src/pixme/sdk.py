@@ -380,7 +380,8 @@ class Sprite:
         """The pixels of a plain top's silhouette, from row ``top`` down: shoulders that slope out from the neck
         (``hints.neck``) to the arms, then as wide as the base. Not the base's own outline, which is the old
         garment's (a hood makes wide, bulky shoulders). ``top`` defaults to the neck's foot, one neck-height below
-        the neck box. Paint a garment inside it and remove the base's body outside it."""
+        the neck box. Symmetric about the neck's middle (a body drawn a pixel wider on one side gets the narrower
+        side's width on both), so a garment's shoulders match."""
         if "neck" not in self.hints:
             raise ValueError("torso needs hints.neck in sprite.json")
         nx, ny, nw, nh = self.hints["neck"]
@@ -399,6 +400,9 @@ class Sprite:
                 e = 1 - (1 - t) ** 2
                 lo = round(nx - e * (nx - rows.get(arm, (lo, hi))[0]))
                 hi = round(nx + nw - 1 + e * (rows.get(arm, (lo, hi))[1] - (nx + nw - 1)))
+            mid2 = 2 * nx + nw - 1  # twice the neck's middle: both sides mirror around it, the narrower one wins
+            half2 = min(mid2 - 2 * lo, 2 * hi - mid2)
+            lo, hi = (mid2 - half2) // 2, (mid2 + half2) // 2
             out |= {(x, y) for x in range(lo, hi + 1)}
         return out
 
