@@ -10,9 +10,9 @@ lands a frame late, looping), then a shoulder dip (pixels moved with copies), th
 only: every lit pixel keeps its part and source), then the action's own effects on top.
 """
 
-from _rig import body_layer, compose, lagged
+from _rig import body_layer, compose
 
-from pixme.sdk import CLEAR, rgba
+from pixme.sdk import CLEAR, lag, rgba
 
 SKIN, WHITE, WHITE_SH = rgba("#F0E6DD"), rgba("#F5F8F8"), rgba("#D1D2D1")
 LIP, BLUSH = "#988174", "#EECECA"
@@ -71,7 +71,7 @@ def heads(s, specs):
     body = body_layer(s)
     moves = [(h.get("hx", 0), h.get("hy", 0)) for h in specs]
     out = []
-    for h, (hx, hy), hair in zip(specs, moves, lagged(moves, loop=True), strict=True):
+    for h, (hx, hy), hair in zip(specs, moves, lag(moves, loop=True), strict=True):
         look = {k: v for k, v in h.items() if k not in ("hx", "hy")}
         out.append(compose(face(s, **look), body, hx, hy, hair))
     return out

@@ -1,9 +1,9 @@
 """Face edits and the magnifier of the gaze actions (glance-left, glance-right, searching): eyes that dart and look
 up or down, a small head turn (nose and mouth 1 px further than the head), and a magnifier clipped to the crop."""
 
-from _rig import body_layer, compose, lagged
+from _rig import body_layer, compose
 
-from pixme.sdk import Action
+from pixme.sdk import Action, lag
 
 EYES = [(20, 27, 22, 0), (34, 41, 36, 1)]  # white span w0, w1, iris start, side
 
@@ -79,7 +79,7 @@ def glance(s, name, d, notes):
     ]  # crown lands: idle
     a = Action(name, loop=False, notes=notes)
     body = body_layer(s)
-    hair = lagged([(hx, 0) for _, hx, _, _, _ in poses], loop=False)
+    hair = lag([(hx, 0) for _, hx, _, _, _ in poses], loop=False)
     a.hold(s.base, 80)  # a beat of rest before the move
     for (ms, hx, dx, turn, over), h in zip(poses, hair):
         a.hold(compose(face(s, dx, turn=turn), body, hx, 0, over or h), ms)

@@ -7,9 +7,9 @@ The arm and hand are sending's own pixels (copied, so they keep sending's tags);
 "face_wear", folded in the hand a "prop"."""
 
 from _react_px import LASH, LIP, SKIN, WHITE, N, pose, put, stamp
-from _rig import lagged, seal
+from _rig import seal
 
-from pixme.sdk import Action
+from pixme.sdk import Action, lag
 
 NOTES = (
     'Cool: his hand brings folded black "deal with it" shades up (sending\'s pinch), opens them onto his eyes at '
@@ -143,7 +143,7 @@ def build(s):
     ]
     # The smirk and chin lift (the crown a frame late): the shades ride on the head.
     heads = [(0, -1), (0, -1), (0, 0)]
-    hairs = lagged(heads, False, heads[0])
+    hairs = lag(heads, False, heads[0])
     lift = [(worn(pose(sm, *hd, hair), hd[1]), ms) for hd, hair, ms in zip(heads, hairs, (100, 1000, 140), strict=True)]
     # Taking them off: the same path up, grab, lift, fold, down.
     remove = [

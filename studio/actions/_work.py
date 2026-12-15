@@ -2,9 +2,9 @@
 with eyes that follow the work, the lids and mouths of _face.py, and the thing being worked on as a prop."""
 
 from _face import draw_eyes, draw_mouth
-from _rig import body_layer, compose, lagged
+from _rig import body_layer, compose
 
-from pixme.sdk import Action
+from pixme.sdk import Action, lag
 
 IRIS_X = (22, 36)  # the 4 x 3 iris block of each eye, rows 25-27
 
@@ -36,7 +36,7 @@ def loop(s, name, notes, poses):
     front; the crown of the hair lands a frame late."""
     a = Action(name, loop=True, notes=notes)
     body = body_layer(s)
-    hair = lagged([(hx, hy) for _, hx, hy, *_ in poses], loop=True)
+    hair = lag([(hx, hy) for _, hx, hy, *_ in poses], loop=True)
     for (ms, hx, hy, eye, dx, mouth, prop), h in zip(poses, hair):
         f = compose(face(s, eye, dx, mouth), body, hx, hy, h)
         prop(s, f)

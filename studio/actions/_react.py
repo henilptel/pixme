@@ -8,9 +8,9 @@ left of the nose and mouth (x 27) below, so it crosses only flat skin and hair: 
 features stay whole. Every pixel is moved as a copy, so it keeps its part and source.
 """
 
-from _rig import N, body_layer, compose, is_head, lagged
+from _rig import N, body_layer, compose, is_head
 
-from pixme.sdk import Action, Frame
+from pixme.sdk import Action, Frame, lag
 
 GREEN = "#3FB950"  # accent (approved): GitHub's green
 BLUSH2 = "#E5B6B0"  # accent (poke): the spec's stronger blush
@@ -164,8 +164,8 @@ def P(ms, hx=0, hy=0, by=0, tilt=False, crown=None, lids="open", dx=0, brows=(""
 def play(s, name, notes, poses):
     k, body = palette(s), body_layer(s)
     a = Action(name, loop=False, notes=notes)
-    for p, lag in zip(poses, lagged([(p["hx"], p["hy"]) for p in poses], loop=False)):
-        crown = p["crown"] or lag
+    for p, late in zip(poses, lag([(p["hx"], p["hy"]) for p in poses], loop=False)):
+        crown = p["crown"] or late
         f = face(s, k, p["lids"], p["dx"], p["brows"], p["mouth"], p["blush"])
         o = compose_tilt(f, body, p["hx"], p["hy"], crown, p["by"], p["tilt"])
         for x, y, c in p["fx"]:

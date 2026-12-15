@@ -62,17 +62,6 @@ def compose(face, body, hx=0, hy=0, hair=None, by=0):
     return out
 
 
-def lagged(poses, loop, start=(0, 0)):
-    """Where the crown goes in each frame: the head's previous offset, at most 1 px from the current one.
-    ``poses``: [(hx, hy), ...]."""
-    prev = poses[-1] if loop else start
-    out = []
-    for hx, hy in poses:
-        out.append((max(hx - 1, min(hx + 1, prev[0])), max(hy - 1, min(hy + 1, prev[1]))))
-        prev = (hx, hy)
-    return out
-
-
 def seal(f):
     """Tag the body pixels an arm encloses as that arm. Some arms were drawn by changing only the pixels that differ
     from the base, so where the sleeve's colour equals the hoodie's at that spot the pixel stayed the hoodie's copy:

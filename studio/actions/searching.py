@@ -3,9 +3,9 @@
 import math
 
 from _gaze import face, gleam, magnifier
-from _rig import body_layer, compose, lagged
+from _rig import body_layer, compose
 
-from pixme.sdk import Action
+from pixme.sdk import Action, lag
 
 # The magnifier swings on an arc along the left side of the head: shoulder (low) -> cheek -> temple (high) and
 # back, easing in and out; the eyes track it (down-left, left, up-left), the head tips 1 px after the eyes and the
@@ -39,7 +39,7 @@ def build(s):
         v = 1 if y >= 33 else -1 if y <= 19 else 0  # the lens is always left of the eyes
         frames.append((ms, v, v_prev, lids, x, y, glint))  # the head tips a frame after the eyes
         v_prev = v
-    hair = lagged([(0, hy) for _, _, hy, *_ in frames], loop=True)
+    hair = lag([(0, hy) for _, _, hy, *_ in frames], loop=True)
     for (ms, v, hy, lids, x, y, glint), h in zip(frames, hair):
         f = compose(face(s, -2, v, lids), body, 0, hy, h)
         magnifier(s, f, x, y)

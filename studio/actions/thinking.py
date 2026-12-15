@@ -1,9 +1,9 @@
 """Eyes glance up and to the right with one brow raised and a short hmm mouth, the head cocks 1 px up-right with the hair a frame late; a thought trail rises bubble by bubble, the cloud fills with three dots, one slow blink, then it drifts away and the face eases back."""
 
-from _rig import body_layer, compose, lagged
+from _rig import body_layer, compose
 from _think import bubbles, face
 
-from pixme.sdk import Action
+from pixme.sdk import Action, lag
 
 # Key poses: rest (= idle) -> glance (iris 1 px over, head starts) -> THINK (up, head up-right, brow, hmm) held while
 # the trail rises and the dots count in, one slow blink, then the trail drifts away and the face eases back.
@@ -38,7 +38,7 @@ def build(s):
     a = Action("thinking", loop=True, notes=__doc__.strip())
     body = body_layer(s)
     heads = [(1, -1) if pose is THINK else (0, 0) for _, pose, *_ in POSES]  # THINK cocks the head 1 px up-right
-    for (ms, pose, shown, dots, faded, lids), (hx, hy), h in zip(POSES, heads, lagged(heads, loop=True)):
+    for (ms, pose, shown, dots, faded, lids), (hx, hy), h in zip(POSES, heads, lag(heads, loop=True)):
         f = compose(face(s, lids=lids, **pose), body, hx, hy, h)
         bubbles(s, f, shown, dots, faded)
         a.hold(f, ms)

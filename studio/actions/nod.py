@@ -1,9 +1,9 @@
 """Yes nod: chin up 1 px, down 2 px, back, a smaller 1 px nod, settle; the crown of the hair lands a frame late."""
 
 from _head import face
-from _rig import body_layer, compose, lagged
+from _rig import body_layer, compose
 
-from pixme.sdk import Action
+from pixme.sdk import Action, lag
 
 # (ms, head dy, lids)
 POSES = [
@@ -23,7 +23,7 @@ POSES = [
 def build(s):
     a = Action("nod", loop=False, notes=__doc__.strip())
     body = body_layer(s)
-    hair = lagged([(0, hy) for _, hy, _ in POSES], loop=False)
+    hair = lag([(0, hy) for _, hy, _ in POSES], loop=False)
     a.hold(s.base, 80)  # a beat of rest before the move
     for (ms, hy, lids), h in zip(POSES, hair):
         a.hold(compose(face(s, lids=lids), body, 0, hy, h), ms)

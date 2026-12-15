@@ -9,9 +9,9 @@ accent (coffee: the mug).
 
 import math
 
-from _rig import N, body_layer, compose, lagged
+from _rig import N, body_layer, compose
 
-from pixme.sdk import Action, rgba
+from pixme.sdk import Action, lag, rgba
 
 
 def rnd(v):
@@ -181,7 +181,7 @@ def play(s, name, notes, frames):
     """The action: each frame's face on the rig (the crown a frame late), its arm and hand in front, then effects."""
     ink, body = palette(s), body_layer(s)
     a = Action(name, loop=False, notes=notes)
-    for p, hair in zip(frames, lagged([(0, p["hy"]) for p in frames], loop=False)):
+    for p, hair in zip(frames, lag([(0, p["hy"]) for p in frames], loop=False)):
         o = compose(face(s, ink, p["eyes"], p["mouth"], p["blush"], p["up"]), body, 0, p["hy"], hair)
         if p["arm"]:
             hand, tilt, cx, cy, elbow = p["arm"]

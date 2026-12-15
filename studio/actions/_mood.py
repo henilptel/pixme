@@ -6,9 +6,9 @@ With headphones on, the band holds the hair down: the crown moves with the head,
 
 import math
 
-from _rig import body_layer, compose, lagged
+from _rig import body_layer, compose
 
-from pixme.sdk import Action
+from pixme.sdk import Action, lag
 
 # Each eye: lash line row 24 (w0..w1), whites + iris rows 25-26, iris bottom on the lower lid (row 27), outer lash
 # tail at rows 25-26 (x 19 left, x 42 right). x 28 (rows 19-26) is a hair strand: never touched.
@@ -149,7 +149,7 @@ def play(s, name, loop, notes, poses, accent=None):
     """The action: each pose's face on the rig, the crown a frame late (held by the band under headphones)."""
     k, body = palette(s), body_layer(s)
     a = Action(name, loop=loop, notes=notes)
-    for p, hair in zip(poses, lagged([(p["hx"], p["hy"]) for p in poses], loop)):
+    for p, hair in zip(poses, lag([(p["hx"], p["hy"]) for p in poses], loop)):
         hair = (p["hx"], p["hy"]) if p["phones"] else hair
         f = face(s, k, p["lids"], p["iris"], p["mouth"], accent if p["puff"] else None, p["under"])
         o = compose(f, body, p["hx"], p["hy"], hair, p["by"])

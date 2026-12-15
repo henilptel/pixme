@@ -1,9 +1,9 @@
 """Waiting: eyes look left, the head leans 1 px after them, then right, back to centre and a blink."""
 
 from _head import face
-from _rig import body_layer, compose, lagged
+from _rig import body_layer, compose
 
-from pixme.sdk import Action
+from pixme.sdk import Action, lag
 
 # (ms, head dx, iris dx, lids)
 POSES = [
@@ -28,7 +28,7 @@ POSES = [
 def build(s):
     a = Action("look", loop=True, notes=__doc__.strip())
     body = body_layer(s)
-    hair = lagged([(hx, 0) for _, hx, _, _ in POSES], loop=True)
+    hair = lag([(hx, 0) for _, hx, _, _ in POSES], loop=True)
     for (ms, hx, iris, lids), h in zip(POSES, hair):
         a.hold(compose(face(s, iris, lids), body, hx, 0, h), ms)
     return a
