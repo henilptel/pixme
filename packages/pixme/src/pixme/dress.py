@@ -100,13 +100,16 @@ def dress(f: Frame, base: Frame, under: Frame | None, o: Outfit, crown: int, swa
     if o.hat is not None and head is not None:
         hat = o.hat_for(sway).shift(*head)
         rest = o.hat
+        bottom = {x: max(y for y in range(H) if hat[x, y][3]) for x in range(W) if any(hat[x, y][3] for y in range(H))}
         for y in range(H):
             for x in range(W):
                 part, r, _ = f.tag(x, y)
                 if part != "hair" or r is None or hat[x, y][3]:
                     continue
-                if rest[r][3] or (o.hide_hair is not None and r[1] < o.hide_hair):
-                    out.put(x, y, CLEAR)  # hair the hat covers at rest stays under it, wherever the hair moves
+                # hair the hat covers at rest stays under it when it pokes out above the hat's lower edge (a lagging
+                # crown); below the edge it is hair that hangs there now (a tilt), and shows
+                if (rest[r][3] and y < bottom.get(x, -1)) or (o.hide_hair is not None and r[1] < o.hide_hair):
+                    out.put(x, y, CLEAR)
         for y in range(H):
             for x in range(W):
                 if hat[x, y][3]:
