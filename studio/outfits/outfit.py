@@ -20,7 +20,7 @@ also leave an animation out (LEAVE_OUT in its module): it is not shown while tha
 """
 
 import hashlib
-import importlib
+import importlib.util
 import json
 import shutil
 import sys
@@ -123,7 +123,18 @@ def _out_of_frame(a, part):
 
 
 def frame_hash(path):
-    return hashlib.sha1(path.read_bytes()).hexdigest()[:16]
+    """The hash of the frame's pixels (not its file): PNG bytes change with the Pillow version (12 and 13 encode the same
+    pixels differently), the pixels do not."""
+    im = Image.open(path).convert("RGBA")
+    return hashlib.sha1(im.tobytes()).hexdigest()[:16]
+
+
+def save_png(im, path):
+    """Write a PNG only if the file does not already hold these pixels, so a rerun with another Pillow version does not
+    rewrite unchanged files."""
+    if path.exists() and Image.open(path).convert("RGBA").tobytes() == im.convert("RGBA").tobytes():
+        return
+    im.save(path)
 
 
 def load_anchors():
@@ -146,18 +157,38 @@ def anchors_for(name, store):
     return out
 
 
-def save_anchors(store):
-    ANCHORS.write_text(json.dumps(dict(sorted(store.items())), indent=0, sort_keys=True) + "\n")
+def save_anchors(store, used):
+    """Keep only the anchors of frames that exist now: a redrawn frame's old entry goes."""
+    keep = {h: a for h, a in store.items() if h in used}
+    ANCHORS.write_text(json.dumps(dict(sorted(keep.items())), indent=0, sort_keys=True) + "\n")
+
+
+def _load_outfit(name):
+    """outfits/<name>.py, loaded by its path under a name of its own (outfit_<name>), so it can never clash with an
+    animation's script of the same name; the drawing helpers it uses (tools/reactions/_*.py) come after on the path."""
+    sys.modules.setdefault("outfit", sys.modules[__name__])
+    helpers = str(D / "tools/reactions")
+    if helpers not in sys.path:
+        sys.path.append(helpers)
+    spec = importlib.util.spec_from_file_location(f"outfit_{name}", D / "outfits" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def build(outfit_name):
-    outfit = importlib.import_module(outfit_name)
+    outfit = _load_outfit(outfit_name)
     store = load_anchors()
     out = D / "export/outfits" / outfit_name
     review = out / "review"
     review.mkdir(parents=True, exist_ok=True)
     checks = {}
     names = sorted(p.parent.name for p in (D / "anim").glob("*/anim.json"))
+    used = set()
+    for name in names:  # every frame's anchors, whether or not this outfit dresses it (the store serves every outfit)
+        files = {f["file"] for f in json.loads((D / "anim" / name / "anim.json").read_text())["frames"]}
+        anchors_for(name, store)
+        used.update(frame_hash(D / "anim" / name / f) for f in files)
     for name in names:
         meta = json.loads((D / "anim" / name / "anim.json").read_text())
         raw = anchors_for(name, store)
@@ -184,19 +215,20 @@ def build(outfit_name):
         # frames: identical dressed frames share a file, as in anim/
         d = out / name
         d.mkdir(parents=True, exist_ok=True)
-        for p in d.glob("frame-*.png"):
-            p.unlink()
         keys, lst = [], []
         for im, (_, ms, _) in zip(dressed, frames, strict=True):
             k = im.tobytes()
             if k not in keys:
                 keys.append(k)
-                im.save(d / f"frame-{len(keys) - 1:02}.png")
+                save_png(im, d / f"frame-{len(keys) - 1:02}.png")
             lst.append({"file": f"frame-{keys.index(k):02}.png", "ms": ms})
+        for p in d.glob("frame-*.png"):  # frames left from a longer earlier version
+            if int(p.stem[6:]) >= len(keys):
+                p.unlink()
         (d / "anim.json").write_text(json.dumps({**meta, "frames": lst, "outfit": outfit_name}, indent=2) + "\n")
         _review(review, name, frames, dressed)
         checks[name] = _summary(name, frames, notes, skip, f"made for the {outfit_name} outfit, drawn already wearing it")
-    save_anchors(store)
+    save_anchors(store, used)
     (review / "checks.json").write_text(json.dumps(checks, indent=1) + "\n")
     print(f"{outfit_name}: {len(names)} animations dressed -> {out}")
 
@@ -253,6 +285,4 @@ def _summary(name, frames, notes, skip, why):
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, str(D / "tools/reactions"))  # _xmas.py and the other drawing helpers
-    sys.path.insert(0, str(D / "outfits"))  # first: outfits/santa.py, not the santa animation's script
     build(sys.argv[1] if len(sys.argv) > 1 else "santa")

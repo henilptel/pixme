@@ -22,3 +22,18 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest packages/pixme -q
+
+  studio:
+    # The animations and outfits behind the hub: valid, complete, and outfits that build the same way every time.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ./packages/pixme
+      - run: python studio/check.py
+      - name: Every outfit builds from the committed anchors, without changing them
+        run: |
+          for o in studio/outfits/*.py; do n=$(basename "$o" .py); [ "$n" = outfit ] || python studio/outfits/outfit.py "$n"; done
+          git diff --exit-code studio/outfits/anchors.json

@@ -1,4 +1,5 @@
 # One style for the whole repo: the engine settings (line length 140, Python 3.11).
 extend = "packages/pixme/pyproject.toml"
 # Baked frame data (tools/bake_frames.py writes it): long data lines, not hand-written code.
-extend-exclude = ["examples/full/actions", "studio"]  # studio: the owner's working scripts, not the package
+# studio: its older one-off scripts (the frames they drew are committed); the rest of studio is checked like the package.
+extend-exclude = ["examples/full/actions", "studio/tools/anim-preview.py", "studio/tools/redraws"]

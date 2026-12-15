@@ -29,6 +29,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install ./packages/pixme
+      - run: python studio/check.py  # a broken animation never goes live
       - name: The file links' token
         env:
           HUB_TOKEN: ${{ secrets.HUB_TOKEN }}
