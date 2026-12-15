@@ -101,7 +101,10 @@
     "#293842",
     "#373C49",
     "#4A2C26",
-    "#9CD3F0"
+    "#9CD3F0",
+    "#522C28",
+    "#6E3B36",
+    "#D99A93"
   ],
   "hints": {
     "visible": [
@@ -2135,7 +2138,7 @@
           300
         ]
       ],
-      "notes": "Yawn: lids drop on the inhale, the mouth grows into a tall yawn with the eyes squeezed shut, a tear, then a sleepy slow blink back to idle."
+      "notes": "Yawn: lids drop on the inhale, the mouth opens into a wide, soft yawn with the eyes squeezed shut, a tear, then a sleepy slow blink back to idle."
     },
     "yawn-hand": {
       "loop": false,
