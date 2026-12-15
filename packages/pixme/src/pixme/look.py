@@ -39,9 +39,16 @@ def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int =
         if entry is None:
             why = doc.get("left_out", {}).get(name, "not an action")
             raise ValueError(f"{name} is not shown with {outfit}: {why}")
-        frames = [(Image.open(root / f).convert("RGBA"), ms) for f, ms in entry["frames"]]
-        title = f"{name} in {outfit}: {len(frames)} frames, {sum(ms for _, ms in frames)} ms"
-        return _contact(frames, title, root / "sheets" / f"{name}.{outfit}.png", scale, small, columns)
+        plain = mf.load(root / "sprite.json")["actions"][name]["frames"]
+        frames = []
+        for (pf, ms), (df, _) in zip(plain, entry["frames"], strict=True):  # plain on the left, dressed on the right
+            a, b = Image.open(root / pf).convert("RGBA"), Image.open(root / df).convert("RGBA")
+            pair = Image.new("RGBA", (a.width * 2 + 1, a.height), (0, 0, 0, 0))
+            pair.paste(a, (0, 0))
+            pair.paste(b, (a.width + 1, 0))
+            frames.append((pair, ms))
+        title = f"{name}, plain | in {outfit}: {len(frames)} frames, {sum(ms for _, ms in frames)} ms"
+        return _contact(frames, title, root / "sheets" / f"{name}.{outfit}.png", scale, small, max(1, columns // 2))
     m = mf.load(root / "sprite.json")
     entry = m["actions"].get(name)
     if entry is None:
@@ -50,6 +57,72 @@ def sheet(root: Path, name: str, scale: int = 6, small: int = 32, columns: int =
     total = sum(ms for _, ms in frames)
     title = f"{name}: {len(frames)} frames, {total} ms, {'loop' if entry['loop'] else 'once'}"
     return _contact(frames, title, root / "sheets" / f"{name}.png", scale, small, columns)
+
+
+def overview(root: Path, outfit: str | None = None, scale: int = 2) -> Path:
+    """sheets/_all.png (or _all.<outfit>.png): every action on one image, a row each, every distinct frame at
+    ``scale`` x, named. The quick way to see that nothing is broken anywhere before looking closer."""
+    if outfit:
+        doc = json.loads((root / "outfits" / outfit / "outfit.json").read_text())
+        actions, path = doc["actions"], root / "sheets" / f"_all.{outfit}.png"
+    else:
+        actions, path = mf.load(root / "sprite.json")["actions"], root / "sheets" / "_all.png"
+    rows = []
+    for n, a in actions.items():
+        files = list(dict.fromkeys(f for f, _ in a["frames"]))
+        rows.append((n, [Image.open(root / f).convert("RGBA") for f in files]))
+    w, h = rows[0][1][0].size
+    cw, ch, pad, label = w * scale, h * scale, 4, 110
+    width = label + max(len(fs) for _, fs in rows) * (cw + pad) + pad
+    out = Image.new("RGBA", (width, pad + len(rows) * (ch + pad)), BG)
+    d = ImageDraw.Draw(out)
+    for r, (n, fs) in enumerate(rows):
+        y = pad + r * (ch + pad)
+        d.text((pad, y + ch // 2 - 6), n, fill=INK)
+        for i, im in enumerate(fs):
+            tile = _checker(cw, ch, scale * 2)
+            tile.alpha_composite(im.resize((cw, ch), Image.NEAREST))
+            out.paste(tile, (label + i * (cw + pad), y))
+    path.parent.mkdir(exist_ok=True)
+    out.save(path)
+    return path
+
+
+def colours(root: Path) -> str:
+    """The colours to know for an outfit: the body's (base, outside hints.head) and the ones actions add."""
+    m = mf.load(root / "sprite.json")
+    base = Frame.open(root / m["base"])
+    heads = m.get("hints", {}).get("head") or []
+    heads = heads if heads and isinstance(heads[0], list) else [heads] if heads else []
+
+    def in_head(x, y):
+        return any(bx <= x < bx + bw and by <= y < by + bh for bx, by, bw, bh in heads)
+
+    body, head = {}, {}
+    for y in range(base.height):
+        for x in range(base.width):
+            c = base[x, y]
+            if c[3]:
+                (head if in_head(x, y) else body)[c] = (head if in_head(x, y) else body).get(c, 0) + 1
+    added = {}
+    for n, a in m["actions"].items():
+        for f in dict.fromkeys(f for f, _ in a["frames"]):
+            fr = Frame.open(root / f)
+            for y in range(fr.height):
+                for x in range(fr.width):
+                    c = fr[x, y]
+                    if c[3] and c not in body and c not in head:
+                        e = added.setdefault(c, {"px": 0, "actions": set()})
+                        e["px"] += 1
+                        e["actions"].add(n)
+    lines = ["The body (base pixels outside hints.head), most used first. The old clothes' fill shades are here:"]
+    for c, k in sorted(body.items(), key=lambda t: -t[1]):
+        lines.append(f"  {hexstr(c)}  {k:4d} px{'  (also in the head)' if c in head else ''}")
+    lines.append("Colours the actions add (not in the base), most used first: a sleeve's own shades, props, a tint:")
+    for c, e in sorted(added.items(), key=lambda t: -t[1]["px"]):
+        acts = sorted(e["actions"])
+        lines.append(f"  {hexstr(c)}  {e['px']:5d} px in {len(acts)} action(s): {', '.join(acts[:6])}{' ...' if len(acts) > 6 else ''}")
+    return "\n".join(lines)
 
 
 def sheet_base(root: Path, scale: int = 6, small: int = 32) -> Path:

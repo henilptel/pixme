@@ -90,6 +90,8 @@ class Dresser:
             {(x, y) for y in range(self.h) for x in range(self.w) if self.clothes[x, y][3]} if self.clothes else set()
         )
         self.neck_top = hints["neck"][1] + hints["neck"][3] - 2  # the body's top: a sleeve area reaches below it
+        self.palette = base.colors()
+        self.remove_at = {(x, y) for y in range(self.h) for x in range(self.w) if o.remove is not None and o.remove[x, y][3]}
         self.near_body = hints["neck"][1] - 2  # from here down, a change is something in front of the body
 
     # ---- the head piece ----
@@ -151,13 +153,40 @@ class Dresser:
             for x in range(w)
             if frame[x, y] in old and any(0 <= x + i < w and 0 <= y + j < h and frame[x + i, y + j] in props for i, j in near4)
         }
+
+        def at_base(q):
+            p = base_at(*q)
+            return p is not None and frame[q] == b[p]
+
+        # A sleeve: an area of old-clothes colours (outlines split areas) that reaches the body's rows but is mostly not
+        # where the base's body shows it (a raised arm, an arm across the chest). Only its pixels that are not where the
+        # base shows them count: so a prop drawn in the old colours on the chest, which joins the chest into one area,
+        # never turns the whole top into a "sleeve"; the chest stays the body and gets the new clothes.
+        moved = {(x, y) for y in range(h) for x in range(w) if frame[x, y] in old and not at_base((x, y))}
         sleeve = set()
         for comp in self._components(frame, old, edge):
             if not any(q[1] >= top for q in comp):
                 continue
-            same = sum(1 for q in comp if base_at(*q) and frame[q] == b[base_at(*q)])
-            if same < 0.9 * len(comp):
-                sleeve.update(comp)
+            here = [q for q in comp if q in moved]
+            if len(here) <= 0.1 * len(comp):
+                continue
+            sleeve.update(here)
+            # pixels in it that happen to match the base: a small patch is still the sleeve, a big one is the body
+            rest, seen = {q for q in comp if q not in moved}, set()
+            for q0 in rest:
+                if q0 in seen:
+                    continue
+                patch, stack = [], [q0]
+                seen.add(q0)
+                while stack:
+                    q = stack.pop()
+                    patch.append(q)
+                    for r in ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)):
+                        if r in rest and r not in seen:
+                            seen.add(r)
+                            stack.append(r)
+                if len(patch) < 12:
+                    sleeve.update(patch)
         for q in sleeve:
             out[q] = recolor[frame[q]]
         for y in range(h):  # a sleeve's lone detail pixels of a prop colour
@@ -192,11 +221,40 @@ class Dresser:
                     continue
                 f, b0, gc = frame[x, y], b[p], g[p]
                 if f == b0:
-                    if gc[3] and not (b0 in self.skin and gc != b0 and (x, y) in changed) and not inside_prop(x, y):
+                    if f in old and self._in_sleeve(frame, (x, y), sleeve, old):
+                        out[x, y] = recolor[f]  # an old-clothes pixel surrounded by a sleeve: part of the sleeve
+                    elif p in self.remove_at and not inside_prop(x, y):
+                        out[x, y] = CLEAR  # the old clothes' shape that the new ones do not have
+                    elif gc[3] and not (b0 in self.skin and gc != b0 and (x, y) in changed) and not inside_prop(x, y):
                         out[x, y] = gc
-                elif f in o.tinted and b0[3] and gc[3]:
+                elif b0[3] and gc[3] and (f in o.tinted if o.tinted != "auto" else self._auto_tint(f, b0)):
                     out[x, y] = tuple(max(0, min(255, gc[i] + f[i] - b0[i])) for i in range(3)) + (255,)
-        return {"sleeve_px": len(sleeve)}
+        return {"sleeve_px": len(sleeve), "left": self._left(out, sleeve, at_base, old)}
+
+    def _left(self, out: Frame, sleeve, at_base, old) -> int:
+        """Old-clothes pixels the dressing missed: on the body (where the frame showed the base) or right next to a
+        sleeve. A prop drawn in the old colours elsewhere is the action's own, so it does not count."""
+        n = 0
+        for y in range(self.h):
+            for x in range(self.w):
+                if out[x, y] in old and (x, y) not in self.in_head:
+                    near = any((x + i, y + j) in sleeve for i in (-1, 0, 1) for j in (-1, 0, 1))
+                    if at_base((x, y)) or near:
+                        n += 1
+        return n
+
+    def _in_sleeve(self, frame: Frame, q, sleeve, old) -> bool:
+        """An old-clothes pixel that matches the base but sits in a sleeve: next to the sleeve, and with at most two
+        neighbours of the old clothes that are not the sleeve (the body it would belong to otherwise)."""
+        near = [(q[0] + i, q[1] + j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
+        inside = [r for r in near if 0 <= r[0] < self.w and 0 <= r[1] < self.h]
+        in_sleeve = sum(r in sleeve for r in inside)
+        body = sum(r not in sleeve and frame[r] in old for r in inside)
+        return in_sleeve >= 2 and body <= 2
+
+    def _auto_tint(self, f, b0) -> bool:
+        """A colour the base does not have, close to the base's colour there: the body seen through a tint."""
+        return f not in self.palette and f not in self.o.props and max(abs(f[i] - b0[i]) for i in range(3)) <= 40
 
     def dress(self, frame: Frame, a: dict, prev: dict, action: str) -> tuple[Frame, dict]:
         """(the dressed frame, notes). ``a`` and ``prev``: this and the previous frame's anchors."""
@@ -212,14 +270,17 @@ class Dresser:
         return out, notes
 
 
-def dress_action(root: Path, entry: dict, d: Dresser, action: str) -> list[tuple[Frame, int]]:
-    """Every frame of one action, dressed, with its ms."""
+def dress_action(root: Path, entry: dict, d: Dresser, action: str, notes: list | None = None) -> list[tuple[Frame, int]]:
+    """Every frame of one action, dressed, with its ms. ``notes`` collects each frame's notes."""
     anchors = [unflat(v) for v in entry["anchors"]]
     frames = [(Frame.open(root / f), ms) for f, ms in entry["frames"]]
     prev = anchors[-1] if entry["loop"] else anchors[0]
     out = []
     for (f, ms), a in zip(frames, anchors, strict=True):
-        out.append((d.dress(f, a, prev, action)[0], ms))
+        dressed, note = d.dress(f, a, prev, action)
+        out.append((dressed, ms))
+        if notes is not None:
+            notes.append(note)
         prev = a
     return out
 
@@ -248,10 +309,12 @@ def render_outfit(root: Path, name: str) -> str:
     d = Dresser(Frame.open(root / m["base"]), m.get("hints", {}), o)
     shown, hidden = plan(m, o)
     out = root / "outfits" / name
-    entries = {}
+    entries, left = {}, {}
     for n in shown:
         a = m["actions"][n]
-        frames = [(Frame.open(root / f), ms) for f, ms in a["frames"]] if a.get("outfits") else dress_action(root, a, d, n)
+        notes = []
+        frames = [(Frame.open(root / f), ms) for f, ms in a["frames"]] if a.get("outfits") else dress_action(root, a, d, n, notes)
+        left[n] = [x.get("left", 0) for x in notes]
         folder = out / "frames" / n
         folder.mkdir(parents=True, exist_ok=True)
         files, order = [], []
@@ -274,7 +337,9 @@ def render_outfit(root: Path, name: str) -> str:
             shutil.rmtree(p)
     doc = {"version": FORMAT, "name": name, "notes": o.notes, "actions": entries, "left_out": dict(sorted(hidden.items()))}
     (out / "outfit.json").write_text(mf.dumps(doc))
-    return f"{name}: {len(entries)} actions dressed, {len(hidden)} not shown -> outfits/{name}/"
+    left = leftover_report(left)
+    line = f"{name}: {len(entries)} actions dressed, {len(hidden)} not shown -> outfits/{name}/"
+    return line + (f"\nnote: old clothes' colours left (look at these): {left}" if left else "")
 
 
 def check_outfit(root: Path, name: str) -> list[tuple[str, str]]:
@@ -292,15 +357,26 @@ def check_outfit(root: Path, name: str) -> list[tuple[str, str]]:
     shown, hidden = plan(m, o)
     if sorted(doc.get("actions", {})) != sorted(shown):
         return [("fail", "the outfit's actions changed: run pixme outfit")]
-    stale = []
+    stale, left = [], {}
     for n in shown:
         a = m["actions"][n]
         if "anchors" not in a:
             return [("fail", f"{n} has no anchors: run pixme render")]
-        want = [(Frame.open(root / f), ms) for f, ms in a["frames"]] if a.get("outfits") else dress_action(root, a, d, n)
+        notes = []
+        want = [(Frame.open(root / f), ms) for f, ms in a["frames"]] if a.get("outfits") else dress_action(root, a, d, n, notes)
+        left[n] = [x.get("left", 0) for x in notes]
         have = doc["actions"][n]["frames"]
         if len(have) != len(want) or any(ms != hm or Frame.open(root / hf) != f for (f, ms), (hf, hm) in zip(want, have, strict=False)):
             stale.append(n)
     if stale:
         return [("fail", f"frames are stale for {', '.join(stale[:5])}: run pixme outfit")]
-    return [("pass", f"{len(shown)} actions dressed, {len(hidden)} not shown")]
+    out = [("pass", f"{len(shown)} actions dressed, {len(hidden)} not shown")]
+    left = leftover_report(left)
+    if left:
+        out.append(("note", "old clothes' colours left (look at these): " + left))
+    return out
+
+
+def leftover_report(left: dict) -> str:
+    """'action (N px, M frames), ...' for the actions whose dressing missed old clothes' pixels."""
+    return ", ".join(f"{n} ({max(c)} px, {sum(1 for x in c if x)} frames)" for n, c in left.items() if any(c))

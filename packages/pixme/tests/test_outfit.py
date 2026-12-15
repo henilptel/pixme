@@ -80,3 +80,37 @@ def test_an_action_made_for_an_outfit_is_shown_only_with_it(sprite):
     assert "happy" in doc["actions"]  # drawn already wearing it: copied as it is
     m = json.loads((sprite / "sprite.json").read_text())
     assert Frame.open(sprite / doc["actions"]["happy"]["frames"][0][0]) == Frame.open(sprite / m["actions"]["happy"]["frames"][0][0])
+
+
+BAR = """from pixme.sdk import Action
+
+
+def build(s):
+    grey = s.color(30, 56)  # the old top's own colour
+    f = s.base.copy().fill((18, 47, 26, 4), grey).fill((19, 48, 24, 2), "#101B1C")  # a bar on the chest, rim in that grey
+    return Action("bar").hold(s.base, 100).hold(f, 300).hold(s.base, 100)
+"""
+
+
+def test_a_prop_in_the_old_colours_does_not_undress_the_chest(sprite):
+    (sprite / "actions" / "bar.py").write_text(BAR)
+    render(sprite, ["bar"])
+    render_outfit(sprite, "cap")
+    doc = json.loads((sprite / "outfits/cap/outfit.json").read_text())
+    f = Frame.open(sprite / doc["actions"]["bar"]["frames"][1][0])
+    assert f[30, 56] == (0x2F, 0x5D, 0x9F, 255)  # the chest below the bar still wears the new shirt
+
+
+def test_remove_takes_away_the_old_shape(sprite):
+    src = (
+        (sprite / "outfits/cap.py")
+        .read_text()
+        .replace("    return Outfit(", "    gone = Frame(s.width, s.height).fill((0, 57, 8, 4), BLUE)\n    return Outfit(remove=gone, ")
+    )
+    (sprite / "outfits/cap.py").write_text(src.replace('Outfit(remove=gone, "cap"', 'Outfit("cap", remove=gone'))
+    render_outfit(sprite, "cap")
+    doc = json.loads((sprite / "outfits/cap/outfit.json").read_text())
+    idle = Frame.open(sprite / doc["actions"]["idle"]["frames"][0][0])
+    base = Frame.open(sprite / "base.png")
+    assert any(base[x, y][3] for y in range(57, 61) for x in range(0, 8))
+    assert all(idle[x, y][3] == 0 for y in range(57, 61) for x in range(0, 8))

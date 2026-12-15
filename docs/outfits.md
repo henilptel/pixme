@@ -4,9 +4,11 @@ An outfit dresses every animation of a sprite without redrawing it: a hat or hea
 with your agent (the `pixel-outfit` skill), or by hand:
 
 ```sh
-pixme outfit santa          # writes outfits/santa/frames/ and outfits/santa/outfit.json
-pixme check                 # checks the actions and every outfit
-pixme sheet nod --outfit santa
+pixme colors                      # the body's colours and the ones actions add: what an outfit needs to know
+pixme outfit santa                # writes outfits/santa/frames/ and outfit.json; notes any missed pixels
+pixme check                       # checks the actions and every outfit
+pixme sheet --all --outfit santa  # every action dressed, on one image
+pixme sheet nod --outfit santa    # each frame of nod, plain and dressed side by side
 ```
 
 `outfits/<name>.py` has one function, `build(s)`, that returns an `Outfit` (`from pixme.sdk import Outfit`). The

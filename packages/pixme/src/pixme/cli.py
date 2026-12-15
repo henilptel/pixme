@@ -81,12 +81,24 @@ def cmd_outfit(args) -> int:
     return 0
 
 
+def cmd_colors(args) -> int:
+    from .look import colours
+
+    print(colours(Path(args.dir)))
+    return 0
+
+
 def cmd_sheet(args) -> int:
     from .look import sheet, sheet_base
 
     root = Path(args.dir)
     if args.base:
         print(sheet_base(root, args.scale, args.small))
+        return 0
+    if args.all:
+        from .look import overview
+
+        print(overview(root, args.outfit))
         return 0
     if args.outfit:
         doc = root / "outfits" / args.outfit / "outfit.json"
@@ -159,7 +171,8 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--dir", default=".", help="sprite folder (default: here)")
         if name == "sheet":
             s.add_argument("--base", action="store_true", help="sheets/_base.png: the base alone, to judge init")
-            s.add_argument("--outfit", help="sheets/<action>.<outfit>.png: the action as this outfit dresses it")
+            s.add_argument("--outfit", help="sheets/<action>.<outfit>.png: each frame plain and as this outfit dresses it")
+            s.add_argument("--all", action="store_true", help="sheets/_all.png (with --outfit: _all.<outfit>.png): every action")
             s.add_argument("--scale", type=int, default=6, help="zoom for the big frames (default 6)")
             s.add_argument("--small", type=int, default=32, help="size of the small strip in px (default 32)")
         s.set_defaults(fn=fn)
@@ -183,6 +196,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--hold", type=int, default=1200, help="ms a one-shot rests on its last frame before it loops (default 1200)")
     s.add_argument("--max-kb", type=int, help="size budget in KiB (default: slack 128, discord 256, gif none)")
     s.set_defaults(fn=cmd_export)
+
+    s = sub.add_parser("colors", help="the body's colours and the ones actions add: what an outfit needs to know")
+    s.add_argument("--dir", default=".", help="sprite folder (default: here)")
+    s.set_defaults(fn=cmd_colors)
 
     s = sub.add_parser("outfit", help="dress every action in outfits/<name>.py: write outfits/<name>/frames and outfit.json")
     s.add_argument("outfits", nargs="*", metavar="OUTFIT", help="default: all")

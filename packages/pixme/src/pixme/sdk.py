@@ -403,11 +403,15 @@ class Outfit:
                 left or up): a pompom or a tassel that swings behind the move. Missing offsets use ``hat``.
     clothes     a Frame: the new clothes drawn on the base at rest, over the whole body; they replace the base's body
                 wherever a frame still shows it
-    recolor     {old colour: new}: the old clothes' colours wherever they show outside the base's body (a raised
-                sleeve), and lone details of a prop colour inside a sleeve
+    recolor     {old colour: new}: the old clothes' fill colours wherever they show outside the base's body (a
+                raised sleeve, which comes in from the canvas edge), and lone details of a prop colour inside a sleeve.
+                List the fill shades, not the outline colours the face and hands share.
     props       colours that belong to props, never to clothes (a laptop's metal): an old-clothes pixel touching one
                 is the prop's edge
-    tinted      colours of the body seen through a tint (a screen's glow): the clothes get the same tint there
+    remove      a Frame: where its pixels are opaque, the base's body is taken away (the old clothes' shape the new
+                ones do not have, such as a hood): clear wherever a frame still shows the base there
+    tinted      colours of the body seen through a tint (a screen's glow): the clothes get the same tint there.
+                "auto" (the default): any colour the base does not have that is within 40 of the base's colour there
     skin        the sprite's skin colours: clothes are not drawn over skin next to something in front of the body,
                 and skin is never mistaken for hair
     behind_hat  {action: colours}: things an action puts on the head that the hat goes over (a headphones' band)
@@ -421,9 +425,10 @@ class Outfit:
         hat: Frame | None = None,
         swing: dict | None = None,
         clothes: Frame | None = None,
+        remove: Frame | None = None,
         recolor: dict | None = None,
         props=(),
-        tinted=(),
+        tinted="auto",
         skin=(),
         behind_hat: dict | None = None,
         leave_out: dict | None = None,
@@ -432,9 +437,10 @@ class Outfit:
         self.hat = hat.copy() if hat is not None else None
         self.swing = {int(k): v.copy() for k, v in (swing or {}).items()}
         self.clothes = clothes.copy() if clothes is not None else None
+        self.remove = remove.copy() if remove is not None else None
         self.recolor = {rgba(k): rgba(v) for k, v in (recolor or {}).items()}
         self.props = {rgba(c) for c in props}
-        self.tinted = {rgba(c) for c in tinted}
+        self.tinted = "auto" if tinted == "auto" else {rgba(c) for c in tinted}
         self.skin = {rgba(c) for c in skin}
         self.behind_hat = {a: {rgba(c) for c in cs} for a, cs in (behind_hat or {}).items()}
         self.left_out = dict(leave_out or {})
