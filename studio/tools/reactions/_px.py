@@ -206,8 +206,9 @@ def shift(img, dx, dy):
 
 
 # ---- writing ----------------------------------------------------------------------------------------------------
-def write(name, frames, notes, loop=False):
-    """frames: [(image, ms)]. Identical frames share one file. Also writes the review GIF and sheet."""
+def write(name, frames, notes, loop=False, outfits=None):
+    """frames: [(image, ms)]. Identical frames share one file. Also writes the review GIF and sheet. outfits: the
+    outfits this animation is made for (it is drawn wearing them), if it belongs only to those."""
     a = D / "anim" / name
     a.mkdir(parents=True, exist_ok=True)
     for f in a.glob("frame-*.png"):
@@ -221,7 +222,8 @@ def write(name, frames, notes, loop=False):
             files.append(im)
             im.save(a / f"frame-{len(files) - 1:02}.png")
         lst.append({"file": f"frame-{keys.index(k):02}.png", "ms": ms})
-    (a / "anim.json").write_text(json.dumps({"action": name, "loop": loop, "frames": lst, "notes": notes}, indent=2) + "\n")
+    meta = {"action": name, "loop": loop, "frames": lst, "notes": notes, **({"outfits": outfits} if outfits else {})}
+    (a / "anim.json").write_text(json.dumps(meta, indent=2) + "\n")
 
     r = D / "export" / "review"
     r.mkdir(parents=True, exist_ok=True)

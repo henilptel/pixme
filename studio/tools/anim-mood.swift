@@ -176,6 +176,7 @@ func render(_ p: Pose, hair: (Int, Int)) -> Img {
             let tx = x + dx, t = ty ?? sy + dy; if tx >= 0, tx < N, t >= 0, t < N { o[t][tx] = f[sy][x] } }
     }
     for sy in 9...42 { put(sy, p.hx, p.hy) }                                               // head
+    let hair = p.phones ? (p.hx, p.hy) : hair   // the headphones' band holds the hair down: no follow-through under it
     for sy in 0...8 { put(sy, hair.0, hair.1) }                                            // crown, a frame late
     if hair.1 < p.hy { for t in (9 + hair.1)..<(9 + p.hy) { put(8, hair.0, 0, to: t) } }   // stretch gap
     if p.phones { drawPhones(&o, p.hx, p.hy, accentColour) }
@@ -250,7 +251,7 @@ do {
         let k = (t + 8) % 16; if k <= 9 { poses[t].notes.append(note(k, right: false)) }
     }
     write("music", loop: true, accent: accent(0xD97757), poses,
-          "Headphones on, eyes closed with a small smile; the head dips 1 px on every beat (100 bpm) swaying left and right with the hair landing late, eighth notes rise and fade on each side.")
+          "Headphones on, eyes closed with a small smile; the head dips 1 px on every beat (100 bpm) swaying left and right, the hair held by the band, eighth notes rise and fade on each side.")
 }
 
 // ---- tired (loop): heavy lids and shading, slow breath, the eyes sink shut, the head droops and catches ------------

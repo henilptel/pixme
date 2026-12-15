@@ -11,6 +11,11 @@ The character is the owner's; all rights reserved (see NOTICE).
 - `tools/reactions/`: one Python script per reaction (laugh, failed, cool...), built from the finished frames'
   own pixels; run `../.venv/bin/python tools/reactions/<name>.py` from this folder to remake `anim/<name>/`.
 
+- `outfits/`: outfits that dress every animation without redrawing it. `outfit.py` finds where the head, hair and
+  body sit in each frame (stored in `outfits/anchors.json` by the frame's hash, so reruns never move them) and applies
+  an outfit module such as `santa.py`: `../.venv/bin/python outfits/outfit.py santa` writes `export/outfits/santa/`
+  and the review files `outfit-review.html` shows.
+
 GitHub is the source of truth. The hub shows what is on `main`: every push that touches `studio/` runs
 `.github/workflows/hub.yml`, which builds the hub and deploys it. Nothing is uploaded from a laptop.
 
