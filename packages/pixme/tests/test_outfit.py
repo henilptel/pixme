@@ -138,3 +138,30 @@ def test_a_body_sunk_low_is_still_found(tmp_path):
     low = Image.new("RGBA", base.size, (0, 0, 0, 0))
     low.alpha_composite(base.crop((0, 0, base.width, base.height - dy)), (0, dy))
     assert matcher.find(low, "body") == (0, dy)
+
+
+def test_a_sleeve_colour_can_be_a_pattern():
+    from pixme.sdk import Outfit
+
+    o = Outfit("x", recolor={"#6C6C6C": lambda x, y: "#000000" if y % 2 else "#FFFFFF"})
+    assert o.sleeve((0x6C, 0x6C, 0x6C, 255), 3, 1) == (0, 0, 0, 255)
+    assert o.sleeve((0x6C, 0x6C, 0x6C, 255), 3, 2) == (255, 255, 255, 255)
+
+
+def test_hide_hair_hides_the_hair_the_hat_does_not_cover(sprite):
+    src = (sprite / "outfits/cap.py").read_text()
+    src = src.replace(".fill((16, 2, 30, 6), BLUE).fill((16, 7, 30, 1), DARK)", ".fill((28, 2, 6, 6), BLUE)")  # narrow
+    (sprite / "outfits/cap.py").write_text(src.replace('Outfit("cap",', 'Outfit("cap", hide_hair=8,'))
+    render_outfit(sprite, "cap")
+    doc = json.loads((sprite / "outfits/cap/outfit.json").read_text())
+    idle = Frame.open(sprite / doc["actions"]["idle"]["frames"][0][0])
+    base = Frame.open(sprite / "base.png")
+    hair = [(x, y) for y in range(8) for x in range(61) if base[x, y][3] and not 28 <= x < 34]
+    assert hair and all(idle[q][3] == 0 for q in hair)
+
+
+def test_a_hole_the_outfit_cuts_is_noted(sprite):
+    src = (sprite / "outfits/cap.py").read_text()
+    src = src.replace("    return Outfit(", "    cut = Frame(s.width, s.height).fill((0, 50, 61, 1), BLUE)\n    return Outfit(")
+    (sprite / "outfits/cap.py").write_text(src.replace('Outfit("cap",', 'Outfit("cap", remove=cut,'))
+    assert "holes the outfit made" in render_outfit(sprite, "cap")

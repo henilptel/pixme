@@ -405,7 +405,8 @@ class Outfit:
                 wherever a frame still shows it
     recolor     {old colour: new}: the old clothes' fill colours wherever they show outside the base's body (a
                 raised sleeve, which comes in from the canvas edge), and lone details of a prop colour inside a sleeve.
-                List the fill shades, not the outline colours the face and hands share.
+                List the fill shades, not the outline colours the face and hands share. A new colour may be a function
+                ``(x, y) -> colour`` of the frame pixel it lands on: a pattern on the sleeve (stripes, checks).
     props       colours that belong to props, never to clothes (a laptop's metal): an old-clothes pixel touching one
                 is the prop's edge
     remove      a Frame: where its pixels are opaque, the base's body is taken away (the old clothes' shape the new
@@ -415,6 +416,8 @@ class Outfit:
     skin        the sprite's skin colours: clothes are not drawn over skin next to something in front of the body,
                 and skin is never mistaken for hair
     behind_hat  {action: colours}: things an action puts on the head that the hat goes over (a headphones' band)
+    hide_hair   a row of the base: the hair above it that the hat does not cover is hidden, as if the hat squashed
+                it; so a hat can be narrower than the hair (a tall cone). None (the default): all the hair shows.
     leave_out   {action: why}: actions not shown with this outfit
     """
 
@@ -431,6 +434,7 @@ class Outfit:
         tinted="auto",
         skin=(),
         behind_hat: dict | None = None,
+        hide_hair: int | None = None,
         leave_out: dict | None = None,
     ):
         self.name, self.notes = name, notes
@@ -438,15 +442,21 @@ class Outfit:
         self.swing = {int(k): v.copy() for k, v in (swing or {}).items()}
         self.clothes = clothes.copy() if clothes is not None else None
         self.remove = remove.copy() if remove is not None else None
-        self.recolor = {rgba(k): rgba(v) for k, v in (recolor or {}).items()}
+        self.recolor = {rgba(k): v if callable(v) else rgba(v) for k, v in (recolor or {}).items()}
         self.props = {rgba(c) for c in props}
         self.tinted = "auto" if tinted == "auto" else {rgba(c) for c in tinted}
         self.skin = {rgba(c) for c in skin}
         self.behind_hat = {a: {rgba(c) for c in cs} for a, cs in (behind_hat or {}).items()}
+        self.hide_hair = None if hide_hair is None else int(hide_hair)
         self.left_out = dict(leave_out or {})
 
     def hat_for(self, offset: int) -> Frame:
         return self.swing.get(offset, self.hat)
+
+    def sleeve(self, old, x: int, y: int) -> tuple:
+        """The new colour for an old-clothes pixel at (x, y) of a frame."""
+        v = self.recolor[old]
+        return rgba(v(x, y)) if callable(v) else v
 
 
 # ---- timing ----

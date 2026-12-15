@@ -106,10 +106,11 @@ class Dresser:
                     f = frame[x, y]
                     if f[3] and f != expected[x, y] and f not in self.hair and f not in behind:
                         front.append((x, y))
-        for y in range(max(0, self.band_row + head[1])):
+        squash = -1 if self.o.hide_hair is None else self.o.hide_hair + head[1]
+        for y in range(max(0, self.band_row + head[1], squash)):
             for x in range(self.w):
-                if not hat[x, y][3] and frame[x, y] in self.hair and not rigid[x, y][3]:
-                    out[x, y] = CLEAR  # lagging hair that would poke out of the head piece
+                if not hat[x, y][3] and frame[x, y] in self.hair and (y < squash or not rigid[x, y][3]):
+                    out[x, y] = CLEAR  # hair under the head piece, or lagging hair that would poke out of it
         stacked = Frame.stack(out, hat)
         for q in front:
             stacked[q] = frame[q]
@@ -188,7 +189,7 @@ class Dresser:
                 if len(patch) < 12:
                     sleeve.update(patch)
         for q in sleeve:
-            out[q] = recolor[frame[q]]
+            out[q] = o.sleeve(frame[q], *q)
         for y in range(h):  # a sleeve's lone detail pixels of a prop colour
             for x in range(w):
                 c = frame[x, y]
@@ -197,7 +198,7 @@ class Dresser:
                     inside = sum(q in sleeve for q in near) >= 2
                     lone = sum(0 <= q[0] < w and 0 <= q[1] < h and frame[q] in props for q in near) <= 1
                     if inside and lone and c in recolor:
-                        out[x, y] = recolor[c]
+                        out[x, y] = o.sleeve(c, x, y)
                         sleeve.add((x, y))
         if self.clothes is None:
             return {"sleeve_px": len(sleeve)}
@@ -210,7 +211,10 @@ class Dresser:
                     differ.add((x, y))
                     changed.update((x + i, y + j) for i in range(-2, 3) for j in range(-2, 3))
 
-        def inside_prop(x, y):  # a prop's pixel that happens to have the base's colour: most neighbours differ
+        def inside_prop(x, y):  # a prop's pixel that happens to have the base's colour: most neighbours differ.
+            # An old-clothes pixel that touches no prop colour is the clothes showing between things in front.
+            if frame[x, y] in old and (x, y) not in edge:
+                return False
             return sum((x + i, y + j) in differ for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j) >= 6
 
         g = self.clothes
@@ -222,7 +226,7 @@ class Dresser:
                 f, b0, gc = frame[x, y], b[p], g[p]
                 if f == b0:
                     if f in old and self._in_sleeve(frame, (x, y), sleeve, old):
-                        out[x, y] = recolor[f]  # an old-clothes pixel surrounded by a sleeve: part of the sleeve
+                        out[x, y] = o.sleeve(f, x, y)  # an old-clothes pixel surrounded by a sleeve: part of the sleeve
                     elif p in self.remove_at and not inside_prop(x, y):
                         out[x, y] = CLEAR  # the old clothes' shape that the new ones do not have
                     elif gc[3] and not (b0 in self.skin and gc != b0 and (x, y) in changed) and not inside_prop(x, y):
@@ -232,7 +236,21 @@ class Dresser:
                         out[x, y] = g2  # a head moved up: the action filled the gap under the chin from the body below
                 elif b0[3] and gc[3] and (f in o.tinted if o.tinted != "auto" else self._auto_tint(f, b0)):
                     out[x, y] = tuple(max(0, min(255, gc[i] + f[i] - b0[i])) for i in range(3)) + (255,)
-        return {"sleeve_px": len(sleeve), "left": self._left(out, frame, sleeve, base_at, old, edge)}
+        return {"sleeve_px": len(sleeve), "left": self._left(out, frame, sleeve, base_at, old, edge), "holes": self._holes(out, frame)}
+
+    def _holes(self, out: Frame, frame: Frame) -> list:
+        """Pixels the outfit made clear between opaque ones (left and right, or above and below): a gap that shows the
+        background through the sprite, such as a neck cut off from the jaw by ``remove``."""
+
+        def solid(x, y):
+            return 0 <= x < self.w and 0 <= y < self.h and out[x, y][3] > 0
+
+        return [
+            (x, y)
+            for y in range(self.h)
+            for x in range(self.w)
+            if frame[x, y][3] and not out[x, y][3] and (solid(x - 1, y) and solid(x + 1, y) or solid(x, y - 1) and solid(x, y + 1))
+        ]
 
     def _lifted(self, f, p):
         """The clothes for a gap under the chin that the action filled with the body one or two rows below, or None."""
@@ -323,12 +341,13 @@ def render_outfit(root: Path, name: str) -> str:
     d = Dresser(Frame.open(root / m["base"]), m.get("hints", {}), o)
     shown, hidden = plan(m, o)
     out = root / "outfits" / name
-    entries, left = {}, {}
+    entries, left, holes = {}, {}, {}
     for n in shown:
         a = m["actions"][n]
         notes = []
         frames = [(Frame.open(root / f), ms) for f, ms in a["frames"]] if a.get("outfits") else dress_action(root, a, d, n, notes)
         left[n] = [(f, x.get("left", [])) for (f, _), x in zip(a["frames"], notes, strict=False)]
+        holes[n] = [(f, x.get("holes", [])) for (f, _), x in zip(a["frames"], notes, strict=False)]
         folder = out / "frames" / n
         folder.mkdir(parents=True, exist_ok=True)
         files, order = [], []
@@ -351,8 +370,10 @@ def render_outfit(root: Path, name: str) -> str:
             shutil.rmtree(p)
     doc = {"version": FORMAT, "name": name, "notes": o.notes, "actions": entries, "left_out": dict(sorted(hidden.items()))}
     (out / "outfit.json").write_text(mf.dumps(doc))
-    left = leftover_report(left)
+    left, holes = leftover_report(left), leftover_report(holes)
     line = f"{name}: {len(entries)} actions dressed, {len(hidden)} not shown -> outfits/{name}/"
+    if holes:
+        line += f"\nnote: holes the outfit made, where the background shows through (x,y as in the frame):{holes}"
     return line + (f"\nnote: old clothes' colours left (look at these; x,y as in the frame):{left}" if left else "")
 
 
@@ -371,7 +392,7 @@ def check_outfit(root: Path, name: str) -> list[tuple[str, str]]:
     shown, hidden = plan(m, o)
     if sorted(doc.get("actions", {})) != sorted(shown):
         return [("fail", "the outfit's actions changed: run pixme outfit")]
-    stale, left = [], {}
+    stale, left, holes = [], {}, {}
     for n in shown:
         a = m["actions"][n]
         if "anchors" not in a:
@@ -379,20 +400,23 @@ def check_outfit(root: Path, name: str) -> list[tuple[str, str]]:
         notes = []
         want = [(Frame.open(root / f), ms) for f, ms in a["frames"]] if a.get("outfits") else dress_action(root, a, d, n, notes)
         left[n] = [(f, x.get("left", [])) for (f, _), x in zip(a["frames"], notes, strict=False)]
+        holes[n] = [(f, x.get("holes", [])) for (f, _), x in zip(a["frames"], notes, strict=False)]
         have = doc["actions"][n]["frames"]
         if len(have) != len(want) or any(ms != hm or Frame.open(root / hf) != f for (f, ms), (hf, hm) in zip(want, have, strict=False)):
             stale.append(n)
     if stale:
         return [("fail", f"frames are stale for {', '.join(stale[:5])}: run pixme outfit")]
     out = [("pass", f"{len(shown)} actions dressed, {len(hidden)} not shown")]
-    left = leftover_report(left)
+    left, holes = leftover_report(left), leftover_report(holes)
+    if holes:
+        out.append(("note", "holes the outfit made, where the background shows through (x,y as in the frame):" + holes))
     if left:
         out.append(("note", "old clothes' colours left (look at these; x,y as in the frame):" + left))
     return out
 
 
 def leftover_report(left: dict) -> str:
-    """One line per action whose dressing missed old clothes' pixels: in how many frames, and where the most are."""
+    """One line per action with pixels to look at (missed old clothes, holes): in how many frames, where the most are."""
     rows = []
     for n, frames in left.items():
         hit = [(f, q) for f, q in dict(frames).items() if q]
