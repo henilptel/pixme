@@ -88,17 +88,19 @@ header .mark { flex:none; }
   height:calc(100dvh - var(--top, 80px) - 4px); }
 /* The diary is a list of the days you made something, newest first. No empty calendar. */
 .days { overflow:auto; align-self:stretch; padding:2px 2px 24px; margin:-2px; }
-.days h3 { margin:10px 0 6px; font-size:13px; font-weight:600; color:var(--ink-2); }
+.days h3 { margin:14px 0 6px; padding:0 12px; font-size:13px; font-weight:600; color:var(--ink-2); }
 .days h3:first-child { margin-top:4px; }
-.drow { display:grid; grid-template-columns:44px 1fr auto; align-items:center; gap:12px; width:100%; padding:8px 10px; border-radius:10px; text-align:left; }
-.drow:hover { background:var(--ground-2); }
-.drow[aria-current="true"] { background:var(--ground-2); box-shadow:inset 0 0 0 1px var(--line); }
-.drow .dd { display:flex; flex-direction:column; font-size:22px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
-.drow .dd small { font-size:11px; font-weight:500; color:var(--ink-2); margin-top:3px; }
+/* Rows line up with the month heading, sit 2 px apart, and only the open one is filled. */
+.drow { display:grid; grid-template-columns:40px 1fr auto; align-items:center; gap:14px; width:100%; padding:10px 12px; margin-bottom:2px; border-radius:10px; text-align:left; }
+.drow:hover { background:color-mix(in srgb, var(--ground-2) 55%, transparent); }
+.drow[aria-current="true"] { background:var(--ground-2); }
+.drow .dd { display:flex; flex-direction:column; font-size:20px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+.drow .dd small { font-size:11px; font-weight:500; color:var(--ink-2); margin-top:4px; }
 .drow .ff { display:flex; gap:4px; min-width:0; overflow:hidden; }
-.drow .ff img { width:44px; height:44px; border-radius:6px; background:var(--ground-2); flex:none; }
-.drow:hover .ff img, .drow[aria-current="true"] .ff img { background:var(--ground); }
-.drow .nn { color:var(--ink-2); font-size:14px; font-variant-numeric:tabular-nums; }
+.drow .ff img { width:40px; height:40px; border-radius:5px; background:var(--ground-2); flex:none; }
+.drow[aria-current="true"] .ff img { background:var(--ground); }
+.drow .nn { color:var(--ink-2); font-size:13px; font-variant-numeric:tabular-nums; }
+.drow[aria-current="true"] .nn { color:var(--ink); }
 .dayrow { min-height:0; display:flex; flex-direction:column; }
 .dayrow h2 { margin:4px 0 14px; font-size:20px; font-weight:600; display:flex; align-items:baseline; gap:10px; }
 .dayrow h2 em { font-style:normal; font-weight:400; font-size:14px; color:var(--ink-2); }
