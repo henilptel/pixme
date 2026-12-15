@@ -1,5 +1,5 @@
 import Cocoa
-// Head-motion animations for the 61 x 61 pixel-me sprite (merch/me-raised.png): nod, look, sleep, wake.
+// Head-motion animations for the 61 x 61 pixel-me sprite (anim/idle/frame-00.png): nod, look, sleep, wake.
 // Rules: anim/SPEC.md. Whole pixels only, every colour is read from the base sprite.
 //  - Head layer = rows 0...39 plus the jaw (row 40, x 26...36) and the chin line (row 41, x 28...33): in this file
 //    the chin sits 2 rows lower than the spec's "row 39". Body = the rest. Behind the head, the neck (row 42) is
@@ -27,7 +27,7 @@ func save(_ img: Img, _ p: String) {
     try! r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: p))
 }
 
-let base = load(root + "/merch/me-raised.png")
+let base = load(root + "/anim/idle/frame-00.png")
 func col(_ x: Int, _ y: Int, _ hex: UInt32) -> UInt32 {   // a colour from the sprite, checked so a moved source fails loudly
     let c = base[y][x]; precondition(c == hex << 8 | 255, "colour at \(x),\(y) is \(String(c, radix: 16))"); return c }
 let skin = col(30, 33, 0xF0E6DD), lidShade = col(29, 25, 0xE1D3CD)

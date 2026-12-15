@@ -1,10 +1,10 @@
 import Cocoa
 // anim-expr: three facial actions for the pixel-me sprite (spec: anim/SPEC.md): surprised, celebrate, camera.
-// Edits whole pixels of merch/me-raised.png (61 x 61) by copying the sprite's own stored bytes.
+// Edits whole pixels of anim/idle/frame-00.png (61 x 61) by copying the sprite's own stored bytes.
 // Accents: blush E5B6B0 (allowed by the spec), confetti gold FFC83D.
 // Usage: swift tools/anim-expr.swift   (paths are found from this file; writes only anim/surprised, anim/celebrate, anim/camera)
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-let src = NSBitmapImageRep(data: try! Data(contentsOf: root.appendingPathComponent("merch/me-raised.png")))!
+let src = NSBitmapImageRep(data: try! Data(contentsOf: root.appendingPathComponent("anim/idle/frame-00.png")))!
 let N = 61
 precondition(src.pixelsWide == N && src.pixelsHigh == N)
 typealias Img = [[UInt32]]   // 0xRRGGBBAA, 0 = transparent

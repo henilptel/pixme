@@ -1,6 +1,6 @@
 import Cocoa
 // anim-fx: actions with small effects for the pixel-me sprite (see anim/SPEC.md).
-//   thinking, working (loops) and celebrate, camera, alert (one shot), from merch/me-raised.png (61 x 61).
+//   thinking, working (loops) and celebrate, camera, alert (one shot), from anim/idle/frame-00.png (61 x 61).
 // Usage: swift tools/anim-fx.swift          (paths are found from this file's own location)
 // Every colour except the two accents (confetti gold, sweat blue) is read from the base sprite.
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -19,7 +19,7 @@ struct Cv {
 }
 
 // ---- base sprite (raw bytes, no colour conversion) ----------------------------------------------------
-let src = NSBitmapImageRep(data: try! Data(contentsOf: root.appendingPathComponent("merch/me-raised.png")))!
+let src = NSBitmapImageRep(data: try! Data(contentsOf: root.appendingPathComponent("anim/idle/frame-00.png")))!
 precondition(src.pixelsWide == N && src.pixelsHigh == N)
 var base = Cv()
 for y in 0..<N { for x in 0..<N {

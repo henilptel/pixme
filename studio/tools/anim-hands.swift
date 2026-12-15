@@ -1,5 +1,5 @@
 import Cocoa
-// Hand animations for the 61 x 61 pixel-me sprite (merch/me-raised.png): hello, bye, coffee, facepalm.
+// Hand animations for the 61 x 61 pixel-me sprite (anim/idle/frame-00.png): hello, bye, coffee, facepalm.
 // Rules: anim/SPEC.md. Whole pixels only; every colour is copied from the base sprite's stored bytes, except one
 // accent per action (coffee: the mug).
 //  - One hand style for all actions: the character's right hand (viewer's left), a 1 px dark outline in the jaw's
@@ -27,7 +27,7 @@ func save(_ img: Img, _ p: String) {
     try! r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: p))
 }
 
-let base = load(root + "/merch/me-raised.png")
+let base = load(root + "/anim/idle/frame-00.png")
 func pal(_ hex: UInt32) -> UInt32 {   // a colour that exists in the sprite (fails loudly if the base changes)
     let c = hex << 8 | 255
     precondition(base.contains { $0.contains(c) }, "colour \(String(hex, radix: 16)) is not in the base sprite"); return c }

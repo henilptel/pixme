@@ -1,0 +1,45 @@
+name: hub
+
+# The hub at pixme.henilbuilds.tech is built from main and only from main: every push that touches studio/ (or the
+# export code it uses) rebuilds it with studio/build-hub.py and deploys it to the Cloudflare Worker "pixme".
+# Secrets: HUB_TOKEN (the secret part of the file links; changing it breaks every shared link) and
+# CLOUDFLARE_API_TOKEN (Workers deploy). Variable: CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths: ["studio/**", "packages/pixme/src/pixme/export.py", ".github/workflows/hub.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hub
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # build-hub.py dates a new animation by the commit that added it
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ./packages/pixme
+      - name: The file links' token
+        env:
+          HUB_TOKEN: ${{ secrets.HUB_TOKEN }}
+        run: |
+          test -n "$HUB_TOKEN" || { echo "HUB_TOKEN is not set: refusing to build with a new token"; exit 1; }
+          printf '%s\n' "$HUB_TOKEN" > studio/.hub-token
+      - run: python build-hub.py
+        working-directory: studio
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: studio
+          command: deploy

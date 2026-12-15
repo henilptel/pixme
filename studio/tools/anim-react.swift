@@ -1,5 +1,5 @@
 import Cocoa
-// anim-react: reaction animations for the pixel-me sprite (merch/me-raised.png, 61 x 61): approved, shrug, poke (one shot)
+// anim-react: reaction animations for the pixel-me sprite (anim/idle/frame-00.png, 61 x 61): approved, shrug, poke (one shot)
 // and listen (loop). Rules: anim/SPEC.md. Whole pixels only; every colour is copied from the base sprite's stored bytes,
 // plus at most one accent per action (approved: GitHub green, poke: the deeper blush E5B6B0).
 //  - Head layer = rows 0...39, the jaw (row 40, x 26...36) and the chin line (row 41, x 28...33); body = the rest.
@@ -32,7 +32,7 @@ func save(_ img: Img, _ p: String) {
     precondition(load(p) == img, "\(p) did not round-trip byte for byte")
 }
 
-let base = load(root + "/merch/me-raised.png")
+let base = load(root + "/anim/idle/frame-00.png")
 func col(_ x: Int, _ y: Int, _ hex: UInt32) -> UInt32 {   // a colour from the sprite, checked so a changed base fails loudly
     let c = base[y][x]; precondition(c == hex << 8 | 255, "colour at \(x),\(y) is \(String(c, radix: 16))"); return c }
 let skin = col(30, 33, 0xF0E6DD), skinLight = col(21, 27, 0xF3EAE4), lidShade = col(29, 25, 0xE1D3CD)

@@ -1,5 +1,5 @@
 import Cocoa
-// Gaze and task animations for the 61 x 61 pixel-me sprite (merch/me-raised.png): glance-left, glance-right,
+// Gaze and task animations for the 61 x 61 pixel-me sprite (anim/idle/frame-00.png): glance-left, glance-right,
 // searching, sending. Rules: anim/SPEC.md. Whole pixels only; every colour except one accent per action is
 // copied as stored bytes from the base sprite.
 //  - Layers as in anim-head.swift: head = rows 0...39 + jaw (row 40, x 26...36) + chin (row 41, x 28...33),
@@ -30,7 +30,7 @@ func save(_ img: Img, _ p: String) {
     try! r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: p))
 }
 
-let base = load(root + "/merch/me-raised.png")
+let base = load(root + "/anim/idle/frame-00.png")
 func col(_ x: Int, _ y: Int, _ hex: UInt32) -> UInt32 {   // a colour from the sprite, checked so a moved source fails loudly
     let c = base[y][x]; precondition(c == hex << 8 | 255, "colour at \(x),\(y) is \(String(c, radix: 16))"); return c }
 let skin = col(30, 33, 0xF0E6DD), white25 = col(21, 25, 0xD1D2D1), white26 = col(20, 26, 0xF5F8F8)

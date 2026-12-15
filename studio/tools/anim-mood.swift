@@ -1,6 +1,6 @@
 import Cocoa
 // anim-mood: idle-depth and mood animations for the pixel-me sprite (spec: anim/SPEC.md).
-//   fidget, yawn (one shot) and music, tired (loops), from merch/me-raised.png (61 x 61).
+//   fidget, yawn (one shot) and music, tired (loops), from anim/idle/frame-00.png (61 x 61).
 // Layers as in anim-head: head = rows 0...39 + jaw (row 40, x 26...36) + chin line (row 41, x 28...33); the crown
 // (rows 0...8) lands a frame after the head. Every colour is read from the sprite, plus at most one accent per action.
 // Usage: swift tools/anim-mood.swift        (writes anim/<action>/frame-NN.png + anim.json)
@@ -24,7 +24,7 @@ func save(_ img: Img, _ p: String) {
     try! r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: p))
 }
 
-let base = load(root + "/merch/me-raised.png")
+let base = load(root + "/anim/idle/frame-00.png")
 func col(_ x: Int, _ y: Int, _ hex: UInt32) -> UInt32 {   // a sprite colour, checked so a changed source fails loudly
     let c = base[y][x]; precondition(c == hex << 8 | 255, "colour at \(x),\(y) is \(String(c, radix: 16))"); return c }
 func accent(_ hex: UInt32) -> UInt32 { hex << 8 | 255 }

@@ -1,5 +1,5 @@
 import Cocoa
-// anim-work: more "working" loops for the pixel-me sprite (merch/me-raised.png, 61 x 61; rules in anim/SPEC.md).
+// anim-work: more "working" loops for the pixel-me sprite (anim/idle/frame-00.png, 61 x 61; rules in anim/SPEC.md).
 //   working-typing    MacBook lid from behind with a lit apple, screen glow, eyes on the screen, shoulders alternate with the keys
 //   working-coding    "</>" and "{}" are typed in the top corners, the eyes glance up at each, then they fade
 //   working-building  a progress bar fills in chunks, stalls, completes with a flash and a small nod, then resets
@@ -28,7 +28,7 @@ func save(_ img: Img, _ p: String) {
     try! r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: p))
 }
 
-let base = load(root + "/merch/me-raised.png")
+let base = load(root + "/anim/idle/frame-00.png")
 let used = Set(base.joined())
 func pal(_ hex: UInt32) -> UInt32 {   // a colour the sprite already uses; fails loudly if the base changes
     let c = hex << 8 | 255; precondition(used.contains(c), "colour \(String(hex, radix: 16)) is not in the sprite"); return c }

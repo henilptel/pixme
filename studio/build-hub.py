@@ -1,7 +1,9 @@
-"""Build (and optionally publish) the pixme hub from the frames in anim/.
+"""Build the pixme hub from the frames in anim/, into deploy/.
 
-    ../.venv/bin/python build-hub.py            build deploy/   (from studio/)
-    ../.venv/bin/python build-hub.py --deploy   build, then upload to pixme.henilbuilds.tech
+    ../.venv/bin/python build-hub.py            (from studio/; open deploy/index.html or parade.html to preview)
+
+Publishing is GitHub's job: .github/workflows/hub.yml builds and deploys on every push to main that touches studio/,
+so the hub always shows what is on main. Nothing is uploaded from a laptop.
 
 A new animation is a folder anim/<name>/ with frame-NN.png (61 x 61) and anim.json
 ({"action", "loop", "frames": [{"file", "ms"}], "notes"}). This script does the rest:
@@ -11,17 +13,15 @@ A new animation is a folder anim/<name>/ with frame-NN.png (61 x 61) and anim.js
   deploy/                   the site: index.html, export/, vendor/, icons/, and every file to take
   deploy/f/<token>/         <name>.gif, -anim.png (APNG), -emoji.gif, -sheet.zip, -frames.zip,
                             index.json and README.txt; the token in .hub-token keeps links stable
-The day an animation was made is set once, the first time it is built, in hub-dates.json.
-Needs the pixme virtualenv (for pixme's GIF, APNG and sheet writers) and, for --deploy, npx wrangler.
+The day an animation was made: hub-dates.json, else the day its anim.json was first committed.
+Needs the pixme virtualenv (for pixme's GIF, APNG and sheet writers).
 """
 import datetime
 import json
-import os
 import re
 import secrets
 import shutil
 import subprocess
-import sys
 import zipfile
 from pathlib import Path
 
@@ -78,13 +78,20 @@ for r, n in enumerate(names):
 atlas.save(D / 'export' / 'wall-atlas.png', optimize=True)
 (D / 'export' / 'wall-atlas.json').write_text(json.dumps(rows, separators=(',', ':')))
 
-# 3. The page's animation list. A new animation gets today's date, once.
+# 3. The page's animation list. The day an animation was made: hub-dates.json if it is listed there, else the day its
+#    anim.json was first committed (so GitHub decides, and CI needs to write nothing back), else today (not committed).
 dates_file = D / 'hub-dates.json'
 dates = json.loads(dates_file.read_text()) if dates_file.exists() else []
 known = {n for n, _ in dates}
 today = datetime.date.today().isoformat()
-dates = [[n, today] for n in names if n not in known] + [[n, d] for n, d in dates if n in names]
-dates_file.write_text('[\n' + ',\n'.join(json.dumps(x) for x in dates) + '\n]\n')
+
+
+def first_commit(n):
+    r = subprocess.run(['git', 'log', '--diff-filter=A', '--format=%as', '--', f'anim/{n}/anim.json'], cwd=D, capture_output=True, text=True)
+    return (r.stdout.split() or [today])[-1]
+
+
+dates = [[n, first_commit(n)] for n in names if n not in known] + [[n, d] for n, d in dates if n in names]
 dates.sort(key=lambda x: x[1], reverse=True)   # newest day first; order within a day is kept
 rowtext = [json.dumps([n, d, sum(f['ms'] for f in meta[n]['frames']), int(bool(meta[n].get('loop'))), meta[n].get('notes', '')[:240]],
                       separators=(',', ':'), ensure_ascii=False)
@@ -148,9 +155,3 @@ size = sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file())
 new = [n for n, d in dates if d == today and n not in known]
 print(f'{len(names)} animations, {size / 1e6:.1f} MB in {OUT}'
       + (f'; remade {", ".join(made)}' if made else '') + (f'; new today: {", ".join(new)}' if new else ''))
-
-if '--deploy' in sys.argv:
-    r = subprocess.run(['npx', 'wrangler', 'deploy'], cwd=D, env={**os.environ, 'WRANGLER_HIDE_BANNER': 'true'},
-                       capture_output=True, text=True)
-    print('\n'.join(line for line in (r.stdout + r.stderr).splitlines() if 'Uploaded' in line or 'ERROR' in line or 'custom domain' in line))
-    sys.exit(r.returncode)
