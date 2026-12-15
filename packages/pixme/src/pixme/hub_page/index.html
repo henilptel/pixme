@@ -56,7 +56,8 @@ header { display:flex; align-items:center; gap:clamp(14px, 2vw, 26px); padding:2
 .find .clr { width:26px; height:26px; border-radius:6px; display:grid; place-items:center; flex:none; }
 .find .clr:hover { background:var(--line); }
 .find .clr[hidden] { display:none; }
-.views { margin-left:auto; display:flex; gap:20px; }
+.views { margin-left:auto; display:flex; gap:20px; flex:none; }
+header .mark { flex:none; }
 .views button { padding:6px 0; color:var(--ink-2); font-size:15px; font-weight:600; }
 .views button:hover { color:var(--ink); }
 .views button[aria-pressed="true"] { color:var(--ink); box-shadow:inset 0 -2px 0 var(--ink); }
@@ -81,7 +82,6 @@ header { display:flex; align-items:center; gap:clamp(14px, 2vw, 26px); padding:2
 .fig:focus-visible::after { opacity:1; }
 
 #found { display:none; gap:16px 10px; padding:2px clamp(16px, 2.4vw, 34px) 140px; }
-#found p { color:var(--ink-2); }
 
 /* ---------- diary: a small month on the left, the chosen day on the right; the page itself never scrolls ---------- */
 #diary { display:none; grid-template-columns:minmax(280px, 340px) 1fr; gap:clamp(24px, 4vw, 56px); padding:8px clamp(16px, 2.4vw, 34px) 0;
@@ -109,6 +109,7 @@ header { display:flex; align-items:center; gap:clamp(14px, 2vw, 26px); padding:2
   .days { overflow:visible; padding-bottom:0; }
 }
 .daygrid { display:grid; }
+.none-found { grid-column:1 / -1; margin:0; padding:2px 0 4px; color:var(--ink-2); font-size:15px; }
 .daygrid, #found { grid-template-columns:repeat(auto-fill, minmax(var(--s, 132px), 1fr)); gap:16px 10px; }
 .daygrid .fig img, #found .fig img { width:100%; height:auto; aspect-ratio:1; }
 .daygrid .fig .nm, #found .fig .nm { width:100%; }
@@ -252,7 +253,7 @@ header { display:flex; align-items:center; gap:clamp(14px, 2vw, 26px); padding:2
 const PX = 61, BIG = 976, FILES_DIR = "files";
 const DATA = [
 // DATA:END
-].map(([n, d, ms, l]) => ({ n, d, ms, l }));
+].map(([n, d, ms, l, t]) => ({ n, d, ms, l, t }));
 const TODAY = new Date().toLocaleDateString("en-CA");   // YYYY-MM-DD in your own time zone
 const $ = id => document.getElementById(id);
 const gif = n => fileUrl(n, "GIF");
@@ -375,9 +376,18 @@ $("q").addEventListener("input", e => { $("qClear").hidden = !e.target.value;
   const q = e.target.value.trim().toLowerCase(), f = $("found");
   if (!q) { f.style.display = "none"; parade.style.display = ""; return; }
   view("parade"); parade.style.display = "none"; f.style.display = "grid"; f.innerHTML = "";
-  const hits = DATA.filter(x => x.n.includes(q));
-  hits.forEach(it => { const b = fig(it, SIZE); b.querySelector(".nm").style.opacity = 1; f.appendChild(b); });
-  if (!hits.length) f.innerHTML = "<p>Nothing by that name.</p>";
+  // Names first, then animations whose description mentions it ("side" finds the glances and look).
+  const byName = DATA.filter(x => x.n.includes(q)), byNote = DATA.filter(x => !x.n.includes(q) && (x.t || "").toLowerCase().includes(q));
+  const hits = [...byName, ...byNote];
+  hits.forEach(it => f.appendChild(fig(it, SIZE)));
+  if (hits.length) return;
+  // Nothing matched: one quiet line, then never a dead end — the closest names, or else everything, newest first.
+  const pairs = w => new Set([...w].map((c, i) => w.slice(i, i + 2)).filter(x => x.length === 2));
+  const qp = pairs(q), near = DATA.map(x => [x, [...pairs(x.n)].filter(p => qp.has(p)).length]).filter(([, k]) => k).sort((a, b) => b[1] - a[1]).map(([x]) => x);
+  const show = near.length ? near.slice(0, 8) : DATA;
+  const line = document.createElement("p"); line.className = "none-found";
+  line.textContent = `Nothing called “${e.target.value.trim()}”. ${near.length ? "Closest:" : "Here is everything."}`;
+  f.appendChild(line); show.forEach(it => f.appendChild(fig(it, SIZE)));
 });
 
 // ---------- diary ----------

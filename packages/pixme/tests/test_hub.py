@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 from pixme.cli import main
@@ -13,7 +14,10 @@ OWNER = ("henil", "files_token", "../f/")  # the owner's name and domain, the ol
 
 def test_hub_full(tmp_path):
     out = tmp_path / "hub"
+    before = (FULL / "hub-dates.json").read_text()
     assert main(["hub", "--dir", str(FULL), "--out", str(out), "--title", "Full"]) == 0
+    assert (FULL / "hub-dates.json").read_text() == before  # every date known: the file is left as it was
+    dates = json.loads(before)
     m = json.loads((FULL / "sprite.json").read_text())["actions"]
     for p in (
         "index.html",
@@ -39,14 +43,15 @@ def test_hub_full(tmp_path):
     assert block.group(1) == 'const PX = 61, BIG = 976, FILES_DIR = "files";'
     rows = json.loads("[" + block.group(2) + "]")
     assert {r[0] for r in rows} == set(m)
-    for n, made, ms, loop in rows:
+    for n, made, ms, loop, notes in rows:
         assert ms == sum(t for _, t in m[n]["frames"]) and loop == int(m[n]["loop"])
-        assert re.fullmatch(r"\d{4}-\d\d-\d\d", made)
+        assert made == dates[n] and notes == m[n].get("notes", "")[:240]
+    assert [r[1] for r in rows] == sorted((r[1] for r in rows), reverse=True)  # newest day first
     assert "<title>Full</title>" in page and "{{" not in page
 
     index = json.loads((out / "files" / "index.json").read_text())
     assert list(index) == [r[0] for r in rows]
-    for n, made, ms, loop in rows:
+    for n, made, ms, loop, _ in rows:
         assert index[n] == {
             "gif": f"{n}.gif",
             "apng": f"{n}-anim.png",
@@ -68,16 +73,26 @@ def test_hub_full(tmp_path):
 
 
 def test_hub_secret_path_is_kept_and_dates_stay(tmp_path):
-    out = tmp_path / "hub"
-    assert main(["hub", "--dir", str(FULL), "--out", str(out), "--secret"]) == 0
+    sprite = tmp_path / "sprite"
+    shutil.copytree(FULL, sprite)
+    out = sprite / "hub"
+    assert main(["hub", "--dir", str(sprite), "--secret"]) == 0
     (token,) = [p.name for p in (out / "files").iterdir()]
+    # A date missing from hub-dates.json comes back from the last build, not from the frame files' times.
+    dates_file = sprite / "hub-dates.json"
+    dates = json.loads(dates_file.read_text())
     index = out / "files" / token / "index.json"
     data = json.loads(index.read_text())
-    data["idle"]["made"] = "2020-01-02"  # an earlier build's date is kept, not re-read from the frames
+    data["idle"]["made"] = "2020-01-02"
     index.write_text(json.dumps(data))
+    del dates["idle"]
+    dates["wake"] = "2021-03-04"  # a hand edit wins
+    dates_file.write_text(json.dumps(dates))
     (out / "keep.txt").write_text("not ours")
-    assert main(["hub", "--dir", str(FULL), "--out", str(out), "--secret"]) == 0
+    assert main(["hub", "--dir", str(sprite), "--secret"]) == 0
     assert [p.name for p in (out / "files").iterdir()] == [token]
     assert f'FILES_DIR = "files/{token}"' in (out / "index.html").read_text()
-    assert json.loads(index.read_text())["idle"]["made"] == "2020-01-02"
+    after = json.loads(dates_file.read_text())
+    assert after["idle"] == "2020-01-02" and after["wake"] == "2021-03-04"
+    assert json.loads(index.read_text())["wake"]["made"] == "2021-03-04"
     assert (out / "keep.txt").exists()

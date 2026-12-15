@@ -69,16 +69,20 @@ def hub(root: Path, out: Path | None = None, title: str | None = None, secret: b
     scale = max(1, 1000 // px)  # the full files are about 1000 px, at a whole-number zoom
     big = px * scale
 
-    # The day each action was made: kept from the last build's index.json, so it never moves; a new action gets the
-    # newest modification date of its frame files (the day it was last rendered).
+    # The day each action was made lives in <root>/hub-dates.json, next to sprite.json, so it travels with the sprite
+    # (a fresh clone keeps it). A new action takes the last build's date, else the newest of its frame files; once.
     old, token = _old(out)
-    made = {}
+    dates_file = root / "hub-dates.json"
+    made = json.loads(dates_file.read_text()) if dates_file.exists() else {}
     for n in names:
-        if "made" in old.get(n, {}):
-            made[n] = old[n]["made"]
-        else:
-            t = max((root / f).stat().st_mtime for f, _ in m["actions"][n]["frames"])
-            made[n] = datetime.date.fromtimestamp(t).isoformat()
+        if n not in made:
+            if "made" in old.get(n, {}):
+                made[n] = old[n]["made"]
+            else:
+                t = max((root / f).stat().st_mtime for f, _ in m["actions"][n]["frames"])
+                made[n] = datetime.date.fromtimestamp(t).isoformat()
+    made = {n: made[n] for n in names}
+    dates_file.write_text(json.dumps(made, indent=1) + "\n")
     order = sorted(names, key=lambda n: made[n], reverse=True)  # newest day first; sprite.json order within a day
 
     for name in OURS:
@@ -143,11 +147,14 @@ Links are relative to this folder. Example: {order[0]}.gif
 """)
 
     # The page, its encoder and its icons.
-    rows = [json.dumps([n, made[n], index[n]["ms"], int(bool(index[n]["loop"]))], separators=(",", ":")) for n in order]
+    rows = [
+        json.dumps([n, made[n], index[n]["ms"], int(bool(index[n]["loop"])), m["actions"][n].get("notes", "")[:240]], separators=(",", ":"))
+        for n in order
+    ]
     block = (
-        "// DATA:BEGIN (written by pixme hub from sprite.json; edit that, not this)\n"
+        "// DATA:BEGIN (written by pixme hub from sprite.json and hub-dates.json; edit those, not this)\n"
         f"const PX = {px}, BIG = {big}, FILES_DIR = {json.dumps(files_dir)};\nconst DATA = [\n "
-        + ",\n ".join(",".join(rows[i : i + 4]) for i in range(0, len(rows), 4))
+        + ",\n ".join(rows)
         + "\n// DATA:END\n"
     )
     page = (PAGE / "index.html").read_text()
