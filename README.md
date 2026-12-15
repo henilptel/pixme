@@ -47,6 +47,7 @@ uv tool install pixme      # or: pipx install pixme
 - [Install](docs/install.md): other agents and the CLI
 - [Writing animations](docs/writing-actions.md): make your own
 - [Export](docs/export.md): GIF, emoji, web, sprite sheet
+- [Hub](docs/hub.md): `pixme hub`, a website of every animation to preview and download
 - [Demo](examples/demo/): a finished sprite with 14 animations
 - [Full set](examples/full/): all 33 animations of the same character
 

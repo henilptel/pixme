@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<base href="export/">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="manifest" href="../icons/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="{{title}}">
+<meta name="theme-color" content="#dedad3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1f1d" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Jersey+10&display=swap">
+<style>
+/* Stone in light mode, charcoal in dark; follows the system setting. */
+:root {
+  color-scheme:light dark;
+  --ground:#dedad3; --ground-2:#d2cdc4; --ink:#2a2724; --ink-2:#645f58; --line:#c2bcb2;
+  --card:#fbfaf8; --card-2:#efece7; --card-3:#e0dbd3; --mark:#b5553a;
+  --drawer:cubic-bezier(.32,.72,0,1); --out:cubic-bezier(.23,1,.32,1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground:#1f1f1d; --ground-2:#2a2a27; --ink:#ecebe6; --ink-2:#a3a29b; --line:#3a3a36;
+    --card:#2c2c29; --card-2:#3a3a36; --card-3:#4a4a45; --mark:#e07a52;
+  }
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { background:var(--ground); color:var(--ink); font:16px/1.5 "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing:antialiased; min-height:100vh; }
+::selection { background:var(--ink); color:var(--ground); }
+img { image-rendering:pixelated; display:block; -webkit-user-drag:none; user-select:none; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:10px; }
+.name { font-family:"Jersey 10", monospace; font-weight:400; }
+html:has(body.carding) { overflow:hidden; }
+.card { overscroll-behavior:contain; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#srList:focus-within { position:static; width:auto; height:auto; clip-path:none; white-space:normal; display:flex; flex-wrap:wrap; gap:6px; padding:0 clamp(16px, 2.4vw, 34px) 12px; }
+#srList button { padding:5px 10px; border-radius:7px; box-shadow:inset 0 0 0 1px var(--line); font-size:14px; }
+
+header { display:flex; align-items:center; gap:clamp(14px, 2vw, 26px); padding:20px clamp(16px, 2.4vw, 34px) 14px; }
+.mark { font-size:40px; line-height:1; margin:0; font-weight:400; }
+/* Search: a quiet filled field with a magnifier; a clear button appears once you type. */
+.find { flex:1; min-width:0; max-width:320px; display:flex; align-items:center; gap:8px; height:38px; padding:0 6px 0 12px; border-radius:10px;
+  background:var(--ground-2); box-shadow:inset 0 0 0 1px transparent; transition:box-shadow .15s, background-color .15s; cursor:text; }
+.find:hover { box-shadow:inset 0 0 0 1px var(--line); }
+.find:focus-within { box-shadow:inset 0 0 0 1.5px var(--ink); background:var(--ground); }
+.find svg { width:16px; height:16px; flex:none; fill:none; stroke:var(--ink-2); stroke-width:2; stroke-linecap:round; }
+.find input { all:unset; flex:1; min-width:0; font-size:16px; color:var(--ink); }
+.find input::placeholder { color:var(--ink-2); }
+.find input::-webkit-search-cancel-button { display:none; }
+.find .clr { width:26px; height:26px; border-radius:6px; display:grid; place-items:center; flex:none; }
+.find .clr:hover { background:var(--line); }
+.find .clr[hidden] { display:none; }
+.views { margin-left:auto; display:flex; gap:20px; }
+.views button { padding:6px 0; color:var(--ink-2); font-size:15px; font-weight:600; }
+.views button:hover { color:var(--ink); }
+.views button[aria-pressed="true"] { color:var(--ink); box-shadow:inset 0 -2px 0 var(--ink); }
+
+/* ---------- parade: same-size tiles, slow rows, each row starting a little off the last ---------- */
+#parade { display:flex; flex-direction:column; gap:8px; padding:2px 0 24px; }
+.lane { display:block; width:100%; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.fig { position:relative; flex:none; display:block; border-radius:4px; }
+.fig img { width:var(--s); height:var(--s); border-radius:4px; background:var(--ground-2); }
+.fig .nm { display:block; width:var(--s); font:20px/1 "Jersey 10", monospace; color:var(--ink-2); padding:6px 2px 0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (hover:hover) { .fig:hover .nm { color:var(--ink); } }
+/* Selected: four square corners, like a cursor in a game menu. */
+.fig::after { content:""; position:absolute; left:0; top:0; width:100%; height:auto; aspect-ratio:1;   /* follows the tile, whatever size the grid gives it */ pointer-events:none; opacity:0; --c:var(--ink);
+  background:
+    linear-gradient(var(--c) 0 0) top left/14px 4px, linear-gradient(var(--c) 0 0) top left/4px 14px,
+    linear-gradient(var(--c) 0 0) top right/14px 4px, linear-gradient(var(--c) 0 0) top right/4px 14px,
+    linear-gradient(var(--c) 0 0) bottom left/14px 4px, linear-gradient(var(--c) 0 0) bottom left/4px 14px,
+    linear-gradient(var(--c) 0 0) bottom right/14px 4px, linear-gradient(var(--c) 0 0) bottom right/4px 14px;
+  background-repeat:no-repeat; }
+.fig:focus-visible { outline:none; }
+@media (hover:hover) { .fig:hover::after { opacity:1; } }
+.fig:focus-visible::after { opacity:1; }
+
+#found { display:none; gap:16px 10px; padding:2px clamp(16px, 2.4vw, 34px) 140px; }
+#found p { color:var(--ink-2); }
+
+/* ---------- diary: a small month on the left, the chosen day on the right; the page itself never scrolls ---------- */
+#diary { display:none; grid-template-columns:minmax(280px, 340px) 1fr; gap:clamp(24px, 4vw, 56px); padding:8px clamp(16px, 2.4vw, 34px) 0;
+  height:calc(100dvh - var(--top, 80px) - 4px); }
+/* The diary is a list of the days you made something, newest first. No empty calendar. */
+.days { overflow:auto; align-self:stretch; padding:2px 2px 24px; margin:-2px; }
+.days h3 { margin:10px 0 6px; font-size:13px; font-weight:600; color:var(--ink-2); }
+.days h3:first-child { margin-top:4px; }
+.drow { display:grid; grid-template-columns:44px 1fr auto; align-items:center; gap:12px; width:100%; padding:8px 10px; border-radius:10px; text-align:left; }
+.drow:hover { background:var(--ground-2); }
+.drow[aria-current="true"] { background:var(--ground-2); box-shadow:inset 0 0 0 1px var(--line); }
+.drow .dd { display:flex; flex-direction:column; font-size:22px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+.drow .dd small { font-size:11px; font-weight:500; color:var(--ink-2); margin-top:3px; }
+.drow .ff { display:flex; gap:4px; min-width:0; overflow:hidden; }
+.drow .ff img { width:44px; height:44px; border-radius:6px; background:var(--ground-2); flex:none; }
+.drow:hover .ff img, .drow[aria-current="true"] .ff img { background:var(--ground); }
+.drow .nn { color:var(--ink-2); font-size:14px; font-variant-numeric:tabular-nums; }
+.dayrow { min-height:0; display:flex; flex-direction:column; }
+.dayrow h2 { margin:4px 0 14px; font-size:20px; font-weight:600; display:flex; align-items:baseline; gap:10px; }
+.dayrow h2 em { font-style:normal; font-weight:400; font-size:14px; color:var(--ink-2); }
+.dayrow .daygrid { overflow:auto; padding:4px 4px 24px; margin:-4px; align-content:start; }
+@media (max-width: 720px) {
+  #diary { grid-template-columns:1fr; height:auto; gap:22px; padding-bottom:40px; }
+  .dayrow .daygrid { overflow:visible; }
+  .days { overflow:visible; padding-bottom:0; }
+}
+.daygrid { display:grid; }
+.daygrid, #found { grid-template-columns:repeat(auto-fill, minmax(var(--s, 132px), 1fr)); gap:16px 10px; }
+.daygrid .fig img, #found .fig img { width:100%; height:auto; aspect-ratio:1; }
+.daygrid .fig .nm, #found .fig .nm { width:100%; }
+
+/* ---------- the card (the parade card) ---------- */
+.scrim { position:fixed; inset:0; z-index:8; background:rgba(0,0,0,.32); opacity:0; pointer-events:none; transition:opacity .3s var(--out); }
+.scrim.open { opacity:1; pointer-events:auto; }
+.card { position:fixed; z-index:9; left:50%; bottom:22px; width:min(880px, calc(100% - 24px)); transform:translate(-50%, calc(100% + 40px));
+  transition:transform .5s var(--drawer); background:var(--card); color:var(--ink); border-radius:20px; padding:16px;
+  display:grid; grid-template-columns:auto 1fr; gap:26px; max-height:calc(100vh - 44px); overflow:auto; box-shadow:0 24px 60px rgba(0,0,0,.28); }
+.card.open { transform:translate(-50%, 0); }
+.card { --pv:422px; }   /* one fixed size for every format (the GIF options are the tallest), so the card never jumps when you switch */
+.card:focus { outline:none; }
+.card[hidden] { display:none; }
+.pv { width:var(--pv); aspect-ratio:1; align-self:start; border-radius:12px; overflow:hidden; background:var(--card-2); }
+.pv img, .pv canvas { width:100%; height:100%; display:block; image-rendering:pixelated; }
+.pv img[hidden], .pv canvas[hidden] { display:none; }
+.pv canvas { object-fit:contain; }
+/* Real progress while a GIF is being made: a thin bar along the bottom of the preview, only if it takes a while. */
+.pv { position:relative; }
+.prog { position:absolute; left:0; bottom:0; height:3px; width:calc(var(--p, 0) * 100%); background:var(--ink); opacity:0; transition:opacity .2s, width .15s linear; }
+.pv.busy .prog { opacity:1; }
+.pv.busy img { opacity:.55; transition:opacity .2s; }
+.pv.clear { background:repeating-conic-gradient(var(--card-2) 0 25%, var(--card) 0 50%) 0 0/18px 18px; }
+.pv.white { box-shadow:inset 0 0 0 1px var(--card-3); }
+.side { display:flex; flex-direction:column; min-height:var(--pv); padding-top:4px; }
+.card h2 { margin:0; font-size:52px; line-height:.9; font-weight:400; padding-right:48px; }
+.meta { color:var(--ink-2); font-size:15px; margin-top:6px; }
+/* Choices: one quiet label column, plain words to pick, the chosen one darker with a short bar. */
+.choices { display:grid; grid-template-columns:62px 1fr; align-items:center; gap:12px 0; }
+.choices.first { margin-top:20px; }
+#opts { margin-top:10px; gap:12px 0; }
+.choices .k { color:var(--ink-2); font-size:13px; }
+.choices .v { color:var(--ink-2); font-size:14px; }
+/* Format: separate keys, the chosen one filled. Size: a native slider that snaps to the five sizes. */
+.fmts, .sizes { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.seg { display:contents; }
+.seg button { padding:5px 11px; border-radius:7px; font-size:14px; font-weight:500; color:var(--ink); box-shadow:inset 0 0 0 1px var(--card-3); transition:background-color .12s, color .12s; }
+.seg button:hover { background:var(--card-2); }
+.seg button[aria-pressed="true"] { background:var(--ink); color:var(--card); font-weight:600; box-shadow:none; }
+.morekey { position:relative; display:inline-flex; align-items:center; gap:6px; padding:5px 10px 5px 11px; border-radius:7px; font-size:14px; font-weight:500; color:var(--ink-2); box-shadow:inset 0 0 0 1px var(--card-3); cursor:pointer; }
+.morekey:hover { background:var(--card-2); color:var(--ink); }
+.morekey.on { background:var(--ink); color:var(--card); font-weight:600; box-shadow:none; }
+.morekey svg { width:9px; height:6px; }
+.morekey select { position:absolute; inset:0; opacity:0; cursor:pointer; font:inherit; }
+.choices.first .k { align-self:center; }
+.fmts { flex-wrap:nowrap; }
+.sizes { gap:14px; }
+.sizes input[type=range] { -webkit-appearance:none; appearance:none; width:200px; height:18px; background:transparent; margin:0; cursor:pointer; }
+.sizes input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px;
+  background:radial-gradient(circle, var(--ink-2) 1.6px, transparent 2px) -15px 0/46px 100% repeat-x, var(--card-3); }   /* dots under the five stops: thumb is 16 px, so stops sit 8 px in and 46 px apart */
+.sizes input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; margin-top:-6px; border-radius:50%; background:var(--ink); box-shadow:0 0 0 3px var(--card); }
+.sizes input[type=range]::-moz-range-track { height:4px; border-radius:2px; background:var(--card-3); }
+.sizes input[type=range]::-moz-range-thumb { width:16px; height:16px; border:0; border-radius:50%; background:var(--ink); }
+.sizes.frames input[type=range]::-webkit-slider-runnable-track { background:var(--card-3); }
+.sizes.hold { gap:10px; margin-left:8px; } .sizes.hold input[type=range] { width:110px; }
+.sizes output { font-size:14px; font-variant-numeric:tabular-nums; min-width:56px; }
+.sw { display:flex; gap:8px; align-items:center; }
+.sw button, .sw label { position:relative; width:24px; height:24px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(128,128,128,.45); cursor:pointer; }
+.sw [aria-pressed="true"], .sw label.on { box-shadow:inset 0 0 0 1px rgba(128,128,128,.45), 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
+.sw .clear { background:repeating-conic-gradient(#cfcfcf 0 25%, #fff 0 50%) 0 0/8px 8px; }
+.sw label.pick { background:conic-gradient(#e5484d, #f5d90a, #46a758, #0090ff, #8e4ec6, #e5484d); }
+.sw label.pick i { position:absolute; inset:5px; border-radius:50%; background:var(--pick, transparent); }
+/* Your own picture: an empty dashed slot with a plus, so it reads as "add one". Once added, it shows the picture. */
+.sw label.photo { background:transparent center/cover; display:grid; place-items:center; color:var(--ink); box-shadow:none; outline:1.5px dashed var(--ink-2); outline-offset:-1.5px; transition:outline-color .12s, background-color .12s; }
+.sw label.photo:hover { outline-color:var(--ink); background-color:var(--card-2); }
+.sw label.photo svg { width:12px; height:12px; }
+.sw label.photo[style*="url"] { outline:none; box-shadow:inset 0 0 0 1px rgba(128,128,128,.45); }
+.sw label.photo.on[style*="url"] { box-shadow:inset 0 0 0 1px rgba(128,128,128,.45), 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
+.sw label.photo[style*="url"] svg { display:none; }
+.sw label:focus-within, .morekey:focus-within { outline:2px solid var(--ink); outline-offset:2px; }
+.sw input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; border:0; padding:0; }
+.sw .sep { width:1px; height:16px; background:var(--card-3); margin:0 2px; }
+.go { display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:16px; }
+.go button { padding:12px 20px; border-radius:8px; font-weight:700; font-size:15px; }
+.go button:active { transform:scale(.97); }
+.go .p { background:var(--ink); color:var(--card); } .go .s { background:var(--card-2); }
+.go .s:hover { background:var(--card-3); }
+.go .t { margin-left:auto; padding:12px 4px; font-weight:500; color:var(--ink-2); }
+.go .t:hover { color:var(--ink); }
+.close { position:absolute; right:14px; top:14px; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:var(--ink-2); }
+.close:hover { background:var(--card-2); color:var(--ink); }
+.close svg { width:18px; height:18px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; }
+.toast { position:fixed; z-index:20; left:50%; top:16px; transform:translate(-50%, -80px); background:var(--ink); color:var(--card); padding:9px 16px; border-radius:8px; font-size:14px; font-weight:600; transition:transform .4s var(--drawer); }
+.toast.show { transform:translate(-50%, 0); }
+
+@media (max-width: 720px) {
+  .mark { font-size:34px; }
+  .find { max-width:none; height:36px; }
+  header { flex-wrap:nowrap; gap:12px; }
+  .card { left:0; bottom:0; width:100%; transform:translateY(100%); border-radius:20px 20px 0 0; grid-template-columns:1fr; gap:14px;
+    padding:16px 16px calc(18px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto; }
+  .card.open { transform:none; }
+  .pv { width:100%; height:auto; aspect-ratio:1; max-width:340px; margin:0 auto; }
+  .side { min-height:0; }
+  .sw button, .sw label { width:32px; height:32px; }
+  .seg button, .morekey { padding:8px 12px; }
+  .close { background:var(--card); }
+  .fmts { flex-wrap:wrap; }
+  .choices { grid-template-columns:54px 1fr; }
+  .card h2 { font-size:44px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration:0s !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="mark name">{{title}}</h1>
+  <label class="find" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Find an animation by name"><button class="clr" id="qClear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button></label>
+  <nav class="views" aria-label="View">
+    <button id="vParade" aria-pressed="true">Parade</button>
+    <button id="vDiary" aria-pressed="false">Diary</button>
+  </nav>
+</header>
+
+<main id="parade" aria-hidden="true"></main>
+<nav class="sr" id="srList" aria-label="All animations"></nav>
+<div id="found" aria-live="polite"></div>
+<section id="diary" aria-label="Animations by the day they were made">
+  <nav class="days" id="days" aria-label="Days you made something"></nav>
+  <div class="dayrow" id="dayrow"><h2 id="dayTitle"></h2><div class="daygrid" id="dayTrack"></div></div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<section class="card" id="card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cName" hidden>
+  <div class="pv" id="pv"><img id="cImg" alt=""><canvas id="cCv" hidden></canvas><i class="prog" id="prog" aria-hidden="true"></i></div>
+  <div class="side">
+    <h2 class="name" id="cName"></h2>
+    <div class="meta" id="cMeta"></div>
+    <div class="choices first"><span class="k">Format</span><div class="fmts" id="fmts"></div></div>
+    <div class="choices" id="opts"></div>
+    <div class="go"><button class="p" id="dl">Download</button><button class="s" id="copy">Copy</button><button class="t" id="link">Copy file link</button></div>
+  </div>
+  <button class="close" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Real data: name, date made, length in ms, loops. PX is the sprite's square size, BIG the size of the full files.
+// DATA:BEGIN (written by pixme hub from sprite.json; edit that, not this)
+const PX = 61, BIG = 976, FILES_DIR = "files";
+const DATA = [
+// DATA:END
+].map(([n, d, ms, l]) => ({ n, d, ms, l }));
+const TODAY = new Date().toLocaleDateString("en-CA");   // YYYY-MM-DD in your own time zone
+const $ = id => document.getElementById(id);
+const gif = n => fileUrl(n, "GIF");
+// Every format sits under one open path for agents (pixme hub writes it there).
+const FILES = new URL(`../${FILES_DIR}/`, document.baseURI).href;
+const SUFFIX = { GIF:".gif", APNG:"-anim.png", Emoji:"-emoji.gif", "Sprite sheet":"-sheet.zip", Frames:"-frames.zip" };
+const fileUrl = (n, fmt) => FILES && SUFFIX[fmt] ? FILES + n + SUFFIX[fmt] : "";
+const secs = ms => `${(ms / 1000).toFixed(1)} seconds`;
+const nice = d => d === TODAY ? "today" : new Date(d + "T12:00").toLocaleDateString("en", { day:"numeric", month:"long" });
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const phone = () => matchMedia("(max-width: 720px)").matches;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const taken = new Set(store.get("pixme-taken") || []);
+$("q").placeholder = phone() ? "Search" : `Search ${DATA.length} animations`;
+
+function fig(it, size) {
+  const b = document.createElement("button"); b.className = "fig" + (taken.has(it.n) ? " taken" : ""); b.dataset.n = it.n;
+  b.style.setProperty("--s", size + "px"); b.setAttribute("aria-label", `${it.n}, ${secs(it.ms)}`);
+  b.innerHTML = `<img src="${wallGif(it.n)}" alt="" draggable="false"><span class="nm">${it.n}</span>`;
+  b.addEventListener("click", () => openCard(it));
+  return b;
+}
+
+// ---------- parade ----------
+// The wall is drawn on one canvas per row from a single atlas of PX px frames, instead of
+// dozens of animated GIFs. Nothing on it moves or plays while the card is open or the tab is hidden.
+// Each animation appears once on screen: a row only loops when it is wider than the window.
+const parade = $("parade"), GAP = 10, NAME = 30;
+const wallGif = n => `${n}/${n}-1x.gif`;
+const ATLAS = new Image(); ATLAS.src = "wall-atlas.png";
+let META = null, SIZE = 124, cardOpen = false, lanes = [], clock = 0, lastT = 0, lastDraw = 0, C = {};
+function colours() { const cs = getComputedStyle(document.documentElement); ["--ground-2", "--ink", "--ink-2", "--line"].forEach(k => C[k] = cs.getPropertyValue(k).trim()); }
+function frameAt(it, ms) { const m = META[it.n]; let t = ms % m.total; for (let i = 0; i < m.d.length; i++) { t -= m.d[i]; if (t < 0) return i; } return 0; }
+function layout() {
+  if (!META) return;
+  colours();
+  const dpr = devicePixelRatio || 1, V = innerWidth, H = innerHeight - parade.getBoundingClientRect().top - 12, N = DATA.length, step = PX / dpr;
+  let rows = 1, size = 104;
+  for (let r = 6; r >= 1; r--) {
+    const s = Math.max(step, Math.floor(Math.min(240, Math.max(96, H / r - NAME - 8)) / step) * step);
+    rows = r; size = s;
+    if (Math.ceil(N / r) * (s + GAP) >= V + s) break;
+  }
+  SIZE = size; parade.innerHTML = ""; lanes = [];
+  for (let r = 0; r < rows; r++) {
+    const items = DATA.filter((_, i) => i % rows === r), W = items.length * (size + GAP);
+    const cv = document.createElement("canvas"); cv.className = "lane";
+    cv.width = Math.round(V * dpr); cv.height = Math.round((size + NAME) * dpr); cv.style.height = (size + NAME) + "px";
+    const lane = { cv, ctx: cv.getContext("2d"), items, W, loops: W >= V + size, dir: r % 2 ? -1 : 1,
+      speed: reduce ? 0 : (11 + (r % 3) * 3) / 1000, off: [0, 46, 20, 70, 8, 58][r], hover: -1, drag: null };
+    lane.ctx.imageSmoothingEnabled = false;
+    hook(lane); parade.appendChild(cv); lanes.push(lane);
+  }
+  drawAll();
+}
+function xOf(lane, i) {
+  if (!lane.loops) return 16 + i * (SIZE + GAP);
+  const x = ((i * (SIZE + GAP) - lane.off) % lane.W + lane.W) % lane.W;
+  return x > lane.W - SIZE - GAP ? x - lane.W : x;
+}
+function hitIndex(lane, px) { for (let i = 0; i < lane.items.length; i++) { const x = xOf(lane, i); if (px >= x && px <= x + SIZE) return i; } return -1; }
+function draw(lane) {
+  const { ctx, cv } = lane, dpr = cv.width / innerWidth, S = Math.round(SIZE * dpr);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.font = `${20 * dpr}px "Jersey 10", monospace`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  lane.items.forEach((it, i) => {
+    const x = Math.round(xOf(lane, i) * dpr);
+    if (x > cv.width || x + S < 0) return;
+    ctx.fillStyle = C["--ground-2"]; ctx.beginPath(); ctx.roundRect(x, 0, S, S, 4 * dpr); ctx.fill();
+    ctx.drawImage(ATLAS, frameAt(it, clock) * PX, META[it.n].row * PX, PX, PX, x, 0, S, S);
+    const on = lane.hover === i;
+    ctx.fillStyle = on ? C["--ink"] : C["--ink-2"];
+    let name = it.n; while (ctx.measureText(name).width > S && name.length > 3) name = name.slice(0, -2) + "…";
+    ctx.fillText(name, x + S / 2, S + 6 * dpr);
+    if (on) {   // four square corners, like a cursor in a game menu
+      const a = 14 * dpr, b = 4 * dpr; ctx.fillStyle = C["--ink"];
+      [[x, 0, 1, 1], [x + S, 0, -1, 1], [x, S, 1, -1], [x + S, S, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+        ctx.fillRect(sx > 0 ? cx : cx - a, sy > 0 ? cy : cy - b, a, b); ctx.fillRect(sx > 0 ? cx : cx - b, sy > 0 ? cy : cy - a, b, a); });
+    }
+  });
+}
+function drawAll() { lanes.forEach(draw); }
+function frozen() { return cardOpen || document.hidden || parade.style.display === "none" || $("diary").style.display === "grid"; }
+function tick(t) {
+  const dt = Math.min(64, t - (lastT || t)); lastT = t;
+  if (!frozen() && META) {
+    clock += dt;
+    lanes.forEach(l => { if (l.loops && l.hover < 0 && !l.drag) l.off += l.dir * l.speed * dt; });
+    if (t - lastDraw > 33) { lastDraw = t; drawAll(); }   // about 30 frames a second is plenty for pixel art
+  }
+  requestAnimationFrame(tick);
+}
+function hook(lane) {
+  const cv = lane.cv, local = e => e.clientX - cv.getBoundingClientRect().left;
+  cv.addEventListener("pointermove", e => {
+    if (lane.drag) { const dx = e.clientX - lane.drag.x; if (Math.abs(dx) > 4) lane.drag.moved = true; if (lane.loops) lane.off = lane.drag.off - dx; drawAll(); return; }
+    const h = hitIndex(lane, local(e)); if (h !== lane.hover) { lane.hover = h; cv.style.cursor = h < 0 ? "" : "pointer"; draw(lane); }
+  });
+  cv.addEventListener("pointerleave", () => { lane.hover = -1; lane.drag = null; draw(lane); });
+  cv.addEventListener("pointerdown", e => { lane.drag = { x: e.clientX, off: lane.off, moved: false }; });
+  cv.addEventListener("pointerup", e => {
+    const d = lane.drag; lane.drag = null; if (d && d.moved) return;
+    const h = hitIndex(lane, local(e)); if (h >= 0) openCard(lane.items[h]);
+    if (e.pointerType !== "mouse") { lane.hover = -1; draw(lane); }
+  });
+  cv.addEventListener("wheel", e => { if (!lane.loops || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); lane.off += e.deltaX; drawAll(); }, { passive:false });
+}
+Promise.all([fetch("wall-atlas.json").then(r => r.json()), ATLAS.decode(), document.fonts.ready]).then(([m]) => {
+  META = m; for (const k in META) META[k].total = META[k].d.reduce((a, b) => a + b, 0) || 1;
+  if (cardOpen && cur) { st.frame = Math.floor(META[cur.n].d.length / 2); drawCard(); }
+  layout(); requestAnimationFrame(tick);
+});
+DATA.forEach(it => { const b = document.createElement("button"); b.textContent = `${it.n}, ${secs(it.ms)}`; b.onclick = () => openCard(it); $("srList").appendChild(b); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(layout, 200); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { colours(); drawAll(); });
+// Finding: the parade steps aside for a still list of matches.
+$("qClear").onclick = () => { const q = $("q"); q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); };
+$("q").addEventListener("keydown", e => { if (e.key === "Escape" && e.target.value) { e.preventDefault(); $("qClear").click(); } });
+$("q").addEventListener("input", e => { $("qClear").hidden = !e.target.value;
+  const q = e.target.value.trim().toLowerCase(), f = $("found");
+  if (!q) { f.style.display = "none"; parade.style.display = ""; return; }
+  view("parade"); parade.style.display = "none"; f.style.display = "grid"; f.innerHTML = "";
+  const hits = DATA.filter(x => x.n.includes(q));
+  hits.forEach(it => { const b = fig(it, SIZE); b.querySelector(".nm").style.opacity = 1; f.appendChild(b); });
+  if (!hits.length) f.innerHTML = "<p>Nothing by that name.</p>";
+});
+
+// ---------- diary ----------
+function view(v) {
+  const d = v === "diary"; parade.style.display = d ? "none" : "flex"; $("diary").style.display = d ? "grid" : "none"; if (d) { setTop(); if (!openDay) showDay(DAYS[0]); }
+  $("vParade").setAttribute("aria-pressed", String(!d)); $("vDiary").setAttribute("aria-pressed", String(d));
+}
+$("vParade").onclick = () => view("parade"); $("vDiary").onclick = () => view("diary");
+const byDay = {}; DATA.forEach(it => (byDay[it.d] ||= []).push(it));
+const DAYS = Object.keys(byDay).sort().reverse();   // newest first
+
+let openDay = null;
+function drawDays() {
+  const box = $("days"); box.innerHTML = ""; let lastM = "";
+  DAYS.forEach(key => {
+    const dt = new Date(key + "T12:00"), m = dt.toLocaleString("en", { month:"long", year:"numeric" }), list = byDay[key];
+    if (m !== lastM) { box.insertAdjacentHTML("beforeend", `<h3>${m}</h3>`); lastM = m; }
+    const b = document.createElement("button"); b.className = "drow"; b.setAttribute("aria-current", String(key === openDay));
+    b.setAttribute("aria-label", `${key === TODAY ? "Today" : nice(key)}, ${list.length} made`);
+    b.innerHTML = `<span class="dd">${dt.getDate()}<small>${key === TODAY ? "Today" : dt.toLocaleString("en", { weekday:"short" })}</small></span>
+      <span class="ff">${list.slice(0, 3).map(it => `<img src="${wallGif(it.n)}" alt="">`).join("")}</span><span class="nn">${list.length}</span>`;
+    b.onclick = () => showDay(key); box.appendChild(b);
+  });
+}
+function showDay(key) {
+  openDay = key; drawDays();
+  const list = byDay[key], t0 = nice(key); $("dayTitle").innerHTML = `${t0[0].toUpperCase() + t0.slice(1)} <em>${list.length} made</em>`;
+  const t = $("dayTrack"); t.innerHTML = ""; list.forEach(it => t.appendChild(fig(it, phone() ? 96 : 132))); t.style.setProperty("--s", (phone() ? 96 : 132) + "px");
+  t.scrollTop = 0;
+}
+
+drawDays();
+const setTop = () => document.documentElement.style.setProperty("--top", Math.ceil($("diary").getBoundingClientRect().top + scrollY) + "px");
+addEventListener("resize", setTop);
+
+// ---------- the card ----------
+const MAIN = ["GIF", "PNG", "JPG", "Emoji"], MORE = ["APNG", "Sprite sheet", "Frames"];
+const SIZES = ["1x","2x","4x","8x","16x"], BGS = [["Clear","clear"],["White","white"],["Black","black"]];
+const st = { fmt:"GIF", size:"4x", bg:"clear", pick:"", more:false, frame:0, speed:1, repeat:"forever", hold:1, gifUrl:"", gifBlob:null };
+const BGHEX = { white:"#ffffff", black:"#141210" };
+let cur = null, lastFocus = null;
+function btn(parent, label, on, click, cls) { const b = document.createElement("button"); b.textContent = label; b.setAttribute("aria-pressed", String(on)); b.onclick = click; if (cls) b.className = cls; parent.appendChild(b); return b; }
+function bgHex() { return st.bg === "pick" ? st.pick : BGHEX[st.bg]; }
+// The preview is the file: stills and sheets are drawn by the same code that makes the download.
+function nFrames() { return META ? META[cur.n].d.length : 1; }
+function render(scale, frame = st.frame) {
+  const n = nFrames(), row = META[cur.n].row;
+  if (st.fmt === "Sprite sheet" || st.fmt === "Frames") {   // all frames in a grid; Frames shows them apart
+    const cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), g = st.fmt === "Frames" ? 4 : 0;
+    const c = document.createElement("canvas"); c.width = cols * PX + (cols - 1) * g; c.height = rows * PX + (rows - 1) * g;
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+    for (let i = 0; i < n; i++) x.drawImage(ATLAS, i * PX, row * PX, PX, PX, (i % cols) * (PX + g), Math.floor(i / cols) * (PX + g), PX, PX);
+    return c;
+  }
+  const c = document.createElement("canvas"); c.width = c.height = PX * scale;
+  const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  const fill = bgHex(); if (fill) { x.fillStyle = fill; x.fillRect(0, 0, c.width, c.height); }
+  if (st.bg === "photo" && st.photo) {   // cover-crop the picture to the square, smoothed; the character on top stays sharp
+    const p = st.photo, k = Math.max(c.width / p.naturalWidth, c.height / p.naturalHeight), w = p.naturalWidth * k, h = p.naturalHeight * k;
+    x.imageSmoothingEnabled = true; x.drawImage(p, (c.width - w) / 2, (c.height - h) / 2, w, h); x.imageSmoothingEnabled = false; }
+  x.drawImage(ATLAS, Math.min(frame, n - 1) * PX, row * PX, PX, PX, 0, 0, c.width, c.height);
+  return c;
+}
+function paintPv() {
+  const still = st.fmt === "PNG" || st.fmt === "JPG", isGif = st.fmt === "GIF", drawn = still || st.fmt === "Sprite sheet" || st.fmt === "Frames";
+  const pv = $("pv"), img = $("cImg"), cv = $("cCv");
+  pv.className = "pv " + (still || isGif ? st.bg : "clear");   // transparent files sit on the checkerboard, as they are
+  img.hidden = drawn; cv.hidden = !drawn;
+  if (drawn && META) { const r = render(still ? parseInt(st.size) : 1); cv.width = r.width; cv.height = r.height; cv.getContext("2d").drawImage(r, 0, 0); }
+  if (isGif) queueGif(); else if (!drawn) img.src = (st.fmt === "Emoji" || st.fmt === "APNG") && FILES ? fileUrl(cur.n, st.fmt) : gif(cur.n);   // hosted: the very file
+}
+// GIF: built here, frame by frame from the atlas, with the size, background, speed and repeat you chose.
+// The preview is that file, and Download saves the same bytes.
+let gifTimer, gifJob = 0, worker, cardSettled = true;
+function queueGif() { clearTimeout(gifTimer); st.gifBlob = null; const f = $("gifInfo"); if (f) f.textContent = "Making the GIF..."; gifTimer = setTimeout(makeGif, cardSettled ? 180 : 560); }
+// Frames are drawn here (cheap); the heavy colour and compression work runs in a worker.
+function makeGif() {
+  if (!META || !cur) return Promise.resolve();
+  const job = ++gifJob, it = cur, s = parseInt(st.size), W = PX * s, d = META[it.n].d, pv = $("pv");
+  const frames = [], delays = [];
+  for (let i = 0; i < d.length; i++) {
+    frames.push(render(s, i).getContext("2d").getImageData(0, 0, W, W).data.buffer);
+    let delay = d[i] / st.speed;
+    if (i === d.length - 1 && st.repeat === "forever" && !it.l) delay += st.hold * 1000;   // a one-shot rests before it starts again
+    delays.push(Math.max(20, Math.round(delay / 10) * 10));
+  }
+  worker ||= new Worker(new URL("../vendor/gif-worker.js", document.baseURI), { type:"module" });
+  const slow = setTimeout(() => job === gifJob && pv.classList.add("busy"), 250);
+  pv.style.setProperty("--p", 0);
+  return new Promise(ok => {
+    worker.onmessage = ({ data }) => {
+      if (data.job !== gifJob) return;
+      if (data.progress != null) { pv.style.setProperty("--p", data.progress); return; }
+      clearTimeout(slow); pv.classList.remove("busy");
+      st.gifBlob = new Blob([data.bytes], { type:"image/gif" });
+      if (st.gifUrl) URL.revokeObjectURL(st.gifUrl);
+      st.gifUrl = URL.createObjectURL(st.gifBlob); $("cImg").src = st.gifUrl;
+      const f = $("gifInfo"); if (f) f.textContent = `${W} x ${W} px, ${Math.max(1, Math.round(st.gifBlob.size / 1024))} KB`;
+      ok();
+    };
+    worker.postMessage({ job, W, frames, delays, clear: st.bg === "clear", repeat: st.repeat === "once" ? -1 : 0 }, frames);
+  });
+}
+function drawCard() {
+  const a = document.activeElement, keep = a && a.closest && a.closest("#card") ? [a.tagName, a.getAttribute("aria-label") || a.textContent, a.parentElement?.getAttribute("aria-label")] : null;
+  drawCardInner();
+  if (keep) { const back = [...$("card").querySelectorAll("button, input, select")].find(el => el.tagName === keep[0] && (el.getAttribute("aria-label") || el.textContent) === keep[1] && el.parentElement?.getAttribute("aria-label") === keep[2]);
+    (back || $("card")).focus({ preventScroll:true }); }
+}
+function drawCardInner() {
+  const still = st.fmt === "PNG" || st.fmt === "JPG";
+  if (st.fmt === "JPG" && st.bg === "clear") st.bg = "white";
+  const f = $("fmts"); f.innerHTML = "";
+  const seg = document.createElement("div"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Format");
+  MAIN.forEach(v => btn(seg, v, st.fmt === v, () => { st.fmt = v; drawCard(); }));
+  // The rarer formats live in one native menu that looks like a fifth key, so the row never wraps.
+  const more = document.createElement("label"); more.className = "morekey" + (MORE.includes(st.fmt) ? " on" : "");
+  more.innerHTML = `<span>${MORE.includes(st.fmt) ? st.fmt : "More"}</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    <select aria-label="More formats"><option value="" disabled ${MORE.includes(st.fmt) ? "" : "selected"}>More formats</option>${MORE.map(v => `<option ${st.fmt === v ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+  more.querySelector("select").addEventListener("change", e => { st.fmt = e.target.value; drawCard(); });
+  seg.appendChild(more); f.appendChild(seg);
+  const o = $("opts"); o.innerHTML = "";
+  const row = (label, el) => { o.append(Object.assign(document.createElement("span"), { className:"k", textContent:label }), el); };
+  const isGif = st.fmt === "GIF";
+  if (still || isGif) {
+    const sz = document.createElement("div"); sz.className = "sizes";
+    const rg = Object.assign(document.createElement("input"), { type:"range", min:0, max:SIZES.length - 1, step:1, value:SIZES.indexOf(st.size) });
+    rg.setAttribute("aria-label", "Size");
+    const out = document.createElement("output"); const show = () => { const v = PX * parseInt(SIZES[rg.value]); out.textContent = `${v} px`; rg.setAttribute("aria-valuetext", `${v} pixels`); };
+    rg.addEventListener("input", () => { st.size = SIZES[rg.value]; show(); if (still) paintPv(); });
+    rg.addEventListener("change", () => { if (isGif) paintPv(); });
+    show(); sz.append(rg, out);
+    const bg = document.createElement("div"); bg.className = "sw";
+    BGS.forEach(([label, key]) => { if (st.fmt === "JPG" && key === "clear") return;
+      const b = btn(bg, "", st.bg === key, () => { st.bg = key; drawCard(); }, key); b.style.background = BGHEX[key] || ""; b.setAttribute("aria-label", label); b.title = label; });
+    bg.appendChild(Object.assign(document.createElement("i"), { className:"sep" }));
+    const pk = document.createElement("label"); pk.title = "Any colour"; pk.className = "pick" + (st.bg === "pick" ? " on" : "");
+    pk.innerHTML = `<i></i><input type="color" aria-label="Any colour" value="${st.pick || "#e8c547"}">`;
+    if (st.pick) pk.style.setProperty("--pick", st.pick);
+    pk.querySelector("input").addEventListener("input", e => { st.pick = e.target.value; st.bg = "pick"; pk.style.setProperty("--pick", st.pick); pk.className = "pick on"; if (still) paintPv(); bg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false")); });
+    pk.querySelector("input").addEventListener("change", drawCard);
+    bg.appendChild(pk);
+    // Any picture from your device, cropped to the square. It stays on this device; nothing is uploaded.
+    const ph = document.createElement("label"); ph.className = "photo" + (st.bg === "photo" ? " on" : ""); ph.title = st.photoUrl ? "Your picture (click to use, or choose another)" : "Add your own picture behind";
+    if (st.photoUrl) ph.style.backgroundImage = `url(${st.photoUrl})`;
+    ph.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="file" accept="image/*" aria-label="Add your own picture behind">`;
+    ph.querySelector("input").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return;
+      if (st.photoUrl) URL.revokeObjectURL(st.photoUrl);
+      st.photoUrl = URL.createObjectURL(f); st.photo = new Image(); st.photo.onload = paintPv; st.photo.src = st.photoUrl; st.bg = "photo"; drawCard(); });
+    if (st.photoUrl) ph.addEventListener("click", e => { if (st.bg !== "photo") { e.preventDefault(); st.bg = "photo"; drawCard(); } });
+    bg.appendChild(ph);
+    const fr = document.createElement("div"); fr.className = "sizes";
+    const n = nFrames(), fg = Object.assign(document.createElement("input"), { type:"range", min:0, max:n - 1, step:1, value:Math.min(st.frame, n - 1) });
+    fg.setAttribute("aria-label", "Frame"); fg.style.backgroundSize = "";
+    const fo = document.createElement("output"); const fshow = () => { fo.textContent = `${+fg.value + 1} of ${n}`; fg.setAttribute("aria-valuetext", `frame ${+fg.value + 1} of ${n}`); };
+    fg.addEventListener("input", () => { st.frame = +fg.value; fshow(); paintPv(); }); fshow(); fr.append(fg, fo); fr.classList.add("frames");
+    if (still) { row("Frame", fr); row("Size", sz); row("Behind", bg); }
+    else {
+      const keys = (label, list, val, set) => { const g = document.createElement("div"); g.className = "fmts"; const sg = document.createElement("div"); sg.className = "seg"; sg.setAttribute("role", "group"); sg.setAttribute("aria-label", label);
+        list.forEach(([t, v]) => btn(sg, t, val === v, () => { set(v); drawCard(); })); g.appendChild(sg); return g; };
+      row("Size", sz); row("Behind", bg);
+      row("Speed", keys("Speed", [["Slow", .5], ["Normal", 1], ["Fast", 2]], st.speed, v => st.speed = v));
+      const rp = keys("Repeat", [["Forever", "forever"], ["Once", "once"]], st.repeat, v => st.repeat = v);
+      row("Repeat", rp);
+      // One-shots hold their last pose before replaying; same keys as Speed, only shown when it matters.
+      if (st.repeat === "forever" && !cur.l) row("Wait", keys("Wait before replaying", [["None", 0], ["1 s", 1], ["2 s", 2], ["3 s", 3]], st.hold, v => st.hold = v));
+      row("File", Object.assign(document.createElement("span"), { className:"v", id:"gifInfo", textContent:"Making the GIF...", role:"status" }));
+    }
+  } else {
+    const v = Object.assign(document.createElement("span"), { className:"v", textContent:{ Emoji:"128 px, animated", APNG:`${BIG} x ${BIG} px, full colour`, "Sprite sheet":"All frames in one PNG", Frames:"Each frame as a PNG, zipped" }[st.fmt] });
+    row("File", v);
+  }
+  paintPv();
+  $("dl").textContent = `Download ${st.fmt === "Emoji" ? "emoji" : st.fmt}`;
+}
+function openCard(it) {
+  cur = it; lastFocus = document.activeElement; cardOpen = true; document.body.classList.add("carding"); setInert(true);
+  $("cImg").src = wallGif(it.n); $("cName").textContent = it.n;   // the 28 KB copy shows at once; the real file replaces it
+  cardSettled = false; setTimeout(() => cardSettled = true, 520);
+  st.frame = META ? Math.floor(META[it.n].d.length / 2) : 0;
+  const t = (it.ms / 1000).toFixed(1);
+  $("cMeta").textContent = it.l ? `Loops every ${t} s` : `Plays once in ${t} s`;
+  drawCard();
+  $("card").hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { $("card").classList.add("open"); $("scrim").classList.add("open"); }));
+  history.replaceState(null, "", `${location.pathname}?open=${encodeURIComponent(it.n)}`);   // absolute: the <base> would send it to export/
+  setTimeout(() => $("card").focus({ preventScroll:true }), 80);   // focus the card, not a button, so no ring shows on open
+}
+function setInert(on) { document.querySelectorAll("body > header, #parade, #found, #diary, #srList").forEach(el => el.inert = on); }
+function closeCard() {
+  cardOpen = false; document.body.classList.remove("carding"); setInert(false);
+  $("card").classList.remove("open"); $("scrim").classList.remove("open");
+  setTimeout(() => { if (!cardOpen) $("card").hidden = true; }, 500);
+  history.replaceState(null, "", location.pathname);
+  lastFocus && lastFocus.focus({ preventScroll:true });
+}
+$("close").onclick = closeCard; $("scrim").onclick = closeCard;
+addEventListener("keydown", e => {
+  if (!cardOpen) return;
+  if (e.key === "Escape") closeCard();
+  if (e.key === "Tab") { const f = [...$("card").querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled)")].filter(el => el.offsetParent || el.closest("label")?.offsetParent); const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+});
+// Still images come from the frame on screen at whole-pixel scale, so they stay exact.
+function stillBlob(type) { return new Promise((ok, no) => render(parseInt(st.size)).toBlob(b => b ? ok(b) : no(), type, .95)); }
+function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function markTaken() { taken.add(cur.n); store.set("pixme-taken", [...taken]); document.querySelectorAll(`.fig[data-n="${cur.n}"]`).forEach(t => t.classList.add("taken")); }
+$("dl").onclick = async () => {
+  try {
+    if (st.fmt === "PNG" || st.fmt === "JPG") save(await stillBlob(st.fmt === "PNG" ? "image/png" : "image/jpeg"), `${cur.n}-${st.size}.${st.fmt.toLowerCase()}`);
+    else if (st.fmt === "GIF") { if (!st.gifBlob) { clearTimeout(gifTimer); await makeGif(); } save(st.gifBlob, `${cur.n}-${PX * parseInt(st.size)}.gif`); }
+    else if (fileUrl(cur.n, st.fmt)) { const u = fileUrl(cur.n, st.fmt); save(await (await fetch(u)).blob(), u.split("/").pop()); }
+    else { toast(`${st.fmt} comes from pixme export once the page is hosted`); return; }
+    markTaken(); toast("Downloaded");
+  } catch { toast("Download works once the page is hosted"); }
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": stillBlob("image/png") })]); markTaken(); toast("Copied this frame"); }
+  catch { toast("Copy works once the page is hosted"); }
+};
+$("link").onclick = async () => {
+  // A direct link to the file, for Slack, GitHub, posts or an AI app. Built-here GIFs and stills link the standard file.
+  const fmt = SUFFIX[st.fmt] ? st.fmt : "GIF", url = fileUrl(cur.n, fmt) || `${location.origin}${location.pathname}?open=${encodeURIComponent(cur.n)}`;
+  try { await navigator.clipboard.writeText(url); toast(fileUrl(cur.n, fmt) ? `${fmt === "GIF" && st.fmt !== "GIF" ? "GIF" : fmt} link copied` : "Link copied"); } catch { toast(url); }
+};
+let toastT; function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1800); }
+
+const want = new URLSearchParams(location.search).get("open"), hit = DATA.find(x => x.n === want); if (hit) openCard(hit);
+if (new URLSearchParams(location.search).get("view") === "diary") view("diary");
+</script>
+</body>
+</html>

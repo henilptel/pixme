@@ -105,6 +105,13 @@ def cmd_export(args) -> int:
     return 0
 
 
+def cmd_hub(args) -> int:
+    from .hub import hub
+
+    print(hub(Path(args.dir), Path(args.out) if args.out else None, args.title, args.secret))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="pixme", description=__doc__)
     p.add_argument("--version", action="version", version=f"pixme {__version__}")
@@ -154,6 +161,13 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--hold", type=int, default=1200, help="ms a one-shot rests on its last frame before it loops (default 1200)")
     s.add_argument("--max-kb", type=int, help="size budget in KiB (default: slack 128, discord 256, gif none)")
     s.set_defaults(fn=cmd_export)
+
+    s = sub.add_parser("hub", help="a static website of every action, to preview and download each format")
+    s.add_argument("--dir", default=".", help="sprite folder (default: here)")
+    s.add_argument("--out", help="folder to write (default: <dir>/hub)")
+    s.add_argument("--title", help="name on the page (default: the sprite folder's name)")
+    s.add_argument("--secret", action="store_true", help="put the files under a random path, kept across rebuilds")
+    s.set_defaults(fn=cmd_hub)
 
     args = p.parse_args(argv)
     try:

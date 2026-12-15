@@ -12,3 +12,6 @@ licensed by this repository.
 
 The fonts in docs/video/fonts/ (Jersey 10, Sora, JetBrains Mono) are not part of this notice. They are
 under the SIL Open Font License 1.1; each folder holds its OFL.txt.
+
+The hub page's GIF encoder, packages/pixme/src/pixme/hub_page/gifenc.esm.js, is gifenc 1.0.3 by Matt DesLauriers,
+under the MIT licence; its text is in gifenc-LICENSE.txt beside it, and `pixme hub` copies both into vendor/.
