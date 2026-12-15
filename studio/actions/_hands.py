@@ -1,4 +1,4 @@
-"""The hand actions (coffee, facepalm; port of tools/anim-hands.swift): face edits, then the rig's head and body
+"""The hand actions (coffee, facepalm): face edits, then the rig's head and body
 (_rig.compose), then an arm and a hand in front, then effects.
 
 One hand style: the character's right hand (the picture's left), a 1 px outline in the jaw's outline colour, skin and
@@ -44,7 +44,7 @@ def palette(s):
     return ink
 
 
-# ---- face edits (the expression vocabulary of anim-face.swift, redrawn here) ----
+# ---- face edits (the expression vocabulary of _face.py, redrawn here) ----
 # Eyes: 9 columns from the outer corner (i = 0) to the inner corner (i = 8), rows 23-27; left eye x = 19 + i, right
 # eye x = 42 - i. '.' keep  's' skin  'L' that column's lash pixel
 EYES = {

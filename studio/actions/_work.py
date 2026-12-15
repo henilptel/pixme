@@ -1,4 +1,4 @@
-"""The working loops (working-building, working-reviewing), from tools/anim-work.swift: the head-family rig (_rig.py)
+"""The working loops (working-building, working-reviewing): the head-family rig (_rig.py)
 with eyes that follow the work, the lids and mouths of _face.py, and the thing being worked on as a prop."""
 
 from _face import draw_eyes, draw_mouth

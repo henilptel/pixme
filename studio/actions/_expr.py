@@ -1,5 +1,5 @@
-"""The expression actions' own composer and faces (surprised, celebrate, camera from tools/anim-expr.swift; alert from
-tools/anim-fx.swift uses the composer).
+"""The expression actions' own composer and faces (surprised, celebrate, camera; alert uses the
+composer).
 
 The composer differs from _rig.py: the hair cap (rows 0-12) is resampled 1 row up or down, so it stretches or
 squashes as it lands a frame late, and the whole frame moves for a hop. Every pixel is moved by a 1 x 1 paste, so it
@@ -47,7 +47,7 @@ def compose(face, head=(0, 0), hair=(0, 0), by=0, chin=True):
     return moved
 
 
-# ---- templates: one char per pixel (anim-expr.swift) ------------------------------------------------------------
+# ---- templates: one char per pixel ---------------------------------------------------------------------------
 # '.' keep   's' skin   'L' the lash pixel of this column (row 24, clamped to the lash)   'K' lash black
 # 'r' the brow pixel of this column (row 22)   'W' white  'y' white under the lid  'x' white, outer corner  'h' catch-light
 # '1'...'4' iris dark...light   'k' dark brown   'd' deepest brown   'e' mouth inside (mauve)   'm' lip   'q' lip, light end

@@ -1,10 +1,10 @@
 """Arms that come up from the bottom of the canvas: a sleeve, tagged "sleeve" with its shade role in ``extra``
 (0 light, 1 mid, 2 dark, 3 outline or cuff), and a hand, tagged "hand" (extra 0 on the picture's left, 1 right).
 
-Two arm shapes, from the studio's redraws:
-- ``capsule_arm`` (tools/redraws/wave2.py): a bent forearm, a round-ended sleeve from a low elbow to the wrist, with
+Two arm shapes:
+- ``capsule_arm``: a bent forearm, a round-ended sleeve from a low elbow to the wrist, with
   facepalm's open palm at the wrist (hello, bye, yawn-hand);
-- ``line_arm`` (tools/redraws/laptop/common.py draw_arm + draw_hand): a straight sleeve from the cuff down to an
+- ``line_arm``: a straight sleeve from the cuff down to an
   elbow off the canvas, with an ASCII hand on the cuff (sending).
 """
 
@@ -59,7 +59,7 @@ def capsule_arm(f, hand, w, lean=0, elbow=(1.0, 61.0), side=0):
             f.put(x, y, c, "hand", extra=side)
 
 
-# ---- the line arm and its hands (laptop/common.py, from anim-hands.swift) ----
+# ---- the line arm and its hands ----
 # sleeve key -> (colour, shade role)
 SLEEVE = {"6": ("#727272", 0), "Y": ("#6C6C6C", 1), "V": ("#666162", 1), "X": ("#5B595A", 2), "Z": ("#4A4748", 3)}
 HAND_INK = {"#": "#101B1C", "k": "#F9F4EE", "m": "#F3EAE4", "s": "#F0E6DD", "r": "#E1D3CD", "o": "#DFCEC7",

@@ -1,4 +1,4 @@
-"""The mood actions (fidget, music, tired; port of tools/anim-mood.swift): face edits, the rig's head and body
+"""The mood actions (fidget, music, tired): face edits, the rig's head and body
 (_rig.compose), then headphones (worn on the head) and rising notes (effects).
 
 With headphones on, the band holds the hair down: the crown moves with the head, no follow-through.

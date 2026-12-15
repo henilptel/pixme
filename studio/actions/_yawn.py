@@ -1,4 +1,4 @@
-"""The yawn's face (tools/redraws/yawn.py): clean closed and squeezed eyes, a mouth that grows into a real yawn, a
+"""The yawn's face: clean closed and squeezed eyes, a mouth that grows into a real yawn, a
 tear. Shared by yawn and yawn-hand. Every edit is tagged: "eye" (extra = side), "mouth", the tear "overlay"."""
 
 SKIN, CREASE, LID, LIP, TEAR = "#F0E6DD", "#D9C7BF", "#0B0B0B", "#988174", "#9CD3F0"

@@ -1,5 +1,6 @@
 # One style for the whole repo: the engine settings (line length 140, Python 3.11).
 extend = "packages/pixme/pyproject.toml"
-# Baked frame data (tools/bake_frames.py writes it, in examples/full/actions and studio/actions): long data lines.
-# studio: its older one-off scripts (the frames they drew are committed); the rest of studio is checked like the package.
-extend-exclude = ["examples/full/actions", "studio/actions", "studio/tools/anim-preview.py", "studio/tools/redraws"]
+# examples/full/actions: frame data baked by tools/bake_frames.py (long data lines). studio/actions: the sprite's
+# actions, ported pixel for pixel from older scripts and held to pixme check, not yet to ruff. The rest of studio is
+# checked like the package.
+extend-exclude = ["examples/full/actions", "studio/actions"]

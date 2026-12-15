@@ -29,8 +29,8 @@ Beside `frames/<action>/NN.png` (unchanged, byte for byte):
 
 ## Where layers come from
 
-1. **Generators** (studio/tools/*.swift, tools/reactions/*.py, tools/redraws/*) write parts + transforms as they
-   draw, at bake. Re-baking must keep every frame byte-identical.
+1. **The studio's actions** were ported from their old drawing scripts (Swift and Python, now removed) to SDK code
+   that tags as it draws; every frame stayed byte-identical (verified frame by frame, 16 Dec 2026).
 2. **The SDK**: Frames carry a parts plane; `s.move`, `paste`, `stamp`, `fill`, `line` propagate it; helpers draw
    arms, hands, props and effects with their part. New actions get layers for free.
 3. **Flat imported frames** (other people's sprites without a generator): a deriver proposes parts, marked "needs

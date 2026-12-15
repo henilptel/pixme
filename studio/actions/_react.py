@@ -1,4 +1,4 @@
-"""The reaction actions (approved, shrug, poke; port of tools/anim-react.swift): face edits, a head layer that can
+"""The reaction actions (approved, shrug, poke): face edits, a head layer that can
 tilt, the rig's body (_rig.body_layer), then effects.
 
 The composer differs from _rig.compose only in the tilt: the head layer is warped first, pulling each pixel from

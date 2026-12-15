@@ -28,8 +28,8 @@ LEAD_IN = {"alert", "glance-left", "glance-right"}
 
 
 def borrowed(s, action, i):
-    """Pose ``i`` of a finished action, numbered as tools/pose.py numbers it (its unique poses). For the actions
-    borrowed here the first frames play the poses in order, so pose i is play frame i (after any lead-in)."""
+    """Pose ``i`` of a finished action: its play frame i, after any lead-in hold (the first frames of the actions
+    borrowed here play their poses in order)."""
     return s.pose(action, i + (action in LEAD_IN))
 
 

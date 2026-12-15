@@ -1,4 +1,4 @@
-"""The MacBook scene (tools/redraws/laptop/common.py + laptop2.py) for working, working-typing, working-coding, and
+"""The MacBook scene for working, working-typing, working-coding, and
 the faces sending shares with it.
 
 What a camera in front of him really sees: the laptop is close to the camera, so its lid back is big and fills the

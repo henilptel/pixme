@@ -1,4 +1,4 @@
-"""Face edits and the breath for the still-head actions (idle, happy, sad), from tools/anim-face.swift; the working
+"""Face edits and the breath for the still-head actions (idle, happy, sad); the working
 loops (_work.py) share the lids and mouths. Every edit is drawn on the base pixels it replaces and tagged."""
 
 # ---- eyes: 9 columns from the outer corner (i = 0) to the inner corner (i = 8), rows 23-27.
