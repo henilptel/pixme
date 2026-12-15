@@ -109,6 +109,8 @@ def cmd_sheet(args) -> int:
         for p in overview(root, args.outfit):
             print(p)
         return 0
+    if args.outfit and args.parts:
+        raise ValueError("--parts shows the plain frames' parts; leave out --outfit")
     if args.outfit:
         doc = root / "outfits" / args.outfit / "outfit.json"
         names = args.actions or (list(json.loads(doc.read_text())["actions"]) if doc.is_file() else [])
@@ -140,8 +142,15 @@ def cmd_map(args) -> int:
         from .maps import base_frame
         from .outfit import tagged
 
-        f = tagged(root, m["actions"][args.action]["frames"][args.frame][0]) if args.action else base_frame(root, m["base"])
+        if args.action and args.action not in m["actions"]:
+            raise ValueError(f"no action {args.action!r} in sprite.json")
+        frames = m["actions"][args.action]["frames"] if args.action else []
+        if args.action and not 0 <= args.frame < len(frames):
+            raise ValueError(f"{args.action} has {len(frames)} frames: --frame 0 .. {len(frames) - 1}")
+        f = tagged(root, frames[args.frame][0]) if args.action else base_frame(root, m["base"])
         print(parts_map(f, *args.rows))
+    elif args.action:
+        raise ValueError("--action needs --parts (pixme map prints the base's colours)")
     else:
         print(char_map(Frame.open(root / m["base"]), *args.rows))
     return 0
@@ -191,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--base", action="store_true", help="sheets/_base.png: the base alone, to judge init")
             s.add_argument("--outfit", help="sheets/<action>.<outfit>.png: each frame plain and as this outfit dresses it")
             s.add_argument("--all", action="store_true", help="sheets/_all.N.png (with --outfit: _all.<outfit>.N.png): every action")
-            s.add_argument("--parts", action="store_true", help="sheets/<action>.parts.png: each frame beside its parts")
+            s.add_argument("--parts", action="store_true", help="sheets/<action>@parts.png: each frame beside its parts")
             s.add_argument("--frame", type=int, help="only this frame (play order), big: sheets/<action>.fN.png")
             s.add_argument("--crop", type=_box, help="x,y,w,h: only that part of each frame, to see single pixels (use --scale 12)")
             s.add_argument("--scale", type=int, default=6, help="zoom for the big frames (default 6)")

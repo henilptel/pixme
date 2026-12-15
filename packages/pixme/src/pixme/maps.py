@@ -68,6 +68,9 @@ def propose(base: Frame, hints: dict) -> Frame:
     the rest of the body. Every pixel's source is itself.
     """
     W, H = base.width, base.height
+    missing = [k for k in ("head", "neck", "eyes", "mouth") if not hints.get(k)]
+    if missing:
+        raise ValueError(f"proposing parts needs hints {', '.join(missing)} in sprite.json (see the pixel-init skill, Hints)")
 
     def boxes(v):
         return v if v and isinstance(v[0], list | tuple) else [v] if v else []

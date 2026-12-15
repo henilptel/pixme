@@ -46,6 +46,8 @@ def hat_place(f: Frame, o: Outfit, crown: int) -> tuple[int, int] | None:
     if o.hat is None:
         return None
     rows = [y for y in range(o.hat.height) for x in range(o.hat.width) if o.hat[x, y][3]]
+    if not rows:
+        return None
     band = max(crown, max(rows) - BAND + 1)  # the rows of hair just under the hat's lower edge
     moves = Counter()
     for y in range(f.height):
@@ -69,7 +71,7 @@ def dress(f: Frame, base: Frame, under: Frame | None, o: Outfit, crown: int, swa
     for y in range(H):
         for x in range(W):
             part, r, extra = f.tag(x, y)
-            if part in BODY and r is not None and (g is not None or under is not None):
+            if part in BODY and r is not None and g is not None:  # a hat-only outfit leaves the body as it is
                 gc = g[r] if g is not None else CLEAR
                 if gc[3]:
                     out.put(x, y, _lit(gc, f[x, y], base[r]), "garment", src=r)

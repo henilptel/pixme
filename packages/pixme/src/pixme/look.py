@@ -43,6 +43,7 @@ def sheet(
     only that part of every frame, to look at a few pixels closely. ``frame``: only that frame (play order), big.
     A crop or a single frame gets its own file name (.crop, .fN), so it never overwrites the whole sheet."""
     sfx = (f".f{frame}" if frame is not None else "") + (".crop" if crop else "")
+    first = 0 if frame is None else frame
 
     def pick(items):
         if frame is None:
@@ -50,7 +51,7 @@ def sheet(
         items = list(items)
         if not -len(items) <= frame < len(items):
             raise ValueError(f"{name} has {len(items)} frames; there is no frame {frame}")
-        return [items[frame]]
+        return [items[frame]]  # labelled with its own index
 
     def open_(f):
         im = Image.open(root / f).convert("RGBA")
@@ -74,17 +75,17 @@ def sheet(
             pair.paste(b, (a.width + 1, 0))
             frames.append((pair, ms))
         title = f"{name}, plain | in {outfit}: {len(frames)} frames, {sum(ms for _, ms in frames)} ms"
-        return _contact(frames, title, root / "sheets" / f"{name}.{outfit}{sfx}.png", scale, small, max(1, columns // 2))
+        return _contact(frames, title, root / "sheets" / f"{name}.{outfit}{sfx}.png", scale, small, max(1, columns // 2), first)
     m = mf.load(root / "sprite.json")
     entry = m["actions"].get(name)
     if entry is None:
         raise ValueError(f"{name} is not rendered yet (run pixme render {name})")
     if parts:
-        return _parts_sheet(root, name, pick(entry["frames"]), open_, crop, scale, small, columns, sfx)
+        return _parts_sheet(root, name, pick(entry["frames"]), open_, crop, scale, small, columns, sfx, first)
     frames = [(open_(f), ms) for f, ms in pick(entry["frames"])]
     total = sum(ms for _, ms in frames)
     title = f"{name}: {len(frames)} frames, {total} ms, {'loop' if entry['loop'] else 'once'}"
-    return _contact(frames, title, root / "sheets" / f"{name}{sfx}.png", scale, small, columns)
+    return _contact(frames, title, root / "sheets" / f"{name}{sfx}.png", scale, small, columns, first)
 
 
 def overview(root: Path, outfit: str | None = None, scale: int = 2, per_page: int = 11) -> list[Path]:
@@ -180,7 +181,7 @@ def parts(root: Path) -> str:
     return "\n".join(lines)
 
 
-def _parts_sheet(root: Path, name: str, frames_in: list, open_, crop, scale: int, small: int, columns: int, sfx: str) -> Path:
+def _parts_sheet(root: Path, name: str, frames_in: list, open_, crop, scale: int, small: int, columns: int, sfx: str, first: int) -> Path:
     """sheets/<name>.parts.png: each frame beside its parts, in the colours of pixme.parts.SHOW."""
     from .outfit import tagged
     from .parts import SHOW
@@ -201,7 +202,7 @@ def _parts_sheet(root: Path, name: str, frames_in: list, open_, crop, scale: int
         pair.paste(pic, (a.width + 1, 0))
         frames.append((pair, ms))
     title = f"{name}: each frame and its parts"
-    return _contact(frames, title, root / "sheets" / f"{name}.parts{sfx}.png", scale, small, max(1, columns // 2))
+    return _contact(frames, title, root / "sheets" / f"{name}@parts{sfx}.png", scale, small, max(1, columns // 2), first)
 
 
 def sheet_base(root: Path, scale: int = 6, small: int = 32) -> Path:
@@ -212,7 +213,7 @@ def sheet_base(root: Path, scale: int = 6, small: int = 32) -> Path:
     return _contact([(im, None)], title, root / "sheets" / "_base.png", scale, small, 1)
 
 
-def _contact(frames: list, title: str, path: Path, scale: int, small: int, columns: int) -> Path:
+def _contact(frames: list, title: str, path: Path, scale: int, small: int, columns: int, first: int = 0) -> Path:
     w, h = frames[0][0].size
     cw, ch, pad, label = w * scale, h * scale, 8, 14
     cols = min(columns, len(frames))
@@ -228,7 +229,7 @@ def _contact(frames: list, title: str, path: Path, scale: int, small: int, colum
         tile = _checker(cw, ch, scale * 2)
         tile.alpha_composite(im.resize((cw, ch), Image.NEAREST))
         out.paste(tile, (x, y))
-        d.text((x, y + ch + 1), f"{i:02d}  {ms} ms" if ms is not None else f"{w}x{h} at {scale}x", fill=INK)
+        d.text((x, y + ch + 1), f"{first + i:02d}  {ms} ms" if ms is not None else f"{w}x{h} at {scale}x", fill=INK)
     y = pad + rows * (ch + label + pad)
     d.text((pad, y), f"{title}; at {small} px:", fill=INK)
     for i, (im, _) in enumerate(frames):

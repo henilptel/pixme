@@ -1,12 +1,12 @@
 name: ci
 
 # Saves CI minutes: lint runs once, tests run in parallel (pytest -n auto), pip downloads are cached, a newer push to
-# the same branch or PR cancels the run in progress, and a change to Markdown only (docs, skills' text) runs nothing.
+# the same branch or PR cancels the run in progress, and a push that changes only Markdown (docs, skills' text) runs
+# nothing.
 on:
   push:
     paths-ignore: ["**.md"]
-  pull_request:
-    paths-ignore: ["**.md"]
+  pull_request: # always, so a required check is never left waiting
 
 permissions:
   contents: read

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import manifest as mf
-from .maps import BASE_PARTS
+from .maps import BASE_PARTS, map_png
 from .render import HELPER, ActionError, action_names, build, encode, same_pixels, sprite_for
 from .sdk import Frame, OutsideCanvas, hexstr
 
@@ -199,17 +199,19 @@ def check_action(root: Path, m: dict, name: str) -> list[Result]:
     if entry is None:
         out.append(r("built", "note", "not rendered yet (run pixme render)"))
     else:
-        pngs, order, _ = first
+        pngs, order, uniq = first
         expect = [[f"frames/{name}/{i:02d}.png", ms] for i, ms in order]
+        maps = (root / BASE_PARTS).is_file()
         disk_ok = (
             entry["frames"] == expect
             and entry["loop"] == a.loop
             and all(same_pixels(root / f"frames/{name}/{i:02d}.png", png) for i, png in enumerate(pngs))
+            and (not maps or all(same_pixels(root / f"frames/{name}/{i:02d}.map.png", map_png(f)) for i, f in enumerate(uniq)))
         )
         out.append(
             r("built", "pass", "frames on disk match the source")
             if disk_ok
-            else r("built", "fail", "frames on disk are stale: run pixme render")
+            else r("built", "fail", "frames (or their parts maps) on disk are stale: run pixme render")
         )
         if disk_ok and (root / BASE_PARTS).is_file():
             out += _check_parts(r, root, s, entry)
@@ -221,13 +223,17 @@ def _check_parts(r, root: Path, s, entry) -> list[Result]:
     from .outfit import tagged
     from .partcheck import check_frame
 
-    notes = []
+    notes, fails = [], []
     for f in dict.fromkeys(f for f, _ in entry["frames"]):
         problems, said = check_frame(tagged(root, f), s.base)
         if problems:
-            return [r("parts", "fail", f"{f}: " + "; ".join(problems))]
+            fails.append(f"{f}: " + "; ".join(problems))
         notes += [f"{f}: {n}" for n in said]
-    return [r("parts", "pass", "every pixel's part and source check out")] + [r("parts", "note", n) for n in notes[:3]]
+    if fails:
+        tail = f" (and {len(fails) - 1} more frames)" if len(fails) > 1 else ""
+        return [r("parts", "fail", fails[0] + tail)]
+    more = [r("parts", "note", f"... and {len(notes) - 5} more notes: pixme sheet <action> --parts")] if len(notes) > 5 else []
+    return [r("parts", "pass", "every pixel's part and source check out")] + [r("parts", "note", n) for n in notes[:5]] + more
 
 
 def check_hints(base: Frame, hints: dict) -> list[Result]:
@@ -256,7 +262,8 @@ def check(root: Path, names: list[str] | None = None) -> list[Result]:
         if n not in available:
             results.append(Result(n, "source", "fail", f"no actions/{n}.py"))
     todo = [n for n in todo if n in available]
-    if len(todo) > 1 and (os.cpu_count() or 1) > 1:  # actions are independent: check them side by side
+    # actions are independent: check them side by side (not inside a test worker that is already one of many)
+    if len(todo) > 1 and (os.cpu_count() or 1) > 1 and not os.environ.get("PYTEST_XDIST_WORKER"):
         from concurrent.futures import ProcessPoolExecutor
 
         with ProcessPoolExecutor() as pool:

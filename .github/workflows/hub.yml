@@ -7,7 +7,7 @@ name: hub
 on:
   push:
     branches: [main]
-    paths: ["studio/**", "packages/pixme/src/pixme/**", ".github/workflows/hub.yml"]
+    paths: ["studio/**", "packages/pixme/src/pixme/**", "packages/pixme/pyproject.toml", ".github/workflows/hub.yml"]
   workflow_dispatch:
 
 permissions:

@@ -158,14 +158,22 @@ def test_parts_check_catches_a_lying_map(sprite):
     t.retag((28, 30, 3, 3), "hair")  # face skin called hair
     (sprite / (f[:-4] + ".map.png")).write_bytes(map_png(t))
     assert main(["check", "idle", "--dir", str(sprite)]) == 1
-    assert [r.status for r in check(sprite, ["idle"]) if r.check == "parts"] == ["fail"]
+    # a map edited on disk is not what the action makes: stale; the truth check itself is in test_partcheck
+    assert [r.status for r in check(sprite, ["idle"]) if r.check == "built"] == ["fail"]
 
 
 def test_parts_looking_tools(sprite, capsys):
     assert main(["sheet", "idle", "--parts", "--dir", str(sprite)]) == 0
-    assert (sprite / "sheets" / "idle.parts.png").is_file()
+    assert (sprite / "sheets" / "idle@parts.png").is_file()
     capsys.readouterr()
     assert main(["parts", "--dir", str(sprite)]) == 0  # parts already there: nothing is proposed again
     out = capsys.readouterr().out
     assert "wrote" not in out and "garment" in out and "#" in out
     assert (sprite / "sheets" / "_base.parts.png").is_file()
+
+
+def test_check_fails_when_a_parts_map_is_stale_or_missing(sprite):
+    mp = sprite / "frames" / "idle" / "00.map.png"
+    mp.unlink()
+    results = check(sprite, ["idle"])
+    assert any(r.check == "built" and r.status == "fail" for r in results)

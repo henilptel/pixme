@@ -117,3 +117,14 @@ def test_dressing_is_deterministic():
     a = dress(moved(head=(1, 1), crown=(0, 1)), base(), under(), o, CROWN)
     b = dress(moved(head=(1, 1), crown=(0, 1)), base(), under(), o, CROWN)
     assert a == b and a._tag == b._tag
+
+
+def test_a_hat_only_outfit_leaves_the_body_even_with_an_under_layer():
+    base = Frame(4, 4).fill((0, 2, 4, 2), "#555555", part="garment")
+    for y in (2, 3):
+        for x in range(4):
+            base.put(x, y, "#555555", "garment", src=(x, y))
+    under = Frame(4, 4).fill((0, 2, 4, 2), "#EEDDCC", part="neck")
+    hat = Frame(4, 4).put(1, 0, "#FF0000", "worn")
+    out = dress(base.copy(), base, under, Outfit("cap", hat=hat), crown=0)
+    assert all(out[x, y] == (0x55, 0x55, 0x55, 255) for y in (2, 3) for x in range(4))

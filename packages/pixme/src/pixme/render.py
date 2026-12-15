@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import manifest as mf
 from .maps import BASE_PARTS, base_frame, map_png
+from .parts import MAX_SIDE
 from .sdk import Action, Frame, Sprite, rgba
 
 # A shared helper, actions/_name.py, imported as `from _name import ...`. Never a dunder like __future__.
@@ -167,6 +168,8 @@ def render(root: Path, names: list[str] | None = None) -> list[str]:
         if n not in available:
             raise ActionError(f"no actions/{n}.py")
     todo = names or available
+    if (root / BASE_PARTS).is_file() and max(m["size"]) > MAX_SIDE:
+        raise ActionError(f"parts maps need canvases up to {MAX_SIDE} px; this sprite is {m['size'][0]}x{m['size'][1]}")
     ctx = {"built": {}, "stack": []}
     built = [build(root, m, n, ctx) for n in todo]  # build all first: one bad action writes nothing
     for a in built:

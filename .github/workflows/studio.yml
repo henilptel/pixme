@@ -4,9 +4,9 @@ name: studio
 # studio or the engine changes; the hub workflow runs the same check again before every deploy from main.
 on:
   push:
-    paths: ["studio/**", "packages/pixme/src/**", ".github/workflows/studio.yml"]
+    paths: ["studio/**", "packages/pixme/src/**", "packages/pixme/pyproject.toml", ".github/workflows/studio.yml"]
   pull_request:
-    paths: ["studio/**", "packages/pixme/src/**", ".github/workflows/studio.yml"]
+    paths: ["studio/**", "packages/pixme/src/**", "packages/pixme/pyproject.toml", ".github/workflows/studio.yml"]
 
 permissions:
   contents: read

@@ -255,7 +255,9 @@ class Frame:
         x0, y0, w, h = box
         for y in range(y0, y0 + h):
             for x in range(x0, x0 + w):
-                if self[x, y][3] == 0 and 0 <= x < self.width and 0 <= y < self.height and 0 <= from_row < self.height:
+                if not (0 <= x < self.width and 0 <= y < self.height and 0 <= from_row < self.height):
+                    raise OutsideCanvas(f"backfill reaches ({x}, {y}) or row {from_row}, outside the {self.width}x{self.height} canvas")
+                if self[x, y][3] == 0:
                     self._copy_px((y * self.width + x) * 4, self, (from_row * self.width + x) * 4)
         return self
 
